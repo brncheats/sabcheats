@@ -49,8 +49,8 @@ end
 local cfg = {
 	parts        = 1,
 	autoRedeem   = true,
-	submitDelayMin = 0, -- secondes, borne basse du délai avant le click (0 = instantané, même frame)
-	submitDelayMax = 0, -- secondes, borne haute (mets 0.005 / 0.01 si tu veux un petit délai)
+	submitDelayMin = 0.001, -- secondes, borne basse du délai avant le click (0 = instantané, même frame)
+	submitDelayMax = 0.005, -- secondes, borne haute (mets 0.005 / 0.01 si tu veux un petit délai)
 	growOnInvalid = true,
 	fastListen   = true,
 	directHook   = true,
