@@ -66,8 +66,8 @@ local cfg = {
 	parts        = 1,
 	autoRedeem   = false, -- OFF = le script écrit le code dans le GUI, c'est toi qui redeem (toggle "Auto Redeem" dans le GUI)
 	codeCase     = "upper", -- "upper" = GAA, "lower" = gaa (toggle "aA" dans le GUI)
-	submitDelayMin = 0, -- secondes, borne basse du délai avant le click (0 = instantané, même frame)
-	submitDelayMax = 0, -- secondes, borne haute (mets 0.005 / 0.01 si tu veux un petit délai)
+	submitDelayMin = 0.015, -- secondes, borne basse du délai avant le click (0 = instantané, même frame)
+	submitDelayMax = 0.025, -- secondes, borne haute (mets 0.005 / 0.01 si tu veux un petit délai)
 	growOnInvalid = true,
 	fastListen   = true,
 	directHook   = false, -- retiré : utilise seulement GetPropertyChangedSignal (hookFast), pas de hook __newindex global
