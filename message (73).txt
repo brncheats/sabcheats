@@ -1,0 +1,16723 @@
+-- Luraph runtime function from the VM object; encrypted payload is not captured.
+-- When used by LPH_ENCFUNC, the plaintext function body remains opaque.
+local spilled3 = {}; local spilled = {}; local function luraph_runtime2(...)
+	return function(...)
+		error("LPH_ENCFUNC payload is encrypted and was not captured", 0)
+	end
+end
+
+-- Luraph runtime function from the VM object; encrypted payload is not captured.
+-- When used by LPH_ENCFUNC, the plaintext function body remains opaque.
+local function luraph_runtime3(...)
+	return function()
+		error("LPH_ENCFUNC payload is encrypted and was not captured", 0)
+	end
+end
+
+local now = os.clock()
+
+local function fn()
+	if not (os.clock() - now > 0.008) then
+		return
+	end
+
+	if coroutine.isyieldable() then
+		task.wait()
+	end
+
+	now = os.clock()
+end
+
+local n2 = 329635627
+
+local function fn2()
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	local HttpService = game:GetService("HttpService")
+	local tbl = { status = "ok", healed = false, _miss = {} }
+	local band = bit32.band
+	local bxor = bit32.bxor
+	local bnot = bit32.bnot
+	local rrotate = bit32.rrotate
+	local rshift = bit32.rshift
+	local byte = string.byte
+	local char = string.char
+	local rep = string.rep
+	local sub = string.sub
+	local pack = string.pack
+	local format = string.format
+	local concat = table.concat
+	local create = table.create
+
+	local tbl2 = {
+		1116352408,
+		1899447441,
+		3049323471,
+		3921009573,
+		961987163,
+		1508970993,
+		2453635748,
+		2870763221,
+		3624381080,
+		310598401,
+		607225278,
+		1426881987,
+		1925078388,
+		2162078206,
+		2614888103,
+		3248222580,
+		3835390401,
+		4022224774,
+		264347078,
+		604807628,
+		770255983,
+		1249150122,
+		1555081692,
+		1996064986,
+		2554220882,
+		2821834349,
+		2952996808,
+		3210313671,
+		3336571891,
+		3584528711,
+		113926993,
+		338241895,
+		666307205,
+		773529912,
+		1294757372,
+		1396182291,
+		1695183700,
+		1986661051,
+		2177026350,
+		2456956037,
+		2730485921,
+		2820302411,
+		3259730800,
+		3345764771,
+		3516065817,
+		3600352804,
+		4094571909,
+		275423344,
+		430227734,
+		506948616,
+		659060556,
+		883997877,
+		958139571,
+		1322822218,
+		1537002063,
+		1747873779,
+		1955562222,
+		2024104815,
+		2227730452,
+		2361852424,
+		2428436474,
+		2756734187,
+		3204031479,
+		3329325298,
+	}
+
+	local function fn3(list, text, arg, arg2)
+		local tbl3 = create(64, 0)
+
+		for i = arg, arg2, 64 do
+			for i2 = 1, 16 do
+				local n = i + (i2 - 1) * 4
+				local num, num2, num3, num4 = byte(text, n, n + 3)
+				tbl3[i2] = num * 16777216 + num2 * 65536 + num3 * 256 + num4
+			end
+
+			for i2 = 17, 64 do
+				local num = tbl3[i2 - 15]
+				local num2 = tbl3[i2 - 2]
+				tbl3[i2] = (tbl3[i2 - 16] + bxor(rrotate(num, 7), rrotate(num, 18), rshift(num, 3)) + tbl3[i2 - 7] + bxor(rrotate(num2, 17), rrotate(num2, 19), rshift(num2, 10))) % 4294967296
+			end
+
+			local num, num2, num3, num4, num5, num6, num7, num8 = table.unpack(list, 1, 8)
+
+			for i2 = 1, 64 do
+				local n = (num8 + bxor(rrotate(num5, 6), rrotate(num5, 11), rrotate(num5, 25)) + bxor(band(num5, num6), band(bnot(num5), num7)) + tbl2[i2] + tbl3[i2]) % 4294967296
+				local n3 = (num4 + n) % 4294967296
+				local n4 = (n + (bxor(rrotate(num, 2), rrotate(num, 13), rrotate(num, 22)) + bxor(band(num, num2), band(num, num3), band(num2, num3))) % 4294967296) % 4294967296
+				num8 = num7
+				num4 = num3
+				num7 = num6
+				num3 = num2
+				num6 = num5
+				num2 = num
+				num5 = n3
+				num = n4
+			end
+
+			local tbl4 = { num, num2, num3, num4, num5, num6, num7, num8 }
+
+			for i2 = 1, 8 do
+				list[i2] = (list[i2] + tbl4[i2]) % 4294967296
+			end
+		end
+	end
+
+	local function digest(arg)
+		local tbl3 = { 1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225 }
+		local n = #arg
+		local n3 = n % 64
+
+		if n >= 64 then
+			fn3(tbl3, arg, 1, n - n3)
+		end
+
+		local n4 = band(n3 + 32, 4294967232)
+		local str = (n3 == 0 and "" or sub(arg, -n3)) .. "\128" .. rep("\0", (n4 - n3 - 9) % 64) .. pack(">I4I4", math.floor(n / 536870912), n * 8 % 4294967296)
+		fn3(tbl3, str, 1, #str)
+		local list = create(8)
+
+		for i = 1, 8 do
+			list[i] = format("%08x", tbl3[i])
+		end
+
+		return concat(list)
+	end
+
+	tbl.digest = digest
+	local jobId
+
+	if game.JobId ~= "" then
+		jobId = game.JobId or "00000000-0000-0000-0000-000000000000"
+	else
+		jobId = "00000000-0000-0000-0000-000000000000"
+	end
+
+	local n = #jobId
+	local tbl3 = create(n)
+
+	for i = 1, n do
+		tbl3[i] = byte(jobId, i) % 95
+	end
+
+	local function fn4(arg)
+		local list = create(#arg)
+		local n3 = 0
+
+		for i = 1, #arg do
+			local num = byte(arg, i)
+
+			if num ~= 47 then
+				list[i] = char(32 + (num - 32 + tbl3[n3 % n + 1]) % 95)
+				n3 += 1
+			else
+				list[i] = char(num)
+			end
+		end
+
+		return concat(list)
+	end
+
+	local function fn5(arg, arg2)
+		local v = table.pack(digest(fn4(arg) .. arg2 .. jobId))
+		return table.unpack(v, 1, v.n)
+	end
+
+	local function fn6(arg, arg2)
+		return digest(fn4(arg) .. arg2)
+	end
+
+	local function fn7(arg, arg2)
+		return digest(arg .. arg2 .. jobId)
+	end
+
+	local function fn8(arg, arg2)
+		return digest(arg .. arg2)
+	end
+
+	local function fn9(arg, arg2)
+		return digest(arg2 .. jobId .. fn4(arg))
+	end
+
+	local function fn10(arg, arg2)
+		return digest(arg2 .. fn4(arg))
+	end
+
+	local handlers = {
+		fn5,
+		fn6,
+		fn7,
+		fn8,
+		fn9,
+		fn10,
+		function(arg, arg2)
+			return digest(arg2 .. arg)
+		end,
+		function(arg, arg2)
+			return digest(jobId .. fn4(arg) .. arg2)
+		end,
+	}
+
+	local tbl4 = { salt = "36bc48de-ccc6-4666-af4b-7d3bd46d6aa7", variant = 1 }
+
+	pcall(function()
+		if isfile and readfile and isfile("NeptuneNetHeal.json") then
+			local data = HttpService:JSONDecode(readfile("NeptuneNetHeal.json"))
+
+			if type(data) == "table" and data.placeVersion == game.PlaceVersion and type(data.salt) == "string" and handlers[data.variant] then
+				local variant = data.variant
+				tbl4.salt = data.salt
+				tbl4.variant = variant
+				tbl.healed = data.salt ~= "36bc48de-ccc6-4666-af4b-7d3bd46d6aa7" or data.variant ~= 1
+				return
+			end
+		end
+	end)
+
+	local list = {
+		{ "UseItem", "RE" },
+		{ "Tools/Cooldown", "RE" },
+		{ "StealService/StealingSuccess", "RE" },
+		{ "StealService/StealingFailure", "RE" },
+		{ "SetInputEnabled", "RE" },
+		{ "Notify", "RE" },
+	}
+
+	local function fn11()
+		local packages = ReplicatedStorage:FindFirstChild("Packages")
+		if packages then
+			return (packages:FindFirstChild("Net"))
+		end
+		return packages
+	end
+
+	local function fn12(instance, arg, arg2, arg3, arg4)
+		local ok, result = pcall(handlers[arg4], arg2, arg3)
+
+		if ok then
+			local instance2 = instance:FindFirstChild(arg .. "/" .. result)
+
+			if instance2 then
+				if instance2:IsA("RemoteEvent") then
+					return instance2
+				end
+
+				if instance2:IsA("RemoteFunction") then
+					return instance2
+				end
+
+				if instance2:IsA("UnreliableRemoteEvent") then
+					return instance2
+				end
+			end
+
+			return nil
+		end
+
+		return nil
+	end
+
+	local function fn13(arg, arg2)
+		local v = fn11()
+
+		if v then
+			local n3 = 0
+
+			for _, v2 in ipairs(list) do
+				if fn12(v, v2[2], v2[1], arg, arg2) then
+					n3 += 1
+				end
+			end
+
+			return n3
+		end
+
+		return 0
+	end
+
+	local tbl5 = {}
+	local list2 = {}
+
+	tbl.onHeal = function(arg)
+		list2[#list2 + 1] = arg
+	end
+
+	local function fn14(status)
+		tbl.status = status
+		print("[Neptune] " .. status)
+
+		for _, v in ipairs(list2) do
+			pcall(v, status)
+		end
+	end
+
+	local function fn15(arg, text)
+		if type(getgc) ~= "function" then
+			return nil
+		end
+		local v = fn11()
+		local ok, list3 = pcall(getgc, true)
+
+		if ok then
+			if type(list3) ~= "table" then
+				return nil
+			end
+			local str
+
+			if text ~= "RF" then
+				str = "RemoteEvent"
+			else
+				str = "RemoteFunction"
+			end
+
+			for _, v2 in ipairs(list3) do
+				_NeptuneBreathe()
+				if type(v2) ~= "table" then
+					continue
+				end
+				local ok2, callback = pcall(rawget, v2, str)
+
+				if ok2 and type(callback) == "function" then
+					local flag = false
+					local instance
+
+					task.spawn(function()
+						local ok3, result = pcall(callback, v2, arg)
+
+						if ok3 then
+							instance = result
+						end
+
+						flag = true
+					end)
+
+					local now2 = os.clock()
+
+					while not flag do
+						if os.clock() - now2 < 1.5 then
+							task.wait()
+							continue
+						end
+						break
+					end
+
+					local ok3, result = pcall(function()
+						local isRemoteFunction = typeof(instance) == "Instance"
+
+						if isRemoteFunction then
+							if instance:IsA("RemoteEvent") then
+								isRemoteFunction = not v
+								if v then
+									return (instance[nil --[[ constant not decoded ]]](instance, v))
+								end
+							else
+								isRemoteFunction = instance:IsA("RemoteFunction")
+
+								if isRemoteFunction then
+									isRemoteFunction = not v
+									if v then
+										return (instance[nil --[[ constant not decoded ]]](instance, v))
+									end
+								end
+							end
+						end
+
+						return isRemoteFunction
+					end)
+
+					if ok3 and result then
+						return instance
+					end
+				end
+			end
+
+			return nil
+		end
+
+		return nil
+	end
+
+	local function fn16()
+		local list3 = {}
+		local tbl6 = {}
+
+		local function fn17(text, num)
+			if type(text) ~= "string" then
+				return nil --[[ constant not decoded ]]
+			end
+
+			if tbl6[text] then
+				return nil --[[ constant not decoded ]]
+			end
+
+			if not (#text < 8) then
+				if not (#text > 200) then
+					tbl6[text] = true
+					list3[#list3 + 1] = text
+					local match = text:match("%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x")
+
+					if match and not tbl6[match] then
+						tbl6[match] = true
+						list3[#list3 + 1] = match
+					end
+
+					return (bit32.bxor(num, 433138093))
+				end
+
+				return nil --[[ constant not decoded ]]
+			end
+
+			return nil --[[ constant not decoded ]]
+		end
+
+		local getconstants_ = debug and debug.getconstants
+		getconstants_ = getconstants_ or getconstants
+		local getupvalues_
+
+		if debug then
+			getupvalues_ = debug.getupvalues or getupvalues
+		else
+			getupvalues_ = getupvalues
+		end
+
+		if type(getgc) ~= "function" then
+			return list3
+		end
+
+		if type(getconstants_) ~= "function" then
+			return list3
+		end
+		local ok, list4 = pcall(getgc, false)
+
+		if ok then
+			if type(list4) ~= "table" then
+				return list3
+			end
+			local v = fn11()
+
+			for _, v2 in ipairs(list4) do
+				_NeptuneBreathe()
+
+				if type(v2) == "function" then
+					pcall(function()
+						error("devirt: symbolic index into a concrete VM table (key MISSING[64]) (at 82:64)")
+					end)
+
+					local ok2, tbl7 = pcall(getconstants_, v2)
+
+					if ok2 and type(tbl7) == "table" then
+						local flag = false
+
+						for _, v3 in pairs(tbl7) do
+							if v3 == "RE/" or v3 == "RF/" or v3 == "%08x" or v3 == "JobId" then
+								flag = true
+								break
+							end
+						end
+
+						for _, v3 in pairs(tbl7) do
+							if type(v3) == "string" then
+								if v3:match("%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x") then
+									if fn17(v3, 221469203) ~= 125561695 then
+									end
+								else
+									if not false and not flag then
+										continue
+									end
+
+									if #v3 >= 12 and not v3:find("%s") then
+										fn17(v3, 221469203)
+									end
+								end
+							end
+						end
+
+						local ok3, result, tbl8
+
+						if false and type(getupvalues_) == "function" or not (false) and flag and type(getupvalues_) == "function" then
+							ok3, result = pcall(getupvalues_, v2)
+							tbl8 = result
+
+							if ok3 and type(tbl8) == "table" then
+								for _, v3 in pairs(tbl8) do
+									if type(v3) == "string" then
+										fn17(v3, 221469203)
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+
+			return list3
+		end
+
+		return list3
+	end
+
+	tbl.heal = function()
+		return tbl.healed
+	end
+
+	tbl.hash = function(arg)
+		return handlers[tbl4.variant](arg, tbl4.salt)
+	end
+
+	tbl.get = function(arg, arg2)
+		local str = arg2 or "RE"
+		local str2 = str .. "/" .. arg
+		local instance = tbl5[str2]
+		if instance and instance.Parent then
+			return instance
+		end
+		local instance2 = fn11()
+		local v
+
+		if not instance2 or not instance2:FindFirstChild(str2) then
+			if tbl._miss[str2] and os.clock() - tbl._miss[str2] < 15 then
+				if instance2 then
+					v = fn12(instance2, str, arg, tbl4.salt, tbl4.variant)
+					if v then
+						return v
+					end
+				end
+
+				return nil
+			end
+
+			if not instance2 then
+				return nil
+			end
+		end
+
+		local instance3 = instance2:FindFirstChild(str2)
+
+		if instance3 and (instance3:IsA("RemoteEvent") or instance3:IsA("RemoteFunction") or instance3:IsA("UnreliableRemoteEvent")) then
+			if not instance3 then
+				tbl._miss[str2] = os.clock()
+				return instance3
+			end
+		else
+			instance3 = fn12(instance2, str, arg, tbl4.salt, tbl4.variant)
+
+			if instance3 then
+				if not instance3 then
+					tbl._miss[str2] = os.clock()
+					return instance3
+				end
+			elseif tbl.heal() then
+				instance3 = fn12(instance2, str, arg, tbl4.salt, tbl4.variant)
+
+				if instance3 then
+					if not instance3 then
+						tbl._miss[str2] = os.clock()
+						return instance3
+					end
+				else
+					instance3 = fn15(arg, str)
+
+					if instance3 then
+						if tbl.healed then
+							if not instance3 then
+								tbl._miss[str2] = os.clock()
+								return instance3
+							end
+						else
+							fn14("Remote " .. arg .. " recovered through the game's own Net module")
+						end
+					elseif not instance3 then
+						tbl._miss[str2] = os.clock()
+						return instance3
+					end
+				end
+			else
+				instance3 = fn15(arg, str)
+
+				if instance3 then
+					if tbl.healed then
+						if not instance3 then
+							tbl._miss[str2] = os.clock()
+							return instance3
+						end
+					else
+						fn14("Remote " .. arg .. " recovered through the game's own Net module")
+					end
+				elseif not instance3 then
+					tbl._miss[str2] = os.clock()
+					return instance3
+				end
+			end
+		end
+
+		tbl5[str2] = instance3
+		tbl._miss[str2] = nil
+		return instance3
+	end
+
+	task.spawn(function()
+		if fn11() then
+			task.wait(2)
+			if fn13(tbl4.salt, tbl4.variant) ~= 0 then
+				return
+			end
+			task.spawn(tbl.heal)
+			return
+		end
+
+		local function fn17()
+			error("devirt: needs a constant that is not decoded yet (at 82:23)")
+		end
+
+		local num, v = fn17()
+
+		if num ~= 439773918 and v or num == 439773918 and v then
+			task.wait(2)
+			if fn13(tbl4.salt, tbl4.variant) ~= 0 then
+				return
+			end
+			task.spawn(tbl.heal)
+			return
+		end
+	end)
+
+	n2 = 329635626
+	return 63721368, tbl
+end
+
+local num, neptuneNet = fn2()
+spilled3.n3 = 93700262 + n2
+spilled3.n4 = spilled3.n3 % 4294967296 - spilled3.n3 % 4294967296 % 1
+_G.NeptuneNet = neptuneNet
+neptuneNet()
+
+local function neptuneUnlockFps()
+	pcall(function()
+		local setfpscap_ = setfpscap or set_fps_cap or getgenv and getgenv().setfpscap
+		if type(setfpscap_) ~= "function" then
+			return
+		end
+		setfpscap_(999)
+	end)
+
+	pcall(function()
+		local setfflag_ = setfflag or getgenv and getgenv().setfflag
+		if type(setfflag_) ~= "function" then
+			return
+		end
+		pcall(setfflag_, "TaskSchedulerTargetFps", "999")
+		pcall(setfflag_, "DFIntTaskSchedulerTargetFps", "999")
+	end)
+
+	pcall(function()
+		UserSettings():GetService("UserGameSettings").FramerateCap = 0
+	end)
+end
+
+neptuneUnlockFps()
+spilled3.spawn = task.spawn
+
+spilled3.spawn(function()
+	local n = 1 - 1
+	n += 1
+
+	if 1 <= 0 and n >= 6 or not (1 <= 0) and n <= 6 then
+		while true do
+			task.wait(5)
+			neptuneUnlockFps()
+			n += 1
+
+			if 1 <= 0 then
+			elseif not (n <= 6) then
+				break
+			end
+		end
+
+		error("devirt: index False (at 47:9)")
+	end
+end)
+
+_G.NeptuneUnlockFps = neptuneUnlockFps
+
+local function fhIsSeamFiller(gui)
+	if gui then
+		local parent = gui.Parent
+
+		if parent then
+			if parent:IsA("GuiObject") then
+				if gui:IsA("GuiObject") then
+					if gui.BackgroundColor3 ~= parent.BackgroundColor3 then
+						return false
+					end
+					local absoluteSize = parent.AbsoluteSize
+					local absoluteSize2 = gui.AbsoluteSize
+
+					if not (absoluteSize.X <= 0) then
+						local y = absoluteSize.Y
+						;(nil)[nil --[[ constant not decoded ]]] = "LocalTransparencyModifier"
+
+						if not (y <= 0) then
+							local flag = absoluteSize2.X >= absoluteSize.X * 0.9
+
+							if flag then
+								flag = absoluteSize2.Y < absoluteSize.Y
+								if flag then
+									return gui[nil --[[ constant not decoded ]]](gui, "GuiObject") == nil
+								end
+							end
+
+							return flag
+						end
+
+						return false
+					end
+
+					return false
+				end
+
+				return false
+			end
+
+			return false
+		end
+	end
+
+	return false
+end
+
+spilled3.n5 = bit32.bxor(num, 211434604)
+_G._FH_IsSeamFiller = fhIsSeamFiller
+spilled3.spawn()
+local str = "aa8lZ66PCUchRDKGClvCWvvXETgIjzHUbarrMKPWSA"
+
+local tbl = {
+	["1520238863962865694"] = true,
+	["1453896821498839051"] = true,
+	["1021180694615044116"] = true,
+	["1121237801518768279"] = true,
+	["1341512747598348381"] = true,
+	["797587928825593886"] = true,
+	["1454019090435014747"] = true,
+	["828196164187979808"] = true,
+}
+
+if getgenv then
+	if getgenv().NeptuneNoLog then
+		return
+	end
+
+	if _G.NeptuneNoLog then
+		return
+	end
+elseif _G.NeptuneNoLog then
+	return
+end
+
+task.spawn(function()
+	return (pcall(function()
+		local request_, request_2, v, v2, v3
+
+		if syn then
+			local request_3 = syn.request
+
+			if request_3 then
+				request_ = request_3
+			elseif http then
+				request_2 = http.request
+
+				if request_2 then
+					request_ = request_2
+				else
+					v = http_request
+
+					if v then
+						request_ = v
+					else
+						v2 = request
+
+						if v2 then
+							request_ = v2
+						else
+							v3 = fluxus
+							request_ = v3 and fluxus.request
+						end
+					end
+				end
+			else
+				v = http_request
+
+				if v then
+					request_ = v
+				else
+					v2 = request
+
+					if v2 then
+						request_ = v2
+					else
+						v3 = fluxus
+						request_ = v3 and fluxus.request
+					end
+				end
+			end
+		elseif http then
+			request_2 = http.request
+
+			if request_2 then
+				request_ = request_2
+			else
+				v = http_request
+
+				if v then
+					request_ = v
+				else
+					v2 = request
+
+					if v2 then
+						request_ = v2
+					else
+						v3 = fluxus
+						request_ = v3 and fluxus.request
+					end
+				end
+			end
+		else
+			v = http_request
+
+			if v then
+				request_ = v
+			else
+				v2 = request
+				request_ = v2 or fluxus and fluxus.request
+			end
+		end
+
+		if type(request_) ~= "function" then
+			return
+		end
+		local localPlayer = game:GetService("Players").LocalPlayer
+
+		if localPlayer then
+			local ok, hwid = pcall(function()
+				local v4
+
+				if gethwid then
+					v4 = gethwid()
+
+					if not v4 then
+						if get_hwid then
+							v4 = get_hwid()
+							if v4 then
+								return v4
+							end
+						end
+
+						local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
+						return (RbxAnalyticsService:GetClientId())
+					end
+				else
+					if get_hwid then
+						v4 = get_hwid()
+						if v4 then
+							return v4
+						end
+					end
+
+					return (game:GetService("RbxAnalyticsService"):GetClientId())
+				end
+
+				return v4
+			end)
+
+			local executor = "Unknown"
+
+			pcall(function()
+				if identifyexecutor then
+					executor = identifyexecutor()
+					return
+				end
+
+				if getexecutorname then
+					executor = getexecutorname()
+					return
+				end
+			end)
+
+			local neptuneDiscordId
+
+			if getgenv then
+				neptuneDiscordId = getgenv().NeptuneDiscordId
+
+				if neptuneDiscordId then
+					if tbl[tostring(neptuneDiscordId)] then
+						return
+					end
+				else
+					neptuneDiscordId = _G.NeptuneDiscordId
+					if neptuneDiscordId and tbl[tostring(neptuneDiscordId)] then
+						return
+					end
+				end
+			else
+				neptuneDiscordId = _G.NeptuneDiscordId
+				if neptuneDiscordId and tbl[tostring(neptuneDiscordId)] then
+					return
+				end
+			end
+
+			local str2
+
+			if getgenv then
+				str2 = getgenv().NeptuneKey
+
+				if not str2 then
+					str2 = _G.NeptuneKey
+
+					if not str2 then
+						if getgenv then
+							str2 = getgenv().script_key or "unknown"
+						else
+							str2 = "unknown"
+						end
+					end
+				end
+			else
+				str2 = _G.NeptuneKey
+
+				if not str2 then
+					if getgenv then
+						str2 = getgenv().script_key or "unknown"
+					else
+						str2 = "unknown"
+					end
+				end
+			end
+
+			local tbl2 = { key = str2, discord = neptuneDiscordId, username = localPlayer.Name, userId = localPlayer.UserId }
+
+			if ok then
+				hwid = hwid or "unknown"
+			else
+				hwid = "unknown"
+				tbl2.hwid = hwid
+				tbl2.executor = executor
+				tbl2.game = "PlaceId " .. tostring(game.PlaceId)
+
+				pcall(function()
+					request_({
+						Url = "http://de3.bot-hosting.cloud:25075",
+						Method = "POST",
+						Headers = { ["Content-Type"] = "application/json", ["x-ingest"] = str },
+						Body = game:GetService("HttpService"):JSONEncode(tbl2),
+					})
+				end)
+
+				return
+			end
+
+			tbl2.hwid = hwid
+			tbl2.executor = executor
+			tbl2.game = "PlaceId " .. tostring(game.PlaceId)
+
+			pcall(function()
+				request_({
+					Url = "http://de3.bot-hosting.cloud:25075",
+					Method = "POST",
+					Headers = { ["Content-Type"] = "application/json", ["x-ingest"] = str },
+					Body = game:GetService("HttpService"):JSONEncode(tbl2),
+				})
+			end)
+
+			return
+		end
+	end))
+end)
+
+str()
+
+local v = (function()
+	local b = (getgenv and getgenv()) or _G
+	local J = b.NeptuneRuntime
+
+	if J then
+		if J.stop then
+			pcall(J.stop)
+		end
+	end
+
+	J = _G._FH_TEARDOWN
+
+	if type(J) == "table" then
+		for a, a in ipairs(J) do
+			pcall(a)
+		end
+
+		table.clear(J)
+	end
+
+	_G._FH_TEARDOWN = {}
+	local J = {alive = true, connections = {}, cleanups = {}, semiAutomationPaused = false}
+
+	J.connect = function(a, D)
+		local h = a:Connect(function(...)
+			if not (J.alive) then
+				return
+			end
+			return D(...)
+		end)
+
+		J.connections[#J.connections + 1] = h
+		return h
+	end
+
+	J.stop = function()
+		if not (J.alive) then
+			return
+		end
+		J.alive = false
+		local a = {"NeptuneChamsStop", "NeptuneQuietAudioStop", "NeptuneOrangeShoesStop", "NeptuneAntiEffectsStop", "NeptuneTurretsStop", "NeptuneAntiWebStop", "NeptuneStretchStop", "NeptuneBoundsStop", "NeptuneSoundsStop", "NeptuneDefenseStop"}
+
+		for D, h in ipairs(a) do
+			D = b[h] or _G[h]
+
+			if type(D) == "function" then
+				pcall(D)
+			end
+		end
+
+		for a = #J.cleanups, 1, -1 do
+			pcall(J.cleanups[a])
+		end
+
+		table.clear(J.cleanups)
+
+		for a, a in ipairs(J.connections) do
+			pcall(function()
+				a:Disconnect()
+			end)
+		end
+
+		table.clear(J.connections)
+	end
+
+	b.NeptuneRuntime = J
+	return J
+end)()
+
+str()
+local fn3 = (function()local function b(J)if typeof(J)~="Instance"then return{};end;local a,D=pcall(J.GetDescendants,J);return a and D or{};end;(getgenv and getgenv()or _G).NeptuneIndexedChildren=b;return b;end)()
+str()
+local v2
+
+if getgenv then
+	v2 = getgenv() or _G
+else
+	v2 = _G
+end
+
+spilled3.localPlayer = game:GetService("Players").LocalPlayer
+
+v2.NeptuneIsGiant = (function(LPH_UP1, LPH_UP2)
+	return function()
+		local b = LPH_UP1
+		if not b then
+			return false
+		end
+		local a = {LPH_UP2, b}
+
+		for J, D in ipairs(a) do
+			J = {"Giant", "IsGiant", "GiantPotion", "GiantPotioned", "GiantPotionActive", "UsingGiantPotion"}
+
+			for h, u in ipairs(J) do
+				h = D:GetAttribute(u)
+
+				if h == true then
+					return true
+				elseif h == 1 then
+					return true
+				end
+			end
+		end
+
+		local J, D = pcall(function()
+			return b:GetScale()
+		end)
+
+		if J then
+			if D >= 2.3 then
+				return true
+			end
+		end
+
+		a = b:FindFirstChildOfClass("Humanoid")
+		if not a then
+			return false
+		end
+		J = {"BodyHeightScale", "BodyDepthScale", "BodyWidthScale", "HeadScale"}
+
+		for b, b in ipairs(J) do
+			D = a:FindFirstChild(b)
+
+			if D then
+				if D:IsA("NumberValue") then
+					if D.Value >= 2.3 then
+						return true
+					end
+				end
+			end
+		end
+
+		return false
+	end
+end)(spilled3.localPlayer.Character, spilled3.localPlayer)
+
+v2()
+local v3
+
+if getgenv then
+	v3 = getgenv() or _G
+else
+	v3 = _G
+end
+
+spilled3.localPlayer2 = game:GetService("Players").LocalPlayer
+
+v3.NeptuneIsOwnPet = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4)
+	return function(b)
+		local a = workspace:FindFirstChild("Plots")
+
+		if a then
+			if not b then
+				return false
+			end
+		else
+			return false
+		end
+
+		local D = ((type(b) == "table") and b.plot) or nil
+		D = D or (if type(b) == "table" then if b.plotName then a:FindFirstChild(b.plotName) else D else D)
+		local h = ((type(b) == "table") and (((b.modelInst or b.model) or b.prompt) or b.base)) or b
+
+		if D then
+		else
+			if typeof(h) == "Instance" then
+				b = h
+
+				while b and (b.Parent ~= a) do
+					b = b.Parent
+				end
+
+				D = b
+			else
+			end
+		end
+
+		if D then
+			if D.Parent ~= a then
+				return false
+			end
+		else
+			return false
+		end
+
+		b = D:FindFirstChild("PlotSign")
+		h = b and (b:FindFirstChild("YourBase"))
+
+		if h then
+			if h.Enabled == true then
+				return true
+			end
+		end
+
+		a = D:GetAttribute("OwnerUserId") or D:GetAttribute("Owner")
+		b = (((a == LPH_UP1) or (a == LPH_UP2)) or (a == LPH_UP3)) or (tonumber(a) == LPH_UP4)
+		return b
+	end
+end)(spilled3.localPlayer2, spilled3.localPlayer2.UserId, spilled3.localPlayer2.Name, spilled3.localPlayer2.UserId)
+
+v3()
+local v4
+
+if getgenv then
+	v4 = getgenv() or _G
+else
+	v4 = _G
+end
+
+if v4.NeptuneQuietAudioStop then
+	pcall(v4.NeptuneQuietAudioStop)
+end
+
+spilled3.Players = game:GetService("Players")
+spilled3.RunService = game:GetService("RunService")
+spilled3.UserInputService = game:GetService("UserInputService")
+spilled3.localPlayer3 = spilled3.Players.LocalPlayer
+local localPlayer4
+
+if spilled3.localPlayer3 then
+	localPlayer4 = spilled3.localPlayer3
+else
+	spilled3.n__7 = spilled3.n4 + 2656507352
+	spilled3.n6 = spilled3.n__7 % 4294967296 - spilled3.n__7 % 4294967296 % 1 + 1638459944
+	spilled3.n4 = spilled3.n6 % 4294967296 - spilled3.n6 % 4294967296 % 1
+	localPlayer4 = spilled3.Players.PlayerAdded:Wait()
+end
+
+if v4.NeptuneQuietAudioEnabled == nil then
+	v4.NeptuneQuietAudioEnabled = true
+end
+
+spilled3.neptuneIsCloaked = (function(LPH_UP1) return function()local b= LPH_UP1 ;return b and b:FindFirstChild("Invisibility Cloak")~=nil or false;end end)(localPlayer4.Character)
+v4.NeptuneIsCloaked = spilled3.neptuneIsCloaked
+local b2
+local volume
+local flag = false
+
+local function fn4(b, D)
+	local h = b and (b:FindFirstChild("HumanoidRootPart"))
+	b = h and (h:FindFirstChild("Running"))
+
+	if D then
+		if b then
+			if b2 ~= b then
+				if b2 then
+					pcall(function()
+						b2.Volume = volume or 0.65
+					end)
+				end
+
+				b2, volume = b, b.Volume
+			end
+		end
+
+		if b then
+			if b.Volume ~= 0 then
+				b.Volume = 0
+			end
+		end
+	elseif b2 then
+		pcall(function()
+			if b2.Parent then
+				b2.Volume = volume or 0.65
+			end
+		end)
+
+		b2, volume = nil, nil
+	end
+end
+
+spilled3.tbl2 = {
+	Enum.HumanoidStateType.Running,
+	Enum.HumanoidStateType.RunningNoPhysics,
+	Enum.HumanoidStateType.Landed,
+}
+
+local b3
+spilled3.v5 = (function(LPH_UP1) return function(b,D)if not b then return;end;local h=ipairs;for u,u in h( LPH_UP1 )do pcall(function()b:SetStateEnabled(u,D);end);end; b3 =not D and b or nil;end end)(spilled3.tbl2)
+
+spilled3.UserInputService.JumpRequest:Connect(function()
+	local b = b3
+
+	if flag then
+		if b then
+			if b.Parent then
+				if not (b.Health > 0) then
+					return
+				end
+			else
+				return
+			end
+		else
+			return
+		end
+	else
+		return
+	end
+
+	local J = b:GetState()
+
+	if b.FloorMaterial ~= Enum.Material.Air then
+		if J ~= Enum.HumanoidStateType.Jumping then
+			b:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end
+end)
+
+spilled3.heartbeat = spilled3.RunService.Heartbeat
+spilled3.connect = spilled3.heartbeat.Connect
+
+spilled3.v6 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4)
+	return function()
+		local b = LPH_UP1
+		local J = b and (b:FindFirstChildOfClass("Humanoid"))
+
+		if not ((LPH_UP2 and b) and b:FindFirstChild("Invisibility Cloak")) then
+			if flag then
+				flag = false
+				LPH_UP3(b, false)
+			end
+
+			if b3 then
+				LPH_UP4(b3, true)
+			end
+
+			return
+		end
+
+		flag = true
+		LPH_UP3(b, true)
+
+		if J then
+			if J.Health <= 0 then
+				return
+			end
+		else
+			return
+		end
+
+		if b3 ~= J then
+			if b3 then
+				LPH_UP4(b3, true)
+			end
+
+			LPH_UP4(J, false)
+		end
+
+		b = J:GetState()
+
+		if ((b == Enum.HumanoidStateType.Running) or (b == Enum.HumanoidStateType.RunningNoPhysics)) or (b == Enum.HumanoidStateType.Landed) then
+			J:ChangeState(Enum.HumanoidStateType.Freefall)
+		end
+	end
+end)(localPlayer4.Character, v4.NeptuneQuietAudioEnabled, fn4, spilled3.v5)
+
+local connection = spilled3.connect(spilled3.heartbeat, spilled3.v6)
+local n6 = 0
+spilled3.n7 = 3888966191
+spilled3.obj = setmetatable({}, { __mode = "k" })
+spilled3.list = {}
+
+spilled3.v7 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5)
+	return function(b)
+		if LPH_UP1 then
+			if not (b:IsA("Sound")) then
+				return
+			end
+		else
+			return
+		end
+
+		if LPH_UP2[b] ~= nil then
+			pcall(function()
+				b.Volume = 0
+			end)
+
+			return
+		end
+
+		LPH_UP2[b] = b.Volume
+
+		pcall(function()
+			b.Volume = 0
+			b:Stop()
+		end)
+
+		LPH_UP3[#LPH_UP3 + 1] = b:GetPropertyChangedSignal("Volume"):Connect(function()
+			if LPH_UP4 then
+				if b.Volume ~= 0 then
+					b.Volume = 0
+				end
+			end
+		end)
+
+		LPH_UP3[#LPH_UP3 + 1] = b.Played:Connect(function()
+			if LPH_UP5 then
+				pcall(function()
+					b:Stop()
+				end)
+			end
+		end)
+	end
+end)(v4.NeptuneQuietAudioEnabled, spilled3.obj, spilled3.list, v4.NeptuneQuietAudioEnabled, v4.NeptuneQuietAudioEnabled)
+
+local function fn5(instance)
+	if instance then
+		local isTool = instance:IsA("Tool")
+		if isTool then
+			return instance.Name:lower():find("cloak", 1, true) ~= nil
+		end
+		return isTool
+	end
+
+	return instance
+end
+
+spilled3.v8 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5)
+	return function(p)
+		if LPH_UP1(p) then
+			if LPH_UP2[p] then
+				return
+			end
+		else
+			return
+		end
+
+		LPH_UP2[p] = true
+		local a, D = ipairs, table.pack(LPH_UP3(p))
+
+		for h, h in a((function(J)
+			return unpack(J, 1, J.n)
+		end)(D)) do
+			LPH_UP4(h)
+		end
+
+		LPH_UP5[#LPH_UP5 + 1] = p.DescendantAdded:Connect(LPH_UP4)
+
+		LPH_UP5[#LPH_UP5 + 1] = p.Equipped:Connect(function()
+			n6 = os.clock() + 2
+		end)
+
+		LPH_UP5[#LPH_UP5 + 1] = p.Activated:Connect(function()
+			n6 = os.clock() + 2
+		end)
+
+		LPH_UP5[#LPH_UP5 + 1] = p.Unequipped:Connect(function()
+			n6 = os.clock() + 2
+		end)
+	end
+end)(fn5, spilled3.obj, fn3, spilled3.v7, spilled3.list)
+
+spilled3.v9 = (function(LPH_UP1)
+	return function(b)
+		local a = LPH_UP1
+		if not a then
+			return false
+		end
+
+		if b:IsDescendantOf(a) then
+			return true
+		end
+		local J, D = a:FindFirstChild("HumanoidRootPart"), b.Parent
+
+		if J then
+			if D then
+				if D:IsA("BasePart") then
+					return (D.Position - J.Position).Magnitude < 15
+				end
+			end
+		end
+
+		return (b.Parent == workspace) or (b.Parent == game:GetService("SoundService"))
+	end
+end)(localPlayer4.Character)
+
+spilled3.v10 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4)
+	return function(h)
+		local u, G = ipairs, table.pack(h:GetChildren())
+
+		for p, p in u((function(J)
+			return unpack(J, 1, J.n)
+		end)(G)) do
+			LPH_UP1(p)
+		end
+
+		LPH_UP2[#LPH_UP2 + 1] = h.ChildAdded:Connect(function(b)
+			LPH_UP1(b)
+
+			if LPH_UP3(b) then
+				if h == LPH_UP4 then
+					n6 = os.clock() + 2
+				end
+			end
+		end)
+	end
+end)(spilled3.v8, spilled3.list, fn5, localPlayer4.Character)
+
+spilled3.fn6 = (function(LPH_UP1) return function(b) LPH_UP1 (b);end end)(spilled3.v10)
+spilled3.n8 = spilled3.n4 + 3888966191
+spilled3.n9 = spilled3.n8 % 4294967296 - spilled3.n8 % 4294967296 % 1
+spilled3.spawn2 = task.spawn
+
+spilled3.callback = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4)
+	return function()
+		LPH_UP1(LPH_UP2:WaitForChild("Backpack"))
+
+		LPH_UP3[#LPH_UP3 + 1] = LPH_UP4(function(b)
+			if b.Name == "Backpack" then
+				LPH_UP1(b)
+			end
+		end)
+	end
+end)(spilled3.v10, localPlayer4, spilled3.list, localPlayer4.ChildAdded.Connect)
+
+spilled3.spawn2(spilled3.callback)
+
+if localPlayer4.Character then
+	spilled3.fn6(localPlayer4.Character)
+end
+
+spilled3.list[#spilled3.list + 1] = localPlayer4.CharacterAdded:Connect(spilled3.fn6)
+
+for _, instance in ipairs({ workspace, game:GetService("SoundService") }) do
+	spilled3.n__3 = #spilled3.list + 1
+	spilled3.descendantAdded__2 = instance.DescendantAdded
+	spilled3.connect2__2 = spilled3.descendantAdded__2.Connect
+	spilled3.v11 = (function(LPH_UP1, LPH_UP2) return function(b)if os.clock()< n6 then if b:IsA("Sound")then if b.Name~="Running"then if  LPH_UP1 (b)then  LPH_UP2 (b);end;end;end;end;end end)(spilled3.v9, spilled3.v7)
+	spilled3.list[spilled3.n__3] = spilled3.connect2__2(spilled3.descendantAdded__2, spilled3.v11)
+end
+
+v4.NeptuneQuietAudioSet = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8)
+	return function(b)
+		LPH_UP1 = b == true
+
+		if not LPH_UP2 then
+			if flag then
+				flag = false
+				LPH_UP3(LPH_UP4, false)
+			end
+		end
+
+		if not LPH_UP5 then
+			if b3 then
+				LPH_UP6(b3, true)
+			end
+		end
+
+		if not LPH_UP7 then
+			b = pairs
+
+			for J, a in b(LPH_UP8) do
+				if typeof(J) == "Instance" then
+					if J:IsA("Sound") then
+						if type(a) == "number" then
+							pcall(function()
+								J.Volume = a
+							end)
+						end
+					end
+				end
+			end
+		end
+	end
+end)(v4.NeptuneQuietAudioEnabled, v4.NeptuneQuietAudioEnabled, fn4, localPlayer4.Character, v4.NeptuneQuietAudioEnabled, spilled3.v5, v4.NeptuneQuietAudioEnabled, spilled3.obj)
+
+spilled3.neptuneQuietAudioStop = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7)
+	return function()
+		local b = ipairs
+
+		for k, k in b(LPH_UP1) do
+			pcall(function()
+				k:Disconnect()
+			end)
+		end
+
+		if connection then
+			connection:Disconnect()
+			connection = nil
+		end
+
+		if b3 then
+			LPH_UP2(b3, true)
+		end
+
+		LPH_UP3(LPH_UP4, false)
+
+		if LPH_UP5 == LPH_UP6 then
+			LPH_UP7 = nil
+		end
+	end
+end)(spilled3.list, spilled3.v5, fn4, localPlayer4.Character, v4.NeptuneIsCloaked, spilled3.neptuneIsCloaked, v4.NeptuneIsCloaked)
+
+v4.NeptuneQuietAudioStop = spilled3.neptuneQuietAudioStop
+spilled3.neptuneQuietAudioStop()
+local cframe
+
+if getgenv then
+	cframe = getgenv() or volume
+else
+	cframe = volume
+end
+
+local Players2 = game:GetService("Players")
+spilled3.ReplicatedStorage = game:GetService("ReplicatedStorage")
+spilled3.list2 = { identifyexecutor or false, getexecutorname or false }
+spilled3.str2 = ""
+
+for _, v11 in ipairs(spilled3.list2) do
+	if type(v11) == "function" then
+		local ok, result = pcall(v11)
+
+		if ok then
+			spilled3.str2 ..= " " .. tostring(result):lower()
+		end
+	end
+end
+
+spilled3.neptuneUsesPotassium = spilled3.str2:find("potassium", 1, true) ~= nil
+
+if not spilled3.neptuneUsesPotassium then
+	spilled3.neptuneUsesPotassium = spilled3.str2:find("pottasium", 1, true) ~= nil
+
+	if not spilled3.neptuneUsesPotassium then
+		spilled3.neptuneUsesPotassium = type(firesignal) ~= "function"
+	end
+end
+
+cframe.NeptuneUsesPotassium = spilled3.neptuneUsesPotassium
+spilled3.neptuneOrangeShoesStop = "RF/01566b8ce3ab279ca619be1744fdb39b7889f95391269c7b927de3a3dede7835"
+local str3 = "fcec6acb-8d1e-4fa1-8d84-fbe0f52f5f0c"
+local v11
+spilled3.localPlayer5 = "a434c202-a33e-49b9-80a0-4957c24b60b8"
+spilled3.neptunePotassiumPending = {}
+cframe.NeptunePotassiumPending = spilled3.neptunePotassiumPending
+local D2
+
+spilled3.genv = (function(LPH_UP1)
+	return function()
+		if not D2 then
+			local b = LPH_UP1:FindFirstChild("Datas")
+			local a = b and (b:FindFirstChild("AdminCommands"))
+
+			if a then
+				local b, D = pcall(require, a)
+
+				if b then
+					if type(D) == "table" then
+						D2 = D
+					end
+				end
+			end
+		end
+
+		_G._FH_CmdCooldowns = _G._FH_CmdCooldowns or {}
+
+		if D2 then
+			local b = D2
+
+			for J, a in pairs(b) do
+				if type(J) == "string" then
+					if type(a) == "table" then
+						if tonumber(a.cooldown) then
+							_G._FH_CmdCooldowns[J] = tonumber(a.cooldown)
+						end
+					end
+				end
+			end
+		end
+	end
+end)(spilled3.ReplicatedStorage)
+
+local flag2 = (function(LPH_UP1) return function(b)local a= LPH_UP1 :FindFirstChild("Packages");local J=a and(a:FindFirstChild("Net"));return typeof(b)=="Instance"and b:IsA("RemoteFunction")and J==b.Parent;end end)(spilled3.ReplicatedStorage)
+local str4 = "RF/35f8b5ce7176abc52afeebc226fe2622ad1299d83794ebb3a9b97576d92bb7ee"
+spilled3.tbl3 = { "RF/01566b8ce3ab279ca619be1744fdb39b7889f95391269c7b927de3a3dede7835", str4 }
+local n10
+
+while true do
+	str4 = (function(LPH_UP1)
+		return function(b, D, h)
+			if LPH_UP1(b) then
+				return b
+			end
+
+			if type(b) ~= "table" then
+				return nil
+			elseif D <= 0 then
+				return nil
+			elseif h[b] then
+				return nil
+			end
+
+			h[b] = true
+			local J = pairs
+
+			for u, G in J(b) do
+				u = str4(G, D - 1, h)
+				if u then
+					return u
+				end
+			end
+
+			return nil
+		end
+	end)(flag2)
+
+	local now2 = 0
+
+	spilled3.v12 = (function(LPH_UP1, LPH_UP2)
+		return function()
+			if (os.clock() - now2) < 10 then
+				return nil
+			end
+			now2 = os.clock()
+			local b, J, u = getgc, (debug and debug.getconstants) or getconstants, (debug and debug.getupvalues) or getupvalues
+
+			if type(b) ~= "function" then
+				return nil
+			elseif type(J) ~= "function" then
+				return nil
+			elseif type(u) ~= "function" then
+				return nil
+			end
+
+			local G, p = pcall(b, false)
+
+			if G then
+				if type(p) ~= "table" then
+					return nil
+				end
+			else
+				return nil
+			end
+
+			local W, k, B = ipairs
+
+			for S, H in W(p) do
+				_NeptuneBreathe()
+
+				if type(H) == "function" then
+					G, S = pcall(J, H)
+
+					if G then
+						if type(S) == "table" then
+							local J, G = pairs
+							b = false
+
+							for p, p in J(S) do
+								if type(p) == "string" then
+									G, b = if p == str3 then p else G or (if p:match(LPH_UP1) then p else G), if p == "InvokeServer" then true else b
+								else
+								end
+							end
+
+							if G then
+								local D, p = pcall(u, H)
+
+								if D then
+									if type(p) == "table" then
+										J = LPH_UP2(p, 3, {})
+
+										if J then
+											if G == str3 then
+												return J, G
+											elseif b then
+												return J, G
+											end
+
+											k, B = k or J, B or G
+										else
+										end
+									else
+									end
+								else
+								end
+							else
+							end
+						else
+						end
+					else
+					end
+				else
+				end
+			end
+
+			return k, B
+		end
+	end)("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$", str4)
+
+	spilled3.neptuneResolveAdminRemote = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8)
+		return function()
+			if LPH_UP1(v11) then
+				local b = v11
+				return b
+			end
+			local b = LPH_UP2:FindFirstChild("Packages")
+			local D, B = b and (b:FindFirstChild("Net")), _G.NeptuneNet
+
+			if B then
+				if D then
+					local S, H = pcall(B.hash, LPH_UP3)
+					b = S and D:FindFirstChild("RF/" .. H)
+					if LPH_UP1(b) then
+						v11 = b
+						return b
+					end
+				end
+			end
+
+			b = ipairs
+
+			for S, H in b(LPH_UP4) do
+				S = D and (D:FindFirstChild(H))
+				if LPH_UP1(S) then
+					v11 = S
+					return S
+				end
+			end
+
+			if B then
+				b, D = pcall(B.get, LPH_UP3, "RF")
+
+				if b then
+					if LPH_UP1(D) then
+						v11 = D
+						return D
+					end
+				end
+			end
+
+			D = LPH_UP5
+
+			if type(D) == "table" then
+				if LPH_UP1(D[LPH_UP6]) then
+					if D[LPH_UP6].Name == LPH_UP6 then
+						v11 = D[LPH_UP6]
+						B = v11
+						return B
+					end
+				end
+			end
+
+			D = LPH_UP7
+
+			if type(D) == "table" then
+				B, b = ipairs, D.rows or {}
+
+				for u, G in B(b) do
+					if LPH_UP1(G.instance) then
+						local J, S, H = G.instance.Name == LPH_UP6, ipairs, G.aliases or {}
+
+						for p, p in S(H) do
+							J = if p == LPH_UP3 then true else J
+						end
+
+						H, u = ipairs, G.uuidAliases or {}
+
+						for p, p in H(u) do
+							J = if p == LPH_UP3 then true else J
+						end
+
+						S, H = ipairs, G.exactBindings or {}
+
+						for u, u in S(H) do
+							J = if u.name == LPH_UP3 then if u.uuid == str3 then true else J else J
+						end
+
+						if J then
+							v11 = G.instance
+							S = v11
+							return S
+						end
+					end
+				end
+			end
+
+			b, B = LPH_UP8()
+
+			if b then
+				v11 = b
+
+				if B then
+					str3 = B
+				end
+
+				D = v11
+				return D
+			end
+
+			return nil
+		end
+	end)(flag2, spilled3.ReplicatedStorage, spilled3.localPlayer5, spilled3.tbl3, cframe.RemoteMap, spilled3.neptuneOrangeShoesStop, cframe.FullRemoteMap, spilled3.v12)
+
+	cframe.NeptuneResolveAdminRemote = spilled3.neptuneResolveAdminRemote
+
+	cframe.NeptunePotassiumAdmin = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9, LPH_UP10, LPH_UP11, LPH_UP12, LPH_UP13, LPH_UP14, LPH_UP15, LPH_UP16) return function(p,W)if type(p)=="string"then p= LPH_UP1 :FindFirstChild(p);else end;local k;if typeof(p)=="Instance"and p:IsA("Model")then p= LPH_UP1 :GetPlayerFromCharacter(p);k=p;else k=p;end;if typeof(k)=="Instance"then if k:IsA("Player")then if k.Parent== LPH_UP1  then if type(W)~="string"then return false;end;else return false;end;else return false;end;else return false;end;if  LPH_UP2 [W]then return false;end;if not( LPH_UP3 ("AdminCommands"))then  LPH_UP4 ="AdminCommands attribute missing";end; LPH_UP5 ();if _G._FH_IsOnCooldown then if _G._FH_IsOnCooldown(W)then return false;end;end;local J= LPH_UP6 ();if not J then  LPH_UP7 ="Admin remote unavailable";if os.clock()-( LPH_UP8  or 0)>8 then  LPH_UP9 =os.clock();warn("[Neptune] Potassium admin: remote not found");end;return false;end; LPH_UP2 [W]=true;local h={}; LPH_UP2 [W]=h;task.delay(4,function()if  LPH_UP2 [W]==h then  LPH_UP2 [W]=nil;end;end);local u,p,B,S=false,false;task.spawn(function()p,B,S=pcall(function()local H= str3 ;return J:InvokeServer(H,k,W);end);u=true;end);local b=os.clock();while true do local J=not u and os.clock()-b<3;if not J then break;end;task.wait();end;if  LPH_UP2 [W]==h then  LPH_UP2 [W]=nil;end;if not u then  v11 =nil; LPH_UP10 ="Admin remote timed out";return false;end;if not p then  v11 =nil; LPH_UP11 =tostring(B);return false;end;if not B then  LPH_UP12 ="Server declined command";return false;end; LPH_UP13 =nil;_G._FH_AdminLastFired=_G._FH_AdminLastFired or{};_G._FH_AdminLastFired[W]=tick(); LPH_UP14 = LPH_UP15  or{};b=(_G._FH_CmdCooldowns or{})[W]or 0;if type(S)=="number"then local J,a=pcall(function()return workspace:GetServerTimeNow();end);b=if J then math.max(0,S+b-a)else b;else end; LPH_UP16 [W]=tick()+b;return true;end end)(Players2, spilled3.neptunePotassiumPending, Players2.LocalPlayer.GetAttribute, cframe.NeptuneAdminLastWarning, spilled3.genv, spilled3.neptuneResolveAdminRemote, cframe.NeptuneAdminLastError, cframe.NeptuneAdminWarnAt, cframe.NeptuneAdminWarnAt, cframe.NeptuneAdminLastError, cframe.NeptuneAdminLastError, cframe.NeptuneAdminLastError, cframe.NeptuneAdminLastError, cframe.NeptuneAdminCooldownEnds, cframe.NeptuneAdminCooldownEnds, cframe.NeptuneAdminCooldownEnds)
+	;("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$")()
+
+	if getgenv then
+		spilled3.n__2 = bit32.band(3888966191, num)
+		spilled3.genv = getgenv()
+		spilled3.n7 = spilled3.n__2 + 3825246240
+	end
+
+	if spilled3.genv.NeptuneOrangeShoesStop then
+		pcall(spilled3.genv.NeptuneOrangeShoesStop)
+	end
+
+	spilled3.Players3__2 = game:GetService("Players")
+	flag2 = false
+	local flag3 = true
+	spilled3.list3 = {}
+	spilled3.obj2 = setmetatable({}, { __mode = "k" })
+	spilled3.fn7 = setmetatable({}, { __mode = "k" })
+	spilled3.n__6 = bit32.band(spilled3.n5, 4294967295)
+	spilled3.n11 = bit32.band(spilled3.n__6, 65535)
+	spilled3.n12 = bit32.band(40492 * spilled3.n11 + bit32.lshift(bit32.band(40492 * bit32.rshift(spilled3.n__6, 16) + 38337 * spilled3.n11, 65535), 16), 4294967295)
+	spilled3.n13 = spilled3.n12 % 4294967296 - spilled3.n12 % 4294967296 % 1
+	spilled3.n14__2 = bit32.band(bit32.bnot(spilled3.n5), 4294967295)
+	spilled3.n15__2 = bit32.band(spilled3.n14__2, 65535)
+	spilled3.n16 = bit32.band(40492 * spilled3.n15__2 + bit32.lshift(bit32.band(40492 * bit32.rshift(spilled3.n14__2, 16) + 38337 * spilled3.n15__2, 65535), 16), 4294967295)
+	spilled3.n17 = 3004148874 + spilled3.n9 + spilled3.n13 + spilled3.n16 % 4294967296 - spilled3.n16 % 4294967296 % 1
+	spilled3.n9 = spilled3.n17 % 4294967296 - spilled3.n17 % 4294967296 % 1
+	local meshId
+	Players2 = nil
+	spilled3.ReplicatedStorage = {}
+
+	spilled3.v13 = (function(LPH_UP1)
+		return function(J, D, h, u, G, p, W, k)
+			if J:IsA("MeshPart") then
+				if D then
+					if not h then
+						return nil
+					end
+				else
+					return nil
+				end
+			else
+				return nil
+			end
+
+			local B = J.MeshId
+			local S = LPH_UP1[B]
+
+			if S == nil then
+				local H
+
+				local O = pcall(function()
+					H = game:GetService("AssetService"):CreateEditableMeshAsync(Content.fromUri(B))
+
+					if not H then
+						error("Avatar mesh unavailable")
+					end
+
+					local d, w, arrayIterator, V = {}, {}, ipairs, H
+					local Y = table.pack(V:GetVertices())
+
+					for I, I in arrayIterator((function(J)
+						return unpack(J, 1, J.n)
+					end)(Y)) do
+						d[I] = H:GetPosition(I)
+					end
+
+					arrayIterator, Y = ipairs, H
+					V = table.pack(Y:GetFaces())
+
+					for Y, Y in arrayIterator((function(J)
+						return unpack(J, 1, J.n)
+					end)(V)) do
+						w[#w + 1] = H:GetFaceVertices(Y)
+					end
+
+					S = {vertices = d, faces = w}
+				end)
+
+				if H then
+					H:Destroy()
+				end
+
+				if O then
+				else
+					S = false
+				end
+
+				LPH_UP1[B] = S
+			else
+			end
+
+			if not S then
+				return nil
+			end
+			local b = J.MeshSize
+
+			if b.X <= 0 then
+				return nil
+			elseif b.Y <= 0 then
+				return nil
+			elseif b.Z <= 0 then
+				return nil
+			end
+
+			local a = J.Size / b
+
+			local function B(H, O, d)
+				return ((O.X - H.X) * (d.Z - H.Z)) - ((O.Z - H.Z) * (d.X - H.X))
+			end
+
+			local function H(O)
+				table.sort(O, function(d, w)
+					return ((d.X == w.X) and (d.Z < w.Z)) or (d.X < w.X)
+				end)
+
+				local d = {}
+
+				for w, v13 in ipairs(O) do
+					w = d[#d]
+
+					if w then
+						if (v13 - w).Magnitude > 1e-05 then
+							d[#d + 1] = v13
+						end
+					else
+						d[#d + 1] = v13
+					end
+				end
+
+				if #d < 3 then
+					return nil
+				end
+				local w, list4 = {}, {}
+
+				for V, V in ipairs(d) do
+					while (#w >= 2) and (B(w[#w - 1], w[#w], V) <= 1e-08) do
+						w[#w] = nil
+					end
+
+					w[#w + 1] = V
+				end
+
+				for V = #d, 1, -1 do
+					O = d[V]
+
+					while (#list4 >= 2) and (B(list4[#list4 - 1], list4[#list4], O) <= 1e-08) do
+						list4[#list4] = nil
+					end
+
+					list4[#list4 + 1] = O
+				end
+
+				w[#w] = nil
+				list4[#list4] = nil
+
+				for B, B in ipairs(list4) do
+					w[#w + 1] = B
+				end
+
+				return w
+			end
+
+			J, b = {}, {-0.22, 0.1, 0.27, 0.51, 0.53, 0.58, 0.6}
+
+			for B, O in ipairs(b) do
+				local b, d, w, faces = ((((O * G) + W) - D.Position.Y) + h.Position.Y) / a.Y, {}, ipairs, S.faces
+
+				for G, W in w(faces) do
+					for V = 1, 3, 1 do
+						B, G = S.vertices[W[V]], S.vertices[W[(V % 3) + 1]]
+
+						if B then
+							if G then
+								if math.abs(G.Y - B.Y) > 1e-08 then
+									V = (b - B.Y) / (G.Y - B.Y)
+
+									if V >= 0 then
+										if V <= 1 then
+											local W = B:Lerp(G, V) * a
+											d[#d + 1] = Vector3.new((W.X - h.Position.X) / u, 0, (((W.Z - h.Position.Z) + D.Position.Z) - k) / p)
+										end
+									end
+								end
+							end
+						end
+					end
+				end
+
+				B = H(d)
+
+				if B then
+					d = (Vector3.new(0, 0, 0))
+
+					for a, a in ipairs(B) do
+						d += a
+					end
+
+					d /= #B
+					b = {}
+
+					for a = 0, 47, 1 do
+						faces = ((a / 48) * 3.141592653589793) * 2
+						local D, h, G = math.sin(faces), math.cos(faces), 1 / 0
+
+						for W, k in ipairs(B) do
+							w = B[(W % #B) + 1]
+							local B, S = w.X - k.X, w.Z - k.Z
+							W = (D * S) - (h * B)
+
+							if math.abs(W) > 1e-08 then
+								local H, w = k.X - d.X, k.Z - d.Z
+								local k, n18 = ((H * S) - (w * B)) / W, ((H * h) - (w * D)) / W
+								G = if k >= 0 then if n18 >= -1e-06 then if n18 <= 1.000001 then math.min(G, k) else G else G else G
+							else
+							end
+						end
+
+						if G == (1 / 0) then
+							return nil
+						end
+						local W = 0.025 / math.sqrt(((D * u) ^ 2) + ((h * p) ^ 2))
+						b[a + 1] = Vector3.new(d.X + (D * (G + W)), O, d.Z + (h * (G + W)))
+					end
+
+					J[string.format("%.3f", O)] = b
+				end
+			end
+
+			return (next(J) and J) or nil
+		end
+	end)({})
+
+	spilled3.v14 = (function(LPH_UP1)
+		return function(b, h, u, G)
+			local p, W = string.format("%.3f_%.3f_%.3f", b, h, u), 0
+
+			if G then
+				local k = {-0.22, 0.1, 0.27, 0.51, 0.53, 0.58, 0.6}
+
+				for B, B in ipairs(k) do
+					for k, k in ipairs(G[string.format("%.3f", B)] or {}) do
+						W = (((W * 31) + math.floor(k.X * 10000)) + math.floor(k.Z * 10000)) % 1000000007
+					end
+				end
+			else
+			end
+
+			local k = p .. ("_" .. W)
+			if LPH_UP1[k] then
+				meshId = LPH_UP1[k]
+				return true
+			end
+			local p = getcustomasset or getsynasset
+
+			if type(writefile) ~= "function" then
+				return false, "Custom mesh assets unavailable"
+			elseif type(p) ~= "function" then
+				return false, "Custom mesh assets unavailable"
+			end
+
+			local W = {}
+
+			local function B(S, H, O)
+				local d, w = (O + math.clamp(0.25 + ((S.X + 0.6) * 0.3), 0.06, 0.94)) / 8, math.clamp(0.15 + ((S.Z + 0.8) * 0.4), 0.06, 0.94)
+				return string.format("[%.6f,%.6f,%.6f][%.6f,%.6f,%.6f][%.6f,%.6f,0]", S.X, S.Y, S.Z, H.X, H.Y, H.Z, d, w)
+			end
+
+			local function S(H, O, d, w)
+				local unit = (O - H):Cross(d - H)
+				if unit.Magnitude < 1e-08 then
+					return
+				end
+				unit = unit.Unit
+				W[#W + 1] = {H, O, d, tile = w, normal = unit}
+			end
+
+			local function H(O, d, w, arg, V)
+				S(O, d, w, V)
+				S(O, w, arg, V)
+			end
+
+			local function O(d, w, num2, V, Y, I)
+				if I and G then
+					local e = G[string.format("%.3f", d)]
+
+					if e then
+						local G, T = e[(Y % 48) + 1], (Vector3.new(0, 0, 0))
+
+						for L, L in ipairs(e) do
+							T += L
+						end
+
+						T /= #e
+						local e = V / b
+						return Vector3.new(T.X + ((G.X - T.X) * e), d, T.Z + ((G.Z - T.Z) * e))
+					end
+				end
+
+				local G = ((Y / 48) * 3.141592653589793) * 2
+				local Y, e = math.sin(G), math.cos(G)
+
+				if I then
+					Y, e = math.sign(Y) * math.sqrt(math.abs(Y)), math.sign(e) * math.sqrt(math.abs(e))
+				else
+				end
+
+				return Vector3.new(V * Y, d, ((w + num2) / 2) + (((num2 - w) / 2) * e))
+			end
+
+			local function G(d, w, arg)
+				for V = 1, #d - 1, 1 do
+					for Y = 0, 47, 1 do
+						local I, e = d[V], d[V + 1]
+						H(O(I[1], I[2], I[3], I[4], Y, arg), O(I[1], I[2], I[3], I[4], Y + 1, arg), O(e[1], e[2], e[3], e[4], Y + 1, arg), O(e[1], e[2], e[3], e[4], Y, arg), w)
+					end
+				end
+			end
+
+			local function d(w, num2, V, Y, I)
+				local e = (num2 - w).Unit
+				local T = e:Cross(((math.abs(e.Y) < 0.8) and Vector3.new(0, 1, 0)) or Vector3.new(1, 0, 0)).Unit
+				local L = e:Cross(T).Unit
+				I = I or 6
+
+				for e = 0, I - 1, 1 do
+					local _, l = ((T * math.cos(((e / I) * 3.141592653589793) * 2)) * V) + ((L * math.sin(((e / I) * 3.141592653589793) * 2)) * V), ((T * math.cos((((e + 1) / I) * 3.141592653589793) * 2)) * V) + ((L * math.sin((((e + 1) / I) * 3.141592653589793) * 2)) * V)
+					H(w + _, w + l, num2 + l, num2 + _, Y)
+				end
+			end
+
+			G({{-0.43, -0.76, 0.49, 0.55}, {-0.38, -0.78, 0.51, 0.58}, {-0.33, -0.77, 0.5, 0.57}}, 1)
+			G({{-0.33, -0.77, 0.5, 0.57}, {-0.3, -0.77, 0.5, 0.57}, {-0.22, -0.75, 0.49, 0.55}}, 2)
+			G({{-0.22, -0.74, 0.48, 0.54}, {-0.08, -0.72, 0.46, 0.54}, {0.08, -0.67, 0.43, 0.51}, {0.15, -0.54, 0.4, 0.47}}, 0)
+
+			for w = 0, 47, 1 do
+				S(Vector3.new(0, 0.17, -0.27), O(0.15, -0.54, 0.4, 0.47, w), O(0.15, -0.54, 0.4, 0.47, w + 1), 0)
+			end
+
+			G({{-0.22, h, u, b}, {0.1, h, u, b}, {0.27, h, u, b}, {0.53, h, u, b}, {0.58, h, u, b}}, 0, true)
+			G({{0.53, h, u, b + 0.012}, {0.6, h, u, b + 0.012}}, 1, true)
+			G({{0.6, h, u, b + 0.012}, {0.6, h + 0.026, u - 0.026, b - 0.026}, {0.51, h + 0.026, u - 0.026, b - 0.026}}, 1, true)
+			H(Vector3.new(-0.28, 0.13, -0.5), Vector3.new(0.28, 0.13, -0.5), Vector3.new(0.26, 0.63, h - 0.018), Vector3.new(-0.26, 0.63, h - 0.018), 1)
+			H(Vector3.new(-0.12, 0.53, -0.175), Vector3.new(0.12, 0.53, -0.175), Vector3.new(0.12, 0.61, -0.11), Vector3.new(-0.12, 0.61, -0.11), 3)
+
+			for b = 0, 5, 1 do
+				G, u = 0.18 + (b * 0.059), -0.5 + (((h + 0.48) * b) / 5)
+				d(Vector3.new(-0.245, G, u), Vector3.new(0.245, G + 0.025, u + 0.024), 0.013, 2, 6)
+				d(Vector3.new(0.245, G, u), Vector3.new(-0.245, G + 0.025, u + 0.024), 0.013, 2, 6)
+			end
+
+			G = {-1, 1}
+
+			for b, S in ipairs(G) do
+				h = S * 0.525
+				H(Vector3.new(h, -0.13, 0.2), Vector3.new(h, 0.3, 0.25), Vector3.new(h, 0.48, 0.37), Vector3.new(h, -0.13, 0.4), 1)
+				u = {{-0.51, -0.035}, {-0.4, -0.1}, {-0.26, -0.105}, {-0.1, -0.055}, {0.08, 0.07}, {0.3, 0.27}}
+
+				for G = 1, #u - 1, 1 do
+					local O, w, n18 = u[G], u[G + 1], (0.055 * (1 - ((G - 1) / #u))) + 0.013
+					H(Vector3.new(h, O[2] - n18, O[1]), Vector3.new(h, w[2] - n18, w[1]), Vector3.new(h, w[2] + n18, w[1]), Vector3.new(h, O[2] + n18, O[1]), 1)
+				end
+
+				for u = 0, 14, 1 do
+					b = -0.62 + (u * 0.067)
+					d(Vector3.new(S * 0.535, -0.17, b), Vector3.new(S * 0.535, -0.17, b + 0.025), 0.0035, 2, 4)
+				end
+			end
+
+			local b, u = "neptune_mousas_orange_contoured_v24_" .. (k .. ".mesh"), "neptune_mousas_orange_leather_v20.png"
+
+			local function G(S)
+				local H, O = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", {}
+
+				for w = 1, 64, 1 do
+					O[H:sub(w, w)] = w - 1
+				end
+
+				H = {}
+
+				for w = 1, #S, 4 do
+					local num2, V, Y, I = O[S:sub(w, w)], O[S:sub(w + 1, w + 1)], O[S:sub(w + 2, w + 2)], O[S:sub(w + 3, w + 3)]
+					w = (((num2 * 262144) + (V * 4096)) + ((Y or 0) * 64)) + (I or 0)
+					H[#H + 1] = string.char(math.floor(w / 65536) % 256)
+
+					if Y then
+						H[#H + 1] = string.char(math.floor(w / 256) % 256)
+					end
+
+					if I then
+						H[#H + 1] = string.char(w % 256)
+					end
+				end
+
+				return table.concat(H)
+			end
+
+			d = {}
+
+			local function S(H, O)
+				return string.format("%d:%.5f:%.5f:%.5f", O, H.X, H.Y, H.Z)
+			end
+
+			for H, H in ipairs(W) do
+				for O = 1, 3, 1 do
+					h = S(H[O], H.tile)
+					d[h] = (d[h] or Vector3.new(0, 0, 0)) + H.normal
+				end
+			end
+
+			local H = {}
+
+			for O, w in ipairs(W) do
+				h = {}
+
+				for W = 1, 3, 1 do
+					O = d[S(w[W], w.tile)]
+					h[W] = B(w[W], ((O.Magnitude > 1e-08) and O.Unit) or w.normal, w.tile)
+				end
+
+				H[#H + 1] = table.concat(h)
+			end
+
+			S, d = pcall(function()
+				writefile(b, "version 1.01\n" .. (#H .. ("\n" .. table.concat(H))))
+				writefile(u, G("iVBORw0KGgoAAAANSUhEUgAAAQAAAAAgCAIAAAByyzGzAAAWrklEQVR42m3cPah22VkG4Hfv92eCxGFMRgshMCEWChIQLUwk2IutQhgCmWBjkcLG0sI+oKWFlfgX0iQkWMQJQVRiQEIsMiRMogmJ4AdfCI4k8+13/1jcZ67vdh1PcTg/+91rrWc9P/dzP89a09NP/vxxHOfz+XQ6nU6n4ziO4zidTpfL5X6/n06naZrmeT6dTtu2nc/neZ73fT+fz9u2bds2z/P5fD7e+ZqmaZqmbdvyhnVdP/iZPa/dtu12u93v9/x9nudpmo7j2PfdBPZ9z/svl0tG2fc9f8xL8kxGOY7jcrl89R8+t+975rmuayZ2uVymafLZPJx55rH8ZZqm0+nk5fnKwq3lPZ9/7Xw+r+t6uVwyShYeseTXeZ7nec64y7IQiDdnUVnXPM/LskzTlMc++7nvRbBZxfV6vd/vmVgElYHy38zWm+/3e36IrLL87JQl/9H3fy6LyjxPp1NE5I+ZRqaXQUlmmqZM9TiO6/WaTcxL8p51Xb/2lb/LcHntvu9ZQjYrk89M8s68ITM/n8/3+/16vdKoiDSrzij/9IlfJYrT6XS73dZ1bR2ITOZ5jlJlMlmFOXjMVPd9jxDm6/UaXTm980UXL5dL5s08TqfTuq4RRCaRJw2Q/b5er1mk4WMS+Ui+5835u2eyGdmYfOVTrf3n87lVOVLLfKJe+a+/2LMs3rSNTvtN73K5kCAVv9/vWXvkGxPlHe73+/l8jvaTmE3Kp67Xa8bKM9HjfNE8SpBNsgXZl+M4Mod932l/JB8pZUW32y3f8/JsRwz4OI5lWShcpJqdivllApnwcRy3222apnxneMyMiRJvdDpiOZ/PzCnT5lai9LGWfDZiud/vpJqxbrdbFn69Xm+3WyQc+WfC9jFiyV+yj7TLjvOGUbPz+TzHBCN6/ju/0rkYX5aUFyUUMJU8SWUjKf+NuCMFW85JXC6XTCCy4Jay/nmeI30LoNl5ONLJz8IUrxCxmlgGNbcINxMTZyK7CCjSzDP5Nf+KrNukBUYOlV11rIvF5oNZSNQoCn2urzy/LIvn80DmIIi1g7her+QWVY5a3+/3KBZtsMZYVMQV+cfr8yCid96WZdKNfNavLCQRWDCPtJnZtm2inIkx3fbc5pytjLSti6pYV7xGtCt/z/fMM//imiOB53YWPaDfVpvN4H6YbN4VpxtDp470Ke8RH263G/vOv8SfjJXlxRM0uMof40WghXyPBK/Xa3QrQrHHGTc+jOAo33EcUQ42Zm+yqQIjdfHFCPP+IU5u28bfk7v10vKILovlzLZtC/AwpbZnsJNqDig0csigPtsbwUcCNhE+IMR4snzKwIVlC8ww0stLskfLstDg+/2eHcm41hKzT5iCdbPR+dewy0JQvmeZ2S+bDlGzvXVdYwz517Zt8R329wHF+pjNjkpl/fE6bE5kWZYF5IVBoxYtUJ4VuORUelwOmwPjgRhJJsCd5F/CAssZgA2IQk0ZNmiYQNH/pc3GaiTGo8TyIVfmFz+ajyTytE8i6kwsO9rJGLmxAeMSZiAK+NtecJqmvLmdQgYSrmUs8BVU08Zpy/hB6ph3Rk+y/B4ljyUuxUVGH3zWLptke5BMAzaRveRTPAhP3T40D3c4MjFblu8zzNehRDhjQ3k6+tppGZOgNFAs5ZYD5F+xXXOScXJafoZEM2LGCv6j93lh/tjogoxYXWZL3Nkw6ijNJVBpdMSS91+vV49l1Q1I2kjE0iBydpittVh2aLgOXBw26VEgqWFs3tuk5h1DssDYm89S34bRHRAazLRK4EJEbPlMEw+gQSyEYOVmyUZEAwJclgVuzCRjiuu6NoiIY8oQ5tBb0BG7CZUY0kN2x57a5dhOUMfexHCNnSGFnowkKHeUtElSbZlc3tzA2vfW6Wwe9on+gaFkIY+0tASxSFyOSMQNJR+TEhE6L0XdeRRv4DuSsUFr9iNDRywCSz6ICYhUoZEoEBUUzfNYJ3wDadbOvtfCJQ3pJgjOJjvnjoPIq+KbJWZ0IwoQ7NeKAYjjqZgHDZE0k2Szc8CS2M7NQz7tfAXYTIYiJS510HhQowCpZnI6jnSsiYFmVEuCzySU/Dp04eM4Sg6YNDu3szfNP3DkjSWySLTJQB9Js/K2TAZQ7hRF2OlYCQc3nMUnSJzQTcIL5QMwmifI93j3+/3OMmlMZyB5LGQOwiTCNw1Ai/FHArfbjankmcCezmqQacHuy7JkrLwNfuu4TcKNoGg/OGfjoif+Av2iFiNSps4RY1AyjQBLnrQDjokBYIPi5ZmB27zEK0RR4vzYEBxpV1rRgSq0fZ5Bt4mSWZjEKD/Et9mAfJavzZT6SXm99AVAYv2mJ0VrGG3LoxA9mWxzBur9k40g/h/I43nOnsUvIg+CkZpkDM5u4o/bA4QAvyhQM2mNiMQKSVcsOT9HdI8BunjO42RiCeP2iw2ID3BjU++NthVMPJZPJaqjTCBYnIpsAa7mdpuyRElHJQS0LCHDoSJMg3DsKWGqQUGY+77PYhyY1UxfcELkCxRBbJAlkEcX0ZSgZKNJYmpNtUlZG1gZLbS8/Ex1hOBG0p1Dd5Rn/eIenBotZIro2vgk7I1I2DgBfS6ByUvyqfjgLn20T+14RS249lhUh6PWMGQuajIerhWIyzRn2okT7MS0UYQcFPUe+djrzM2iQD6+g7UIesqUMTlqQPJdsWkeBXyPhSP9BvgnTHVuE65PDskRTNM0IxBxOGKf4BjDADzys9VysW3H6mXivuiWUfIeRCo/kVgBCOHvLD6T6XHxMGypaWYRhmtRqelsLz9j+uMUgxeDfCLrT//bs1/61NMnbz1UxH7lT3+Yl3/wT3700b/80at/89Zv/fnTf/neA+MUGxN/1Iya32y1ENZksS3kLlBmStGJZVkUzrGuDIwPkrewZPrRnmhQ1ma9mpFT08gDQATyURzzg92hys2aINyS6Q68PiCQmfOPql2oDjjFX6It/Ei0Nzqw7/vcwNEsYQwGbVWgJEuNNncNv4Mape8MOIKIpyc1FIQoCWt1CwAaq8tenQtynyJjzGOoyjEDvkrQb7ogYVCQef3N5eO/9lNfevNZs+z7vl/Pp79+9aW/+uiLn/rtn/7j13+cRWWeAFLzcbKXpqHUaxBWtLmzMuvtaiNgzXfAnHjJrvR1lSqIIjrNwTUDxiM0g9nNBXIe+v1YpLBH4lLMT0Ed2WUTgSgq3ty0QKeUxNQ7CyKcuDNsXt52uVzmkBU8lnV2gOskGjcnVmaijbfAZRZMCcQplBFYwpohFvAsQ3TrTjvFtBh1x4EneVxjAd/dIBSc0B4R1uxy47LPb6+n3/nl65fefMYIsaL5yC+8d/6vt547P1JtlMJ7SbEklOyz9Vt6INPg7ztQdM7DxaoWqVFCHawiTRzaJeLOH7dytEi9UJ7aVXlFIVNtRRr6vgBLDr4zpew+1pIMO/2TF4UpSnmKrPKqrmCCQOu6zoybyx8WEwF1TtkEBYPBMeXnzCAaDPI2ic6DJpr3qhBwkSNGnxHy6PxiU1XLsshMJNAdslUuVSHg1HgIBIAlZFZf/vbbv/mBFz7w8vUH/32s+yRq8+LHcfzzd7cPv/KCHpiuYVHK7t1QxDAl9C4ISg9sdvyr7FwQw2EAWnrsUIrR767mdkkLDGuiRuZjJvEyfC3ZdhmHl2natIMwpC33UFWQnqGtY6L8uiqt9JcDjfZyvjoLu+OTiC6UXpqlXVF6Z7CmzH2Qp3yeWRf3In8FnMyj8YB2BkKUmHYQ1PUpi4gsMmehjBy1r6GiGdIQN9NoJVXVP9dV3i9+69kbT7YvfOMnT/5n/+r314+8/yam37fT7/7F03U/fefp9oXXXgTDbDBcB1NBFNlaCTdL7v45UYJwRHPKKqHPhMPedIRh6vIxPBvfbAc70kpj4OwoaNyHvhWkTasB1Uf4dMtQvxYp1PCv2RTAtbsWGp5wQ92P3A5Ot2/UdV3Xy1CFzevsEGadg+y+6O5x7UqqDud5no9jwa91KT6iEXm5kM6kcepNzzFlVHqX62MSzR4YETE8OJJmoCGW7HGXe57d13//4fb5116a5/nLb779xW/+5EPve95kej2fPv2x967r+mdf+fFn39h+/0MvNNPSxGXsvNuTxP2mt+N9OGml6yjHkBTBDD1i92njG5rmGkpssEF3yAESjcE44+4fUX3nOBp1dMNLW3JnNZBFU/Dts+DS7p/tRsmYdLQ3Oz5QC3E3qAVcyIMsYhadZXMA3ZEvAsCUTWUyD3g3OERY1DLVDe5eywl1u1UjUdRh53Y4R00s2R4OnptpWxLZhKZOs/Q5Z7Ff+8H6iz/7EKx+/ZV3/eN/3NFizWb8xivXr//n3ZtboZMaqoYOzHeXTbqJg2py8BgFKEhb0cAeNnzisG23cIe0VRDo1mXJOktI3pgJaPQQfsEP3hCaR9BZIBa/czz6IPFl50NtZ2hIaUDY3AbWOwbfLVXPW/xUdtl9YxW8qaSkkzNZbwZWBs7HQQtF0wasGdTih14JlQ5gRmwN1udRtOYy4HSbeMCK5N/d+ZxnQikCo12Bev0764dfeajUXqft5Xefv/lkad8Tyb7/Z+Y3nqynae5CKcIO6FIsp6na+DzQ3Up6VLXQ5LGhwVYpigF3b2xXACFyXkO7Mjac6JozYHswc4yHT4HFvQ1mi/eN0wzQ6F6dpuCkCi2HgajVVzb0K9h3iWg3zzerfhzHRfFSMV8XSkriUFp+Bj27rN16CTIJAnaUDXTsDvju8sfQZdV9OGCxINs11K7idVNXn1PrJejJ4bTURxVcolvLsvzhR15ob/S3r760bdu/fvKl7NnX/+DlTPvd77r8/e+9OE//J6Z3YUspuhlx2ukkBvXq/p/uq81wsVgIMLAKlhM5JVpdc2hiHoiSX7I3MumDUxxH14a5PwVgZ8TisLpAGxtog++eYn7WXuBbu9JHkfqgGUzbGVcTVt1v/1ziTa41DyinEWHBFQRIwk03+vJt/29DVdfenU4Qm7RtdVUVVhZeWjM6CvsV49FnrLqs24cWwhRlb7LxOPLmy1FP7Z67v7WXr+goyemCXStfn24b8F4fQeympkyAV2rSvXGjj2vQiELIHHjrhOI+Wzf0JkpjfHxobWpD8pg6cT/QLXe6ibvMhyhbliVQvi2Zp+6I1CUOxxK7FYKvbKp9drov6tL72vyJKqkypOJc01KsojslvS3+KWTtoJEoGh6xAWunEN1SMfQzdkMLD9rS9xchwpdKIQXS5iCqNPLuVqhW6AiXj1ffQLcrxOB28l8kSfec0SRJcJM83RqkmXQAqO0gdf+rrHUXRvdRR5Khrbs7UG7T9WYL1xKHP/Xz9Z2vTt876SIWVVtZLGoIhdW2LcJzuIpCKvHNC6PFH7iBPp+mBJh0oZMS2u8vXCYd0t7dPU8miq6x8X1oqMnyJPIdQLvALGFt0sbZi2FEzAknyoUIaF3+w5Ghtvq0uM1Oe0+c09A12Wdk84YEwLwZ3iPAZhWHHukuCw61If30iOAulwojOsZAlNAgOhGZYtdS2gt0n3bUQ+x1tBxh2DxS95Pba+fFdDR20NMZEMn04S/xx252Rzdv4vBN1C8mN3TW5LEs5Ha7Pe9T4CoeN1p252br7hBt45Oa9JCVWzw8l5nF8wWoZPb5CFIfJyCSRkzRsyAW2Y8Yomerz7Z3s4BQ1hETRdjNj92QI6Zn5zI0jY9MnZ7DdTSX1fh4gCjUq48+toNHV0DnffIB68VItGrTiaGxTIf9QIu1eikOcAroDSixe567ptvtLYJSSi7SyD4YqA3boYV4GTbJoTTJ2108XSyKK3disc8SNPSdu7OS4j60Sl8uaqXdT9ZkBcoF4SPxh4+hdtpgTjoWG0c6RSUy9u0j2huxK9xPxwQg9XFFrI+/KYljJ5uF7HyaKx0oSNcWdHkyP8TVDd2XjUQ7//NzWztAHL8IgndvnIIxBN8Qzjy7Vwfub+gyBIE+a9ItSdkab1a36k7b5hiQ4AwANZe3dVMtQq+vCOlrL+LUpUY8S96jcGSzsLRREvopCl16kV0UbJK+HX+fYVMnEtZNGj/jzAcc0j23MlQ0GUeSv2M5uEbPM+520sP5hIiDlB02yGsb0TmcbrPNDajr7vwsofuu9dh1exbPR5Ld1KlOOZxz7fNlLaUuYlgsmfSZwz7X2qWbPso84JAYEpBG5lgjti3CaKhO1JUbSFJhwl5UtrXb75qm60bdvnhCtsAhMl19aHrFHwfVgaqSvs4DZYuvBDH7ziayC4wBcwOqukbLRh03U/9qYqvbpBu7m0m34unf7I4MXzI2BUKAjxD78Htrj2NQfZa0y6Ua6xUvo9x9NFQq3HeZYJy6b8dyhnaDzqC4cAFdL8DQq+P0BaQncjrOQSE45uHiKpaW3RyOsPTBF38UprJfTm/2FTvtvCOZvhMN0tYSNpzItY/QGu3vIlW3P7ZL1S8YDQSPu6z0cMpBJWg42eT0hgH6mE8fBe5bJDDo3TrbFEefrA/Ok7MO4LLDRbfUt0eXLw5thkNnGBcOITz0eC5L8oquDGgZ71O/fS5J4anvM3Owlc1370A3L7B5TSnD/U0KJhJBfJEL1frEaZecnbVgiqbX7SHd2NI3AnZBSjbSla++3KnbXXmNJHguOBkOFeKRnFVnw3gRvUzgCQYiD0cCEWy3lNog+TFatq+WAgXnoWe9M87HjZYm1NWQvt+iWbPhYHUffRj6xbOXeaxPMWt+orLSfFxqBgoQNxD33yY6FP+TnMA2TAIQAl4xp4EHDj3HTaDVpaRD57aaXecAnZ8Mh2aaF+8HBvc0XC0hC+96uWPEXX/U6tO9yqwxB5JcAPH87GzxP27s6tOznSk1GdAuvzsXuu2lr2OLfCJqZ+EjVW7C7vRFBM1E9T2Qwx8HimLuiqPWS4doMnxewet0HtwHkPtgeBcU0RF9kA8F1EcTQWdxqrMi4ut2gGyh6/7iSKIxfWeOIcQEG99nNboBru/S6KNVncEjzhPE4D1hXSe2C0K0Tw7H6LogQLHUW8AABWBxFXk6lJO6mNDkFUcoze0Ww+YZG9x3R2rfS8CX93VX+O7HrVZ9MUJ7BzPHCA2ZQ0aMnD0JlXWA5TSHyxmGzOFBDn1C2WqHK/76iB1KHtWYjenDnc7CajrvS//6wHXfZdlV5L5qppEi7WTcxmqtdfQbLEFJcb2cYl+H6FejoESsd8Dl6KluZ4ofCWXRBzJ06TlFjuIcrlfoUJnHUnboLm70q+IR3OjAjfMMGteGUxzMuNtRUXAmoEGDnXTnXB+3hwjimDQs9d203A2uIitya1331SlZdGt9353IdXbDnADY7YB8BBJp7nu/OjXxFux4MzxNgDZ53Pdz9BE45Q9srrtM4s5b7n0L5HBYtu+l6/tXFP9kYIy5cZRmkqFe1high2i02v1kHHZ2V3N8H8rJ9z5x2qRwI5w+I9ExQV2zGyS7yA0a9WXIfRXxcO2ActtwpK476Yf6bvcjDpXXLtQo3fTloZzRcDpP40k3AchW+0h+Bxz5Z/dKdfOyrgf20ISsMlH3jG3bNisq0QOKwr2JiX3mS5dL30PWbdbt7FmOSTTM7cNZw926rcfDNbSukLA80Fbja5dLeIXm4JvY1ZslA3FjYR+M6tO9RNmtv6Ji3yLcnfp9S1Qfy9LIzrurZzVS6hgoiezeTFah8akpc+BBtatz4uGIydBX16eW1QEs2a/NW/ThQcUiC+duohUSjMEs+wRMJy1dz+5KZR8Y7CoH4pW4/hdl0G/QLyA+uQAAAABJRU5ErkJggg=="))
+				meshId = p(b)
+				Players2 = p(u)
+				LPH_UP1[k] = meshId
+			end)
+
+			if not S then
+				meshId, Players2 = nil, nil
+				return false, d
+			end
+			return true
+		end
+	end)(spilled3.ReplicatedStorage)
+
+	spilled3.v15 = (function(LPH_UP1, LPH_UP2)
+		return function(D, h)
+			LPH_UP1[D] = LPH_UP1[D] or {}
+			if LPH_UP1[D][h] then
+				return
+			end
+			local u = {}
+			u.transparency = h.Transparency
+			LPH_UP1[D][h] = u
+
+			u.connection = LPH_UP2(h:GetPropertyChangedSignal("Transparency"), function()
+				if flag3 then
+					if flag2 then
+						if LPH_UP1[D] then
+							if LPH_UP1[D][h] == u then
+								if h.Transparency ~= 1 then
+									h.Transparency = 1
+								end
+							end
+						end
+					end
+				end
+			end)
+
+			h.Transparency = 1
+		end
+	end)(spilled3.fn7, v.connect)
+
+	spilled3.v16__2 = (function(LPH_UP1, LPH_UP2)
+		return function(J)
+			local h, u = ipairs, table.pack(J:GetChildren())
+
+			for G, G in h((function(J)
+				return unpack(J, 1, J.n)
+			end)(u)) do
+				if G:IsA("Accessory") then
+					local h, u = pcall(function()
+						return tostring(G.AccessoryType)
+					end)
+
+					if h and (u:find("Shoe", 1, true)) then
+						local h, u = ipairs, table.pack(LPH_UP1(G))
+
+						for a, a in h((function(J)
+							return unpack(J, 1, J.n)
+						end)(u)) do
+							if a:IsA("BasePart") then
+								LPH_UP2(J, a)
+							end
+						end
+					end
+				end
+			end
+		end
+	end)(fn3, spilled3.v15)
+
+	spilled3.v17__2 = (function(LPH_UP1, LPH_UP2)
+		return function(b)
+			local D = LPH_UP1[b]
+			LPH_UP1[b] = nil
+
+			if D then
+				for J, h in pairs(D) do
+					if h.connection then
+						h.connection:Disconnect()
+					end
+
+					if J.Parent then
+						if J.Transparency == 1 then
+							J.Transparency = h.transparency
+						end
+					end
+				end
+			end
+
+			D = LPH_UP2[b] or b:FindFirstChild("NeptuneOrangeShoes")
+
+			if D then
+				D:Destroy()
+			end
+
+			LPH_UP2[b] = nil
+		end
+	end)(spilled3.fn7, spilled3.obj2)
+
+	spilled3.v18__2 = (function(LPH_UP1) return function(b)local a= LPH_UP1 ;return b==a;end end)(spilled3.Players3__2.LocalPlayer)
+
+	spilled3.v19__2 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+		return function(b)
+			if flag3 then
+				if flag2 then
+					if not (b.Parent) then
+						return
+					end
+				else
+					return
+				end
+			else
+				return
+			end
+
+			LPH_UP1(b)
+			LPH_UP2(b)
+			local J = Instance.new("Folder")
+			J.Name = "NeptuneOrangeShoes"
+			J.Parent = b
+			LPH_UP3[b] = J
+			local a, D = ipairs, {"Left", "Right"}
+
+			for h, u in a(D) do
+				h = b:FindFirstChild(u .. "Foot") or b:FindFirstChild(u .. " Leg")
+
+				if h then
+					if h:IsA("BasePart") then
+						local a = h.Name:find(" Leg", 1, true) ~= nil
+						local D, S, H, O = (a and (h.Size.Y * 0.35)) or math.max(h.Size.Y, 0.6), (h.Size.X * 1.08) / 1.16, (h.Size.Z * 1.1) / 1.29, if a then not a else h:FindFirstChild(u .. "AnkleRigAttachment")
+						local d, w, n18, V = (O and O.Position.X) or 0, (O and (O.Position.Z - (0.155 * H))) or (0.135 * H), (-h.Size.Y / 2) + (D * 0.43), b:FindFirstChild(u .. "LowerLeg") or h
+						local Y = V:FindFirstChild(u .. "AnkleRigAttachment")
+						local I, e, T = (O and (((O.Position.Z - ((Y and Y.Position.Z) or 0)) - w) / H)) or 0.12, math.max(0.53, (V.Size.X * 0.65) / S), math.max(0.3, (V.Size.Z * 0.65) / H)
+						local L, _, l = I - T, I + T, LPH_UP4(V, O, Y, S, D, H, n18, w)
+						O, V = LPH_UP5(e, L, _, l)
+						if not O then
+							warn("[Neptune shoes] " .. tostring(V))
+							continue
+						end
+
+						if not a then
+							LPH_UP6(b, h)
+						end
+
+						T = Instance.new("Part")
+						T.Name = u .. "OrangeSneaker"
+						T.Size = Vector3.new(0.05, 0.05, 0.05)
+						T.Color = Color3.new(1, 1, 1)
+						T.CanCollide = false
+						T.CanTouch = false
+						T.CanQuery = false
+						T.Massless = true
+						T.Material = Enum.Material.SmoothPlastic
+						T.CastShadow = true
+						T.CFrame = h.CFrame * CFrame.new(d, n18, w)
+						T.Parent = J
+						Y = Instance.new("SpecialMesh", T)
+						Y.MeshType = Enum.MeshType.FileMesh
+						Y.MeshId = meshId
+						Y.TextureId = Players2
+						Y.Scale = Vector3.new(S, D, H)
+						T:SetAttribute("CollarWidth", e)
+						T:SetAttribute("MeshContourFit", l ~= nil)
+						T:SetAttribute("CollarFront", L)
+						T:SetAttribute("CollarBack", _)
+						e = Instance.new("Weld", T)
+						e.Part0 = h
+						e.Part1 = T
+						e.C0 = CFrame.new(d, n18, w)
+					end
+				end
+			end
+		end
+	end)(spilled3.v17__2, spilled3.v16__2, spilled3.obj2, spilled3.v13, spilled3.v14, spilled3.v15)
+
+	spilled3.fn8 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9)
+		return function(h)
+			if not (LPH_UP1(h)) then
+				return
+			end
+
+			local function J(u)
+				task.spawn(function()
+					u:WaitForChild("Humanoid", 10)
+					u:WaitForChild("HumanoidRootPart", 10)
+					local G = os.clock() + 5
+
+					repeat
+						if flag3 then
+							if flag2 then
+								if h.Character ~= u then
+									return
+								end
+							else
+								return
+							end
+						else
+							return
+						end
+
+						if u:FindFirstChild("LeftFoot") then
+							break
+						elseif u:FindFirstChild("Left Leg") then
+							break
+						end
+
+						task.wait(0.1)
+					until os.clock() > G
+
+					if flag3 then
+						if flag2 then
+							if h.Character == u then
+								LPH_UP2(u)
+							end
+						end
+					end
+				end)
+			end
+
+			LPH_UP3[#LPH_UP3 + 1] = LPH_UP4(h.CharacterAdded, J)
+
+			LPH_UP3[#LPH_UP3 + 1] = LPH_UP5(h.CharacterAppearanceLoaded, function(J)
+				if flag3 then
+					if flag2 then
+						LPH_UP2(J)
+					end
+				end
+			end)
+
+			local function J(u)
+				local G, p = setmetatable, {__mode = "k"}
+				local W, k = G({}, p), false
+
+				local function G(p)
+					if W[p] then
+						return
+					elseif not (p:IsA("BasePart")) then
+						return
+					end
+
+					if not (p.Name:find("Foot", 1, true)) then
+						if not (p.Name:find("LowerLeg", 1, true)) then
+							if not (p.Name:find(" Leg", 1, true)) then
+								return
+							end
+						end
+					end
+
+					W[p] = true
+
+					LPH_UP3[#LPH_UP3 + 1] = LPH_UP6(p:GetPropertyChangedSignal("Size"), function()
+						if k then
+							return
+						elseif flag3 then
+							if not flag2 then
+								return
+							end
+						else
+							return
+						end
+
+						k = true
+
+						task.delay(0.12, function()
+							k = false
+
+							if flag3 then
+								if flag2 then
+									if h.Character == u then
+										LPH_UP2(u)
+									end
+								end
+							end
+						end)
+					end)
+				end
+
+				for p, p in ipairs(u:GetChildren()) do
+					G(p)
+				end
+
+				LPH_UP3[#LPH_UP3 + 1] = LPH_UP7(u.ChildAdded, function(p)
+					G(p)
+
+					if flag3 then
+						if flag2 then
+							if p:IsA("Accessory") then
+								task.defer(function()
+									if flag3 then
+										if flag2 then
+											if h.Character == u then
+												LPH_UP8(u)
+											end
+										end
+									end
+								end)
+							end
+						end
+					end
+				end)
+			end
+
+			LPH_UP3[#LPH_UP3 + 1] = LPH_UP9(h.CharacterAdded, J)
+
+			if h.Character then
+				J(h.Character)
+			end
+		end
+	end)(spilled3.v18__2, spilled3.v19__2, spilled3.list3, v.connect, v.connect, v.connect, v.connect, spilled3.v16__2, v.connect)
+
+	
+	spilled.v20, spilled.v21, spilled3.neptunePotassiumPending = ipairs(spilled3.Players3__2:GetPlayers())
+
+	for _, v22 in spilled.v20, spilled.v21, spilled3.neptunePotassiumPending do
+		spilled3.fn8(v22)
+	end
+
+	spilled3.n18 = #spilled3.list3 + 1
+	str4 = v.connect(spilled3.Players3__2.PlayerAdded, spilled3.fn8)
+	spilled3.list3[spilled3.n18] = str4
+
+	spilled3.genv.NeptuneOrangeShoesSet = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4)
+		return function(J)
+			flag2 = J == true
+			local J, p = ipairs, table.pack(LPH_UP1:GetPlayers())
+
+			for D, D in J((function(J)
+				return unpack(J, 1, J.n)
+			end)(p)) do
+				if LPH_UP2(D) then
+					if D.Character then
+						if flag2 then
+							LPH_UP3(D.Character)
+						else
+							LPH_UP4(D.Character)
+						end
+					end
+				end
+			end
+		end
+	end)(spilled3.Players3__2, spilled3.v18__2, spilled3.v19__2, spilled3.v17__2)
+
+	spilled3.neptuneOrangeShoesStop = (function(LPH_UP1, LPH_UP2, LPH_UP3) return function() flag3 , flag2 =false,false;local b=ipairs;for J,J in b( LPH_UP1 )do J:Disconnect();end;b=pairs;for J in b( LPH_UP2 )do  LPH_UP3 (J);end;end end)(spilled3.list3, spilled3.obj2, spilled3.v17__2)
+	spilled3.genv.NeptuneOrangeShoesStop = spilled3.neptuneOrangeShoesStop
+	spilled3.fn7()
+
+	if getgenv then
+		str3 = getgenv() or _G
+	else
+		str3 = _G
+	end
+
+	if str3.NeptuneAntiEffectsStop then
+		pcall(str3.NeptuneAntiEffectsStop)
+	end
+
+	spilled3.Players4 = game:GetService("Players")
+	spilled.RunService2 = game:GetService("RunService")
+	v11 = workspace
+	spilled3.localPlayer5 = spilled3.Players4.LocalPlayer
+	n10 = spilled3.n9
+	cframe = { Tiny = false, Rocket = false, Inverse = false }
+	spilled3.tbl3 = spilled3.n7 == 79760738
+	if spilled3.tbl3 then
+		continue
+	end
+	break
+end
+
+local str5 = "watching"
+local n11 = 0
+local n12 = 0
+local n13 = 0
+spilled3.tbl4 = {}
+spilled3.fn7__2 = (function(LPH_UP1) return function(b) LPH_UP1 [# LPH_UP1 +1]=b;return b;end end)(spilled3.tbl4)
+spilled3.v12__2 = (function(LPH_UP1) return function()return  LPH_UP1 ;end end)(spilled3.localPlayer5.Character)
+spilled3.v13__2 = (function(LPH_UP1) return function()local b= LPH_UP1 ();return b and(b:FindFirstChildOfClass("Humanoid"));end end)(spilled3.v12__2)
+spilled3.v14__2 = (function(LPH_UP1) return function()local b= LPH_UP1 ();return b and(b:FindFirstChild("HumanoidRootPart"));end end)(spilled3.v12__2)
+
+spilled3.v15__2 = (function(LPH_UP1)
+	return function()
+		local b = LPH_UP1()
+		if not b then
+			return false
+		end
+		local J = b:FindFirstChildOfClass("Tool")
+		if not J then
+			return false
+		end
+		b = string.lower(J.Name)
+		return (b:find("carpet", 1, true) or b:find("fly", 1, true)) or b:find("broom", 1, true)
+	end
+end)(spilled3.v12__2)
+
+local function fn8(b)return string.lower(tostring(b or""));end
+local tbl5
+local list3 = {}
+local flag3 = false
+local fn9
+local function fn10()local b= list3 ;for a,a in ipairs(b)do a:Disconnect();end; list3 ={};end
+
+spilled3.fn11 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8) return function(p) LPH_UP1 (); tbl5 =nil;local a=p and(p:FindFirstChildOfClass("Humanoid"));if not a then return;end;local W,k=pcall(a.GetAppliedDescription,a);local B=p:GetScale(); tbl5 ={character=p,modelScale=B>=0.8 and B or 1,values={},parts={}};local S=pairs;for H,O in S( LPH_UP2 )do local d=a:FindFirstChild(H);local w;if W then if k then local ok,V=pcall(function()return k[O];end);w=if ok then if type(V)=="number"then V else w else w;else end;else end;w=if w==nil then if d then if d:IsA("NumberValue")then d.Value else w else w else w;if w~=nil then  tbl5 .values[H]=w;end;if d then if d:IsA("NumberValue")then  list3 [# list3 +1]= LPH_UP3 (d.Changed,function()if  LPH_UP4  then if not  flag3 then  fn9 ();end;end;end);end;end;end;S,a=p:FindFirstChild("HumanoidRootPart"),B<0.8;if S then if W then if k then B=2*(k.HeightScale or 1);a=if S.Size.Y<B*0.78 then true else a;else end;else end;else end;if not a then W,B=ipairs, table.pack (p:GetChildren());for a,a in W( (function(J)return  unpack (J,1,J.n);end) (B))do if a:IsA("BasePart")then  tbl5 .parts[a]=a.Size;end;end;end; list3 [# list3 +1]= LPH_UP5 (p.DescendantAdded,function(b)if  LPH_UP2 [b.Name]then if b:IsA("NumberValue")then  list3 [# list3 +1]= LPH_UP6 (b.Changed,function()if  LPH_UP7  then if not  flag3 then  fn9 ();end;end;end);if  LPH_UP8  then task.defer( fn9 );end;end;end;end);end end)(fn10, {
+	BodyHeightScale = "HeightScale",
+	BodyWidthScale = "WidthScale",
+	BodyDepthScale = "DepthScale",
+	HeadScale = "HeadScale",
+	BodyTypeScale = "BodyTypeScale",
+	BodyProportionScale = "ProportionScale",
+}, v.connect, cframe.Tiny, v.connect, v.connect, cframe.Tiny, cframe.Tiny)
+
+fn9 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4)
+	return function()
+		if LPH_UP1 then
+			if flag3 then
+				return
+			end
+		else
+			return
+		end
+
+		local J = LPH_UP2()
+		local D = LPH_UP3()
+
+		if not J or not D then
+			return
+		elseif D.Health <= 0 then
+			return
+		end
+
+		if tbl5 then
+			if tbl5.character ~= J then
+				LPH_UP4(J)
+			end
+		else
+			LPH_UP4(J)
+		end
+
+		local h = tbl5
+		if not h then
+			return
+		end
+		flag3 = true
+
+		local u, G = pcall(function()
+			local p = false
+
+			if J:GetScale() < (h.modelScale * 0.97) then
+				J:ScaleTo(h.modelScale)
+				p = true
+			else
+			end
+
+			for W, k in pairs(h.values) do
+				local B = D:FindFirstChild(W)
+
+				if B then
+					if B:IsA("NumberValue") then
+						if math.abs(B.Value - k) > 0.002 then
+							B.Value = k
+							p = true
+						else
+						end
+					else
+					end
+				else
+				end
+			end
+
+			for W, k in pairs(h.parts) do
+				if W.Parent == J then
+					if W.Size.X < (k.X * 0.93) then
+						W.Size = k
+						p = true
+					else
+						if W.Size.Y < (k.Y * 0.93) then
+							W.Size = k
+							p = true
+						else
+							if W.Size.Z < (k.Z * 0.93) then
+								W.Size = k
+								p = true
+							else
+							end
+						end
+					end
+				else
+				end
+			end
+
+			local h = {J, D}
+
+			for J, D in ipairs(h) do
+				J = {"Tiny", "IsTiny"}
+
+				for h, h in ipairs(J) do
+					if D:GetAttribute(h) == true then
+						D:SetAttribute(h, false)
+						p = true
+					else
+					end
+				end
+			end
+
+			if p then
+				n13 += 1
+				str5 = "tiny restored"
+			end
+		end)
+
+		flag3 = false
+
+		if not u then
+			warn("Neptune Anti Tiny: " .. tostring(G))
+		end
+	end
+end)(cframe.Tiny, spilled3.v12__2, spilled3.v13__2, spilled3.fn11)
+
+spilled3.connect2 = v.connect
+spilled3.characterAdded = spilled3.localPlayer5.CharacterAdded
+
+spilled3.v16 = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+	return function(J)
+		task.spawn(function()
+			J:WaitForChild("Humanoid", 10)
+			J:WaitForChild("HumanoidRootPart", 10)
+
+			if LPH_UP1 == J then
+				LPH_UP2(J)
+
+				if LPH_UP3 then
+					fn9()
+				end
+			end
+		end)
+	end
+end)(spilled3.localPlayer5.Character, spilled3.fn11, cframe.Tiny)
+
+spilled3.n14 = bit32.bxor(spilled3.n7, num)
+spilled3.fn7__2(spilled3.connect2(spilled3.characterAdded, spilled3.v16))
+spilled3.connect3 = v.connect
+spilled3.n15 = spilled3.n9 + spilled3.n14
+spilled3.n16__2 = spilled3.n15 % 4294967296 - spilled3.n15 % 4294967296 % 1
+spilled3.characterAppearanceLoaded = spilled3.localPlayer5.CharacterAppearanceLoaded
+spilled3.v17 = (function(LPH_UP1, LPH_UP2, LPH_UP3) return function(b)if  LPH_UP1 ==b then  LPH_UP2 (b);if  LPH_UP3  then  fn9 ();end;end;end end)(spilled3.localPlayer5.Character, spilled3.fn11, cframe.Tiny)
+spilled3.fn7__2(spilled3.connect3(spilled3.characterAppearanceLoaded, spilled3.v17))
+
+if spilled3.localPlayer5.Character then
+	spilled3.fn11(spilled3.localPlayer5.Character)
+end
+
+spilled3.v18 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7)
+	return function()
+		if not LPH_UP1 then
+			return
+		end
+
+		if LPH_UP2() then
+			return
+		end
+		local J, a, D = LPH_UP3(), LPH_UP4(), LPH_UP5()
+
+		if J then
+			if a then
+				if not D then
+					return
+				end
+			else
+				return
+			end
+		else
+			return
+		end
+
+		local h, u = false, J.AssemblyLinearVelocity
+
+		if u.Y > 50 then
+			J.AssemblyLinearVelocity = Vector3.new(u.X, math.min(u.Y, 12), u.Z)
+			h = true
+		else
+		end
+
+		a, u = ipairs, table.pack(LPH_UP6(D))
+
+		for J, J in a((function(J)
+			return unpack(J, 1, J.n)
+		end)(u)) do
+			D = LPH_UP7(J.Name)
+			local b = ((D:find("rocket") or D:find("launch")) or D:find("yeet")) or D:find("boostup")
+
+			if J:IsA("BodyVelocity") then
+				if b or (J.Velocity.Y > 45) then
+					pcall(function()
+						J.Velocity = Vector3.new(J.Velocity.X, 0, J.Velocity.Z)
+
+						if b then
+							J:Destroy()
+						end
+					end)
+
+					h = true
+				else
+				end
+			else
+				if J:IsA("LinearVelocity") then
+					local a = J.VectorVelocity
+
+					if b or ((typeof(a) == "Vector3") and (a.Y > 45)) then
+						pcall(function()
+							if typeof(a) == "Vector3" then
+								J.VectorVelocity = Vector3.new(a.X, 0, a.Z)
+							end
+
+							if b then
+								J:Destroy()
+							end
+						end)
+
+						h = true
+					else
+					end
+				else
+					if (J:IsA("BodyForce") or J:IsA("VectorForce")) or J:IsA("BodyThrust") then
+						if b then
+							pcall(function()
+								J:Destroy()
+							end)
+
+							h = true
+						else
+						end
+					else
+					end
+				end
+			end
+		end
+
+		if h then
+			n12 += 1
+			str5 = "rocket blocked"
+		end
+	end
+end)(cframe.Rocket, spilled3.v15__2, spilled3.v14__2, spilled3.v13__2, spilled3.v12__2, fn3, fn8)
+
+local n17 = 0
+
+spilled3.v19 = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+	return function()
+		local b, h, u = LPH_UP1(), LPH_UP2(), {"Inverse", "Inverted", "InverseControls", "ControlsInverted", "FlipControls", "Reverse", "Reversed", "Invert", "InvertedMove", "CameraInvert", "InvertCamera", "MirrorControls", "Opposite"}
+		local J = {LPH_UP3, b, h}
+
+		for b, b in ipairs(J) do
+			if b then
+				for J, J in ipairs(u) do
+					pcall(function()
+						local a = b:GetAttribute(J)
+						if a == nil then
+							return
+						end
+
+						if typeof(a) == "boolean" then
+							b:SetAttribute(J, false)
+						elseif typeof(a) == "number" then
+							b:SetAttribute(J, 0)
+						else
+							b:SetAttribute(J, nil)
+						end
+					end)
+				end
+			end
+		end
+	end
+end)(spilled3.v12__2, spilled3.v13__2, spilled3.localPlayer5)
+
+spilled3.v20 = (function(LPH_UP1, LPH_UP2)
+	return function()
+		local a = LPH_UP1
+		if not a then
+			return false
+		end
+		local J = false
+
+		pcall(function()
+			if a.CameraType == Enum.CameraType.Scriptable then
+				LPH_UP2()
+			end
+		end)
+
+		local b = a.CFrame
+
+		if b.UpVector.Y < -0.35 then
+			local D, h = b.Position, b.LookVector
+			local u = Vector3.new(h.X, 0, h.Z)
+			u = (if u.Magnitude < 0.05 then Vector3.new(0, 0, -1) else u).Unit
+			a.CFrame = CFrame.lookAt(D, D + u, (Vector3.new(0, 1, 0)))
+			J = true
+		else
+		end
+
+		local D = b.RightVector
+
+		if math.abs(D.Y) > 0.55 then
+			local D, h = b.Position, b.LookVector
+			local b = Vector3.new(h.X, 0, h.Z)
+			b = if b.Magnitude < 0.05 then Vector3.new(0, 0, -1) else b
+			a.CFrame = CFrame.lookAt(D, D + b.Unit, (Vector3.new(0, 1, 0)))
+			J = true
+		else
+		end
+
+		return J
+	end
+end)(v11.CurrentCamera, spilled3.v15__2)
+
+spilled3.v21 = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+	return function()
+		local b = LPH_UP1()
+		local J = LPH_UP2()
+		if not b or not J then
+			return false
+		end
+
+		if LPH_UP3() then
+			return false
+		end
+		local a, D = false, b.CFrame
+
+		if D.UpVector.Y < 0.4 then
+			local h, u = b.Position, D.LookVector
+			local D = Vector3.new(u.X, 0, u.Z)
+			D = if D.Magnitude < 0.05 then Vector3.new(0, 0, -1) else D
+			b.CFrame = CFrame.lookAt(h, h + D.Unit, (Vector3.new(0, 1, 0)))
+
+			pcall(function()
+				b.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+				J:ChangeState(Enum.HumanoidStateType.Running)
+			end)
+
+			a = true
+		else
+		end
+
+		if b.AssemblyAngularVelocity.Magnitude > 8 then
+			b.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+			a = true
+		else
+		end
+
+		return a
+	end
+end)(spilled3.v14__2, spilled3.v13__2, spilled3.v15__2)
+
+spilled3.v22 = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+	return function()
+		local J = LPH_UP1()
+		if not J then
+			return false
+		end
+		local a, u, G = ipairs, table.pack(LPH_UP2(J)), false
+
+		for J, D in a((function(J)
+			return unpack(J, 1, J.n)
+		end)(u)) do
+			J = LPH_UP3(D.Name)
+
+			if ((J:find("inverse") or J:find("invert")) or J:find("reverse")) or J:find("flip") then
+				if (((D:IsA("BodyGyro") or D:IsA("AlignOrientation")) or D:IsA("BodyAngularVelocity")) or D:IsA("AngularVelocity")) or D:IsA("Torque") then
+					pcall(function()
+						D:Destroy()
+					end)
+
+					G = true
+				else
+				end
+			else
+			end
+		end
+
+		return G
+	end
+end)(spilled3.v12__2, fn3, fn8)
+
+spilled3.v23 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8)
+	return function()
+		if not LPH_UP1 then
+			return
+		end
+		LPH_UP2()
+		local b, J, a = LPH_UP3(), LPH_UP4(), LPH_UP5()
+
+		if tick() < n17 then
+			local h = LPH_UP6()
+			local u = LPH_UP7()
+
+			if h and u then
+				if not (LPH_UP8()) then
+					pcall(function()
+						u.AutoRotate = true
+						u.PlatformStand = false
+						h.Anchored = false
+						local u, p = h.Position, h.CFrame.LookVector
+						local W = Vector3.new(p.X, 0, p.Z)
+						W = if W.Magnitude < 0.05 then Vector3.new(0, 0, -1) else W
+						h.CFrame = CFrame.lookAt(u, u + W.Unit, (Vector3.new(0, 1, 0)))
+						h.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+					end)
+				end
+			end
+
+			LPH_UP3()
+		end
+
+		if b then
+			n11 += 1
+			str5 = "inverse blocked"
+		elseif J then
+			n11 += 1
+			str5 = "inverse blocked"
+		elseif a then
+			n11 += 1
+			str5 = "inverse blocked"
+		elseif tick() < n17 then
+			n11 += 1
+			str5 = "inverse blocked"
+		end
+	end
+end)(cframe.Inverse, spilled3.v19, spilled3.v20, spilled3.v21, spilled3.v22, spilled3.v14__2, spilled3.v13__2, spilled3.v15__2)
+
+spilled3.v24 = (function(LPH_UP1) return function() n17 , str5 =tick()+8,"inverse detected"; LPH_UP1 ();end end)(spilled3.v23)
+str3.NeptuneAntiEffectsSet = (function(LPH_UP1, LPH_UP2, LPH_UP3) return function(b) LPH_UP1 =b==true; LPH_UP2 =b==true; LPH_UP3 =b==true;if b then pcall( fn9 );else  n17 =0;end;end end)(cframe.Tiny, cframe.Rocket, cframe.Inverse)
+local n18 = 0
+spilled3.connect4 = v.connect
+spilled3.heartbeat2 = spilled.RunService2.Heartbeat
+
+spilled3.v25 = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+	return function(b)
+		if not LPH_UP1 then
+			return
+		end
+		n18 += b
+		if n18 < 0.12 then
+			return
+		end
+		n18 = 0
+		if _G._FH_LAUNCHING then
+			return
+		end
+		pcall(fn9)
+		pcall(LPH_UP2)
+		pcall(LPH_UP3)
+	end
+end)(cframe.Tiny, spilled3.v18, spilled3.v23)
+
+spilled3.fn7__2(spilled3.connect4(spilled3.heartbeat2, spilled3.v25))
+spilled3.connect5 = v.connect
+spilled3.renderStepped = spilled.RunService2.RenderStepped
+spilled3.v26 = (function(LPH_UP1, LPH_UP2) return function()if  LPH_UP1  then if tick()< n17 then pcall( LPH_UP2 );end;end;end end)(cframe.Inverse, spilled3.v20)
+spilled3.fn7__2(spilled3.connect5(spilled3.renderStepped, spilled3.v26))
+spilled3.playerGui = spilled3.localPlayer5:FindFirstChild("PlayerGui")
+
+if spilled3.playerGui then
+	spilled3.connect6__2 = v.connect
+	spilled3.descendantAdded = spilled3.playerGui.DescendantAdded
+
+	spilled3.v27 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4)
+		return function(a)
+			if LPH_UP1 then
+				if not (a:IsA("TextLabel")) then
+					if not (a:IsA("TextButton")) then
+						return
+					end
+				end
+			else
+				return
+			end
+
+			task.defer(function()
+				if LPH_UP2 then
+					if a.Parent then
+						local J = LPH_UP3(a.Text)
+
+						if J:find("inverse", 1, true) or J:find("invert", 1, true) then
+							if J:find("you", 1, true) then
+								LPH_UP4()
+							elseif J:find("applied", 1, true) then
+								LPH_UP4()
+							end
+						end
+					end
+				end
+			end)
+		end
+	end)(cframe.Inverse, cframe.Inverse, fn8, spilled3.v24)
+
+	spilled3.fn7__2(spilled3.connect6__2(spilled3.descendantAdded, spilled3.v27))
+end
+
+str3.NeptuneAntiEffectsStop = (function(LPH_UP1, LPH_UP2, LPH_UP3) return function() LPH_UP1 (false); LPH_UP2 ();local b=ipairs;for J,J in b( LPH_UP3 )do J:Disconnect();end;end end)(str3.NeptuneAntiEffectsSet, fn10, spilled3.tbl4)
+spilled3.flag4 = str3.NeptuneUnifiedAntiRagdollDesired == true
+str3.NeptuneAntiEffectsSet(spilled3.flag4)
+spilled3.flag4()
+local v27
+
+if getgenv then
+	v27 = getgenv() or _G
+else
+	v27 = _G
+end
+
+if not v27.NeptuneBackgroundAntiCrasherLoaded then
+	spilled3.n = bit32.bor(n10, num)
+	v27.NeptuneBackgroundAntiCrasherLoaded = true
+
+	spilled3.callback2__2 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+		return function()
+			local a = (getgenv and getgenv()) or getfenv()
+			local D = a.hookfunction or hookfunction
+			local h = a.newcclosure or newcclosure
+			local u, G = a.restorefunction or restorefunction, {}
+
+			local function p(W)
+				if type(W) == "function" then
+					if h then
+						local k, B = pcall(h, W)
+
+						if k then
+							if type(B) == "function" then
+								return B
+							end
+						end
+					end
+				end
+
+				return W
+			end
+
+			local h = D and (function(W, k)
+				local B = p(k)
+				k = D(W, B)
+				G[#G + 1] = {target = W, orig = k, repl = B, live = true}
+				return k
+			end)
+
+			local function p()
+				for W = #G, 1, -1 do
+					local k = G[W]
+
+					if k.live then
+						if pcall(function()
+							if u then
+								u(k.target)
+							elseif D then
+								if k.orig then
+									D(k.target, k.orig)
+								end
+							end
+						end) then
+							k.live = false
+						end
+					end
+				end
+			end
+
+			local function W()
+				for k, k in ipairs(G) do
+					if not (k.live) then
+						if k.repl then
+							if D then
+								if pcall(function()
+									D(k.target, k.repl)
+								end) then
+									k.live = true
+								end
+							end
+						end
+					end
+				end
+			end
+
+			local function k()
+				for B = #G, 1, -1 do
+					local S = G[B]
+
+					pcall(function()
+						if u then
+							u(S.target)
+						elseif D then
+							if S.orig then
+								D(S.target, S.orig)
+							end
+						end
+					end)
+
+					G[B] = nil
+				end
+
+				((getgenv and getgenv()) or _G).NeptuneBackgroundAntiCrasherLoaded = nil
+			end
+
+			local D = a.isfile or isfile
+			local u = a.readfile or readfile
+			local G, G = a.writefile, a.getgenv or getgenv
+			local B = a.WebSocket or WebSocket
+			local S = a.syn or syn
+			local H = a.fluxus or fluxus
+			game:GetService("TweenService")
+			game:GetService("UserInputService")
+			game:GetService("RunService")
+			local O = game:GetService("Players")
+			local d = game:GetService("HttpService")
+			local w = game:GetService("TeleportService")
+			local CoreGui
+
+			pcall(function()
+				CoreGui = game:GetService("CoreGui")
+			end)
+
+			local V, Y = O.LocalPlayer, {enabled = true, guiVisible = false}
+
+			local function I()
+			end
+
+			(function()
+				pcall(function()
+					if D then
+						if u then
+							if D("hookanticrasher.json") then
+								local D, e = pcall(function()
+									local T = table.pack(u("hookanticrasher.json"))
+
+									return d:JSONDecode((function(J)
+										return unpack(J, 1, J.n)
+									end)(T))
+								end)
+
+								if D then
+									if type(e) == "table" then
+										if e.enabled ~= nil then
+											Y.enabled = e.enabled
+										end
+									end
+								end
+							end
+						end
+					end
+				end)
+			end)()
+
+			Y.enabled = true
+			local b = {"discord.com/api/webhooks", "discordapp.com/api/webhooks", "guilded.gg/api/v1/webhooks", "hooks.hyra.io", "/api/webhooks/", "webhook.lewisakura.moe", "grabify", "iplogger", "blasthook"}
+
+			local function D(u)
+				if type(u) ~= "string" then
+					return false
+				end
+				local d = u:lower()
+
+				for u, u in ipairs(b) do
+					if d:find(u, 1, true) then
+						return true
+					end
+				end
+
+				return false
+			end
+
+			local b = (function()
+				local u = {Connect = function()
+					return {Disconnect = function()
+					end}
+				end, connect = function()
+					return {Disconnect = function()
+					end}
+				end, Fire = function()
+				end, fire = function()
+				end}
+
+				local d = {Send = function()
+				end, send = function()
+				end, Close = function()
+				end, close = function()
+				end, Disconnect = function()
+				end, disconnect = function()
+				end, OnMessage = u, OnClose = u, OnError = u, onmessage = u, onclose = u, onerror = u}
+
+				setmetatable(d, {__index = function()
+					return function()
+						return u
+					end
+				end, __newindex = function()
+				end})
+
+				return d
+			end)()
+
+			local u
+
+			local function d(e, ...)
+				local T = tostring(e or "")
+
+				if Y.enabled then
+					if D(T) then
+						if I then
+							I("Blocked WebSocket: " .. T)
+						end
+
+						return b
+					end
+				end
+
+				if u then
+					T = u
+					return T(e, ...)
+				end
+				return b
+			end
+
+			pcall(function()
+				local b = (h and B) and (B.connect or B.Connect)
+
+				if b then
+					pcall(function()
+						u = h(B.connect or B.Connect, d)
+					end)
+				elseif h then
+					if S then
+						if S.websocket then
+							if S.websocket.connect then
+								pcall(function()
+									u = h(S.websocket.connect, d)
+								end)
+							end
+						end
+					end
+				end
+
+				b = {_G, shared}
+
+				if G then
+					local u, B = pcall(G)
+
+					if u then
+						if type(B) == "table" then
+							table.insert(b, B)
+						end
+					end
+				end
+
+				for u, u in ipairs(b) do
+					if type(u) == "table" then
+						if u.WebSocket then
+							pcall(function()
+								u.WebSocket.connect = d
+							end)
+
+							pcall(function()
+								u.WebSocket.Connect = d
+							end)
+						end
+
+						if u.syn then
+							if u.syn.websocket then
+								pcall(function()
+									u.syn.websocket.connect = d
+								end)
+							end
+						end
+					end
+				end
+			end)
+
+			local b, u, B, d, e, T, L = {Success = false, StatusCode = 403, StatusMessage = "Blocked by Hook Anti Crasher", Headers = {}, Body = ""}
+
+			pcall(function()
+				local _ = a.request or request
+				local l = a.http_request or http_request
+				local a = S and S.request
+				local S = H and H.request
+
+				if h then
+					if type(_) == "function" then
+						pcall(function()
+							u = h(_, function(H, ...)
+								local _ = (if type(H) == "table" then H.Url or H.url else tostring(H or "")) or tostring(H or "")
+
+								if Y.enabled then
+									if D(_) then
+										if I then
+											I("Blocked Webhook/Logger: " .. tostring(_))
+										end
+
+										return b
+									end
+								end
+
+								local _ = u
+								return _(H, ...)
+							end)
+						end)
+					end
+				end
+
+				if h then
+					if type(l) == "function" then
+						pcall(function()
+							B = h(l, function(u, ...)
+								local H = (((type(u) == "table") and (u.Url or u.url)) or tostring(u or "")) or tostring(u or "")
+
+								if Y.enabled then
+									if D(H) then
+										if I then
+											I("Blocked Webhook/Logger: " .. tostring(H))
+										end
+
+										return b
+									end
+								end
+
+								local H = B
+								return H(u, ...)
+							end)
+						end)
+					end
+				end
+
+				if h then
+					if type(a) == "function" then
+						pcall(function()
+							d = h(a, function(a, ...)
+								local u = (if type(a) == "table" then a.Url or a.url else tostring(a or "")) or tostring(a or "")
+
+								if Y.enabled then
+									if D(u) then
+										if I then
+											I("Blocked Webhook/Logger: " .. tostring(u))
+										end
+
+										return b
+									end
+								end
+
+								local u = d
+								return u(a, ...)
+							end)
+						end)
+					end
+				end
+
+				if h then
+					if type(S) == "function" then
+						pcall(function()
+							e = h(S, function(a, ...)
+								local u = (((type(a) == "table") and (a.Url or a.url)) or tostring(a or "")) or tostring(a or "")
+
+								if Y.enabled then
+									if D(u) then
+										if I then
+											I("Blocked Webhook/Logger: " .. tostring(u))
+										end
+
+										return b
+									end
+								end
+
+								local b = e
+								return b(a, ...)
+							end)
+						end)
+					end
+				end
+
+				if h then
+					if game.HttpGet then
+						pcall(function()
+							T = h(game.HttpGet, function(b, a, ...)
+								if Y.enabled then
+									if D(tostring(a or "")) then
+										if I then
+											I("Blocked HttpGet: " .. tostring(a))
+										end
+
+										return ""
+									end
+								end
+
+								local u = table.pack(...)
+								u.n = (3 + u.n) - 1
+								table.move(u, 1, u.n, 3, u)
+								u[1] = b
+								u[2] = a
+								b = T
+								return b(table.unpack(u, 1, u.n))
+							end)
+						end)
+					end
+				end
+
+				if h then
+					if game.HttpPost then
+						pcall(function()
+							L = h(game.HttpPost, function(b, a, ...)
+								if Y.enabled then
+									if D(tostring(a or "")) then
+										if I then
+											I("Blocked HttpPost: " .. tostring(a))
+										end
+
+										return ""
+									end
+								end
+
+								local D = table.pack(...)
+								D.n = (3 + D.n) - 1
+								table.move(D, 1, D.n, 3, D)
+								D[1] = b
+								D[2] = a
+								b = L
+								return b(table.unpack(D, 1, D.n))
+							end)
+						end)
+					end
+				end
+			end)
+
+			pcall(function()
+				if (h and V) and V.Kick then
+					local b
+
+					b = h(V.Kick, function(a, D, ...)
+						if _G.NeptuneIntentionalKick then
+							if a == V then
+								return b(a, D, ...)
+							end
+						end
+
+						if Y.enabled then
+							if D then
+								if type(D) == "string" then
+									if string.find(D:upper(), "BAN", 1, true) then
+										return b(a, D, ...)
+									end
+								end
+							end
+
+							return false
+						end
+
+						local u = table.pack(...)
+						u.n = (3 + u.n) - 1
+						table.move(u, 1, u.n, 3, u)
+						u[1] = a
+						u[2] = D
+						return b(table.unpack(u, 1, u.n))
+					end)
+				end
+
+				if h and w.Teleport then
+					local b
+
+					b = h(w.Teleport, function(a, ...)
+						if Y.enabled then
+							return false
+						end
+						local D = table.pack(...)
+						return b(a, table.unpack(D, 1, D.n))
+					end)
+				else
+					local b = w.Teleport
+
+					function w.Teleport(a, ...)
+						if Y.enabled then
+							return false
+						end
+						return b(a, ...)
+					end
+				end
+			end)
+
+			pcall(function()
+				local b = (G and G()) or _G
+				b.NeptuneUnhookAll = k
+				local a, D = false, {active = false}
+
+				local function h()
+					if a then
+						return
+					elseif D.active then
+						return
+					end
+
+					D.active = true
+					D.vel = false
+
+					pcall(function()
+						D.vel = (b.NeptuneVelocityHookActive and b.NeptuneVelocityHookActive()) or false
+
+						if D.vel then
+							b.NeptuneVelocityHookSet(false)
+						end
+					end)
+
+					D.flags = false
+
+					pcall(function()
+						D.flags = (_G._NeptuneDesyncOn and _G._NeptuneDesyncOn()) or false
+
+						if D.flags then
+							if _G._NeptuneRestoreFlags then
+								_G._NeptuneRestoreFlags()
+							end
+						end
+					end)
+
+					p()
+				end
+
+				local function u()
+					if a then
+						return
+					elseif not (D.active) then
+						return
+					end
+
+					D.active = false
+					W()
+
+					if D.vel then
+						pcall(function()
+							b.NeptuneVelocityHookSet(true)
+						end)
+					end
+
+					if D.flags then
+						pcall(function()
+							if _G._NeptuneReapplyFlags then
+								_G._NeptuneReapplyFlags()
+							end
+						end)
+					end
+				end
+
+				pcall(function()
+					local D = game:GetService("GuiService")
+					D.MenuOpened:Connect(h)
+
+					local function G()
+						task.delay(0.1, u)
+					end
+
+					D.MenuClosed:Connect(G)
+				end)
+
+				b.NeptunePrepareLeave = h
+
+				local function D()
+					if a then
+						return
+					end
+					h()
+					a = true
+
+					pcall(function()
+						if b.NeptuneVelocityHookSet then
+							b.NeptuneVelocityHookSet(false)
+						end
+					end)
+
+					pcall(function()
+						if _G._NeptuneRestoreFlags then
+							_G._NeptuneRestoreFlags()
+						end
+					end)
+
+					k()
+
+					pcall(function()
+						if LPH_UP1 then
+							if LPH_UP2 then
+								LPH_UP3()
+							end
+						end
+					end)
+				end
+
+				b.NeptuneBail = D
+
+				if V then
+					pcall(function()
+						local function b()
+							D()
+						end
+
+						V.OnTeleport:Connect(b)
+					end)
+				end
+
+				pcall(function()
+					local function b(a)
+						if a == V then
+							D()
+						end
+					end
+
+					O.PlayerRemoving:Connect(b)
+				end)
+
+				pcall(function()
+					local b, a = game:GetService("GuiService"), function(h)
+						if type(h) == "string" then
+							if h ~= "" then
+								D()
+							end
+						end
+					end
+
+					b.ErrorMessageChanged:Connect(a)
+				end)
+
+				pcall(function()
+					local b = CoreGui or game:GetService("CoreGui")
+
+					local function a(h)
+						if h.Name == "LeaveGameText" then
+							D()
+							_G.NeptuneIntentionalKick = true
+
+							pcall(function()
+								V:Kick("autokicked - bye")
+							end)
+
+							pcall(function()
+								game:GetService("GuiService"):ClearError()
+							end)
+						end
+					end
+
+					b.DescendantAdded:Connect(a)
+				end)
+
+				if LPH_UP1 then
+					if LPH_UP4 then
+						LPH_UP5[#LPH_UP6 + 1] = D
+					end
+				end
+			end)
+		end
+	end)(v, v.stop, v.stop, v.cleanups, v.cleanups, v.cleanups)
+
+	
+	spilled.ok, spilled3.flag4 = pcall(spilled3.callback2__2)
+
+	if not spilled.ok then
+		v27.NeptuneBackgroundAntiCrasherLoaded = nil
+		error("devirt: symbolic value stored into the instruction arrays (at 95:764)")
+	end
+
+	n10 = spilled3.n - 25710464
+end
+
+spilled3.flag4()
+
+local function fn12(callback2)
+	if type(callback2) ~= "function" then
+		return nil
+	end
+	local ok, result = pcall(callback2)
+	if ok and typeof(result) == "Instance" then
+		return result
+	end
+	return nil
+end
+
+spilled3.v28 = fn12(gethui)
+
+if spilled3.v28 then
+	if cloneref then
+		spilled3.v29 = cloneref(game:GetService("Players"))
+		spilled3.v30 = cloneref(game:GetService("RunService"))
+		spilled3.v31 = cloneref(game:GetService("UserInputService"))
+		spilled3.v32 = cloneref(game:GetService("TweenService"))
+		cloneref(game:GetService("ProximityPromptService"))
+		cloneref(game:GetService("CoreGui"))
+		spilled3.n19 = n10 + 933181208
+		spilled3.v33 = cloneref(game:GetService("Workspace"))
+		spilled3.v34 = cloneref(game:GetService("Lighting"))
+		spilled3.v35 = cloneref(game:GetService("ReplicatedStorage"))
+		cloneref(game:GetService("SoundService"))
+		local localPlayer6 = spilled3.v29.LocalPlayer
+		_G._FH_VelHookBypass = false
+		spilled3.flag4()
+		local v36
+
+		if getgenv then
+			v36 = getgenv() or _G
+		else
+			v36 = _G
+		end
+
+		local fn13
+
+		spilled3.neptuneVelocityHookSet = (function(LPH_UP1, LPH_UP2)
+			return function(D)
+				if not D then
+					if fn13 then
+						fn13()
+						fn13 = nil
+					end
+
+					return
+				end
+
+				if fn13 then
+					return
+				elseif getrawmetatable then
+					if not setreadonly then
+						return
+					end
+				else
+					return
+				end
+
+				local h = getrawmetatable(game)
+				local u = h.__index
+				local G = h.__newindex
+
+				D = newcclosure or (function(p)
+					return p
+				end)
+
+				local function p(W)
+					if _G._FH_VelHookBypass then
+						return false
+					end
+					local k = LPH_UP1
+					local b = k and (k:FindFirstChild("HumanoidRootPart"))
+					return b and (W == b)
+				end
+
+				local b = D(function(W, k)
+					if (k == "AssemblyLinearVelocity") or (k == "Velocity") then
+						if p(W) then
+							if Booster then
+								if Booster.enabled then
+									if _G._FH_GetSpoofVel then
+										return _G._FH_GetSpoofVel()
+									end
+								end
+							end
+						end
+					end
+
+					return u(W, k)
+				end)
+
+				local W = D(function(k, B, S)
+					if B == "AssemblyLinearVelocity" then
+						if p(k) then
+							return
+						end
+					elseif B == "Velocity" then
+						if p(k) then
+							return
+						end
+					end
+
+					return G(k, B, S)
+				end)
+
+				D = pcall(function()
+					setreadonly(h, false)
+					h.__index = b
+					h.__newindex = W
+					setreadonly(h, true)
+				end)
+
+				if D then
+					LPH_UP2 = function()
+						local a = fn13
+						return a ~= nil
+					end
+
+					fn13 = function()
+						pcall(function()
+							setreadonly(h, false)
+
+							if h.__index == b then
+								h.__index = u
+							end
+
+							if h.__newindex == W then
+								h.__newindex = G
+							end
+
+							setreadonly(h, true)
+						end)
+					end
+				end
+			end
+		end)(localPlayer6.Character, v36.NeptuneVelocityHookActive)
+
+		if num ~= 452596301 then
+			v36.NeptuneVelocityHookSet = spilled3.neptuneVelocityHookSet
+			v.cleanups[#v.cleanups + 1] = (function(LPH_UP1) return function() LPH_UP1 (false);end end)(v36.NeptuneVelocityHookSet)
+
+			_G._FH_VelRead = function(tbl6, arg)
+				local fhVelHookBypass = _G._FH_VelHookBypass
+				_G._FH_VelHookBypass = true
+				local _upv216 = tbl6[arg]
+				local function fn14()return  _upv216 ;end
+				local ok, result = pcall(fn14)
+				_G._FH_VelHookBypass = fhVelHookBypass
+				if ok then
+					return result
+				end
+				return nil
+			end
+
+			_G._FH_VelWrite = function(tbl6, arg, arg2, arg3)
+				if _G.AVI_INSTA_RESET_IN_PROGRESS and not arg3 then
+					return
+				end
+				local fhVelHookBypass = _G._FH_VelHookBypass
+				_G._FH_VelHookBypass = true
+				local _upv214 = tbl6[arg]
+				local _upv215 = arg2
+				local function fn14() _upv214 = _upv215 ;end
+				local ok, message = pcall(fn14)
+				_G._FH_VelHookBypass = fhVelHookBypass
+				if ok then
+					return
+				end
+				error(message, 0)
+			end
+
+			spilled3.n20 = bit32.band(spilled3.n14, spilled3.n16__2)
+
+			local tbl6 = {
+				frames = setmetatable({}, { __mode = "k" }),
+				home = setmetatable({}, { __mode = "k" }),
+				wrote = setmetatable({}, { __mode = "k" }),
+				fit = setmetatable({}, { __mode = "k" }),
+			}
+
+			tbl6.homeOf = (function(LPH_UP1, LPH_UP2) return function(b)local a= LPH_UP1 [b];if a==nil then return b.Position;elseif b.Position~=a then return b.Position;end;a= LPH_UP2 [b]or b.Position;return a;end end)(tbl6.wrote, tbl6.home)
+
+			tbl6.place = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+				return function(b, a)
+					if not (b.Parent) then
+						return
+					end
+					local D = b.Parent
+					local h = D.AbsoluteSize
+
+					if h.X < 1 then
+						return
+					elseif h.Y < 1 then
+						return
+					end
+
+					local u = a or LPH_UP1(b)
+					LPH_UP2[b] = u
+					local G, p = b.AbsoluteSize, LPH_UP3[b] or 1
+					a = G / p
+					local W = math.min(1, math.max(1, h.X - 8) / math.max(1, a.X), math.max(1, h.Y - 8) / math.max(1, a.Y))
+
+					if math.abs(W - p) > 0.002 then
+						local k = b:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", b)
+						k.Scale = (k.Scale / p) * W
+						LPH_UP4[b] = W
+						G = a * W
+					else
+					end
+
+					local k, B, S, H, O = D.AbsolutePosition, b.Position, D, 1, 1
+
+					while S and (S:IsA("GuiObject")) do
+						W = S:FindFirstChildOfClass("UIScale")
+
+						if W then
+							H, O = H * W.Scale, O * W.Scale
+						else
+						end
+
+						S = S.Parent
+					end
+
+					S, p = ((b.AbsolutePosition.X - k.X) + ((u.X.Scale - B.X.Scale) * h.X)) + ((u.X.Offset - B.X.Offset) * H), ((b.AbsolutePosition.Y - k.Y) + ((u.Y.Scale - B.Y.Scale) * h.Y)) + ((u.Y.Offset - B.Y.Offset) * O)
+					a, W = math.clamp(S, 4, math.max(4, (h.X - G.X) - 4)) - S, math.clamp(p, 4, math.max(4, (h.Y - G.Y) - 4)) - p
+					D = UDim2.new(u.X.Scale, u.X.Offset + (a / H), u.Y.Scale, u.Y.Offset + (W / O))
+					LPH_UP5[b] = D
+
+					if b.Position ~= D then
+						b.Position = D
+					end
+
+					B = LPH_UP6[b]
+
+					if typeof(B) == "Instance" then
+						if B.Parent then
+							B.Position = D - UDim2.fromOffset(2, 2)
+						end
+					end
+				end
+			end)(tbl6.homeOf, tbl6.home, tbl6.fit, tbl6.fit, tbl6.wrote, tbl6.frames)
+
+			tbl6.register = function(arg, arg2)
+				tbl6.frames[arg] = arg2 or true
+			end
+
+			if _G.NeptuneBoundsStop then
+				pcall(_G.NeptuneBoundsStop)
+			end
+
+			local n21 = 0
+			spilled3.connect6 = v.connect
+			spilled3.n22 = bit32.bor(spilled3.n19, spilled3.n16__2)
+			spilled3.heartbeat3 = spilled3.v30.Heartbeat
+
+			spilled3.v37 = (function(LPH_UP1, LPH_UP2)
+				return function(b)
+					n21 += b
+					if n21 < 0.05 then
+						return
+					end
+					n21 = 0
+					local b, J = pairs, LPH_UP1
+
+					for D in b(J) do
+						if D.Parent then
+							if D.Visible then
+								LPH_UP2(D)
+							end
+						end
+					end
+				end
+			end)(tbl6.frames, tbl6.place)
+
+			spilled3.v38 = spilled3.connect6(spilled3.heartbeat3, spilled3.v37)
+			_G.NeptuneBoundsStop = (function(LPH_UP1) return function() LPH_UP1 :Disconnect();end end)(spilled3.v38)
+			_G._FH_LAUNCHING = _G._FH_LAUNCHING or false
+			_G._ijEnabled = false
+			_G._FH_PriorityPanelOpen = _G._FH_PriorityPanelOpen or false
+			_G._FH_AdminLastFired = _G._FH_AdminLastFired or {}
+			spilled3.fhCmdCooldowns = _G._FH_CmdCooldowns
+
+			if not spilled3.fhCmdCooldowns then
+				spilled3.fhCmdCooldowns = {
+					rocket = 120,
+					ragdoll = 30,
+					balloon = 30,
+					inverse = 60,
+					jail = 60,
+					control = 60,
+					tiny = 60,
+					jumpscare = 60,
+					morph = 60,
+				}
+
+				spilled3.n16__2 = spilled3.n16__2 + 262672311 - 262672311
+				spilled3.n__5 = spilled3.n22 + 2819107978
+				spilled3.n20 = spilled3.n__5 % 4294967296 - spilled3.n__5 % 4294967296 % 1
+			end
+
+			_G._FH_CmdCooldowns = spilled3.fhCmdCooldowns
+
+			spilled3.v39 = (function(LPH_UP1, LPH_UP2)
+				return function(J)
+					local a, D = pcall(function()
+						local h = J:FindFirstChild("PlotSign", true)
+
+						if h then
+							local u = h:FindFirstChild("YourBase")
+
+							if u then
+								if u:IsA("BillboardGui") then
+									return u.Enabled == true
+								end
+							end
+						end
+
+						h = J:FindFirstChild("Base")
+						local u = J:GetAttribute("Owner") or (h and h:GetAttribute("Owner"))
+						if u ~= nil then
+							h = (u == LPH_UP1) or (u == LPH_UP2)
+							return h
+						end
+						return false
+					end)
+
+					if a then
+						return D
+					end
+					return false
+				end
+			end)(localPlayer6.UserId, localPlayer6.Name)
+
+			spilled3.v40 = (function(LPH_UP1, LPH_UP2)
+				return function()
+					local J = LPH_UP1:FindFirstChild("Plots")
+					if not J then
+						return nil
+					end
+					local a, h = ipairs, table.pack(J:GetChildren())
+
+					for J, J in a((function(J)
+						return unpack(J, 1, J.n)
+					end)(h)) do
+						if LPH_UP2(J) then
+							return J
+						end
+					end
+
+					return nil
+				end
+			end)(spilled3.v33, spilled3.v39)
+
+			local function fn14(player, arg)
+				local v41
+
+				if getgenv then
+					v41 = getgenv() or _G
+				else
+					v41 = _G
+				end
+
+				if v41.NeptuneUsesPotassium then
+					return v41.NeptunePotassiumAdmin(player, arg)
+				end
+				local _upv210 = localPlayer6
+				local _upv211 = arg
+				local _upv212 = player.Name
+				local _upv213 = player.DisplayName
+
+				local function fn15()
+						local b = _upv210:FindFirstChild("PlayerGui")
+						if not b then
+							return
+						end
+						local J = b:FindFirstChild("AdminPanel")
+						if not J then
+							return
+						end
+						b = J:FindFirstChild("AdminPanel") or J
+						J = b:FindFirstChild("Content")
+						local h = J and (J:FindFirstChild("ScrollingFrame"))
+						local J, u = h and (h:FindFirstChild(_upv211, true)), b:FindFirstChild("Profiles")
+						b = u and (u:FindFirstChild("ScrollingFrame"))
+						u = b and (b:FindFirstChild(_upv212, true) or b:FindFirstChild(_upv213, true))
+
+						local function b(D)
+							if not D then
+								return
+							end
+							local h = D.MouseButton1Click or D.Activated
+
+							if h then
+								if typeof(firesignal) == "function" then
+									pcall(firesignal, h)
+								elseif typeof(fireclickdetector) == "function" then
+									pcall(fireclickdetector, D)
+								end
+							end
+						end
+
+						b(u)
+						b(J)
+						_G._FH_AdminLastFired[_upv211] = tick()
+					end
+
+				return (pcall(fn15))
+			end
+
+			_G._FH_DirectFire = _G._FH_DirectFire or fn14
+			_G()
+			local parent, localPlayer7
+			spilled3.Players3 = game:GetService("Players")
+			local str6 = game:GetService("RunService")game:GetService("UserInputService")
+			;game:GetService("TweenService")
+
+			parent = game:GetService("Workspace")
+			;game:GetService("CoreGui")
+			localPlayer7 = spilled3.Players3.LocalPlayer
+			local v41
+
+			if getgenv then
+				v41 = getgenv() or _G
+			else
+				v41 = _G
+			end
+
+			if getgenv and getgenv().InstantResetCleanup then
+				pcall(getgenv().InstantResetCleanup)
+			end
+
+			str6:UnbindFromRenderStep("NeptuneInstantResetCamera")
+
+			if _G.Avi_IR and type(_G.Avi_IR.Destroy) == "function" then
+				error("devirt: symbolic value stored into the instruction arrays (at 95:588)")
+			end
+
+			local flag5, flag6, n23, list4, fn15, fhAutoGrab, fn16, color, frame, frame2
+			local str7 = "AviReset_" .. game:GetService("HttpService"):GenerateGUID(false)
+			flag5 = true
+			flag6 = false
+			n23 = 0
+			list4 = {}
+			fn15 = nil
+			_G.AVI_INSTA_RESET_IN_PROGRESS = false
+			fhAutoGrab = bit32.bxor(spilled3.n22, 1418170644)
+
+			fn16 = function(num2, arg)
+				local insert = table.insert
+
+				if bit32.bxor(fhAutoGrab, 44469828) ~= 300921312 then
+					fhAutoGrab = bit32.bxor(fhAutoGrab, 1776089403)
+				end
+
+				insert(list4, arg)
+				return bit32.bxor(num2, 367909670), arg
+			end
+
+			color = nil
+
+			frame = function(arg, part)
+				if part:IsA("BasePart") then
+					if not arg.parts[part] then
+						arg.parts[part] = { collision = part.CanCollide, transparency = part.LocalTransparencyModifier }
+					end
+
+					part.CanCollide = false
+					part.LocalTransparencyModifier = 1
+					return
+				end
+			end
+
+			local function fn17(arg, arg2)
+				for k, part in pairs(arg.parts) do
+					if k.Parent then
+						pcall(function()
+							k.CanCollide = part.collision
+							local transparency
+
+							if arg2 then
+								transparency = part.transparency
+							elseif k[nil --[[ constant not decoded ]]](k, arg.character) then
+								transparency = 1
+							else
+								transparency = part.transparency
+								k.LocalTransparencyModifier = transparency
+								return
+							end
+
+							k.LocalTransparencyModifier = transparency
+						end)
+					end
+				end
+
+				arg.parts = {}
+			end
+
+			local function fn18(arg)
+				if color ~= arg then
+					return
+				end
+				local currentCamera = parent.CurrentCamera
+
+				if currentCamera then
+					if currentCamera ~= arg.camera then
+						arg.camera = currentCamera
+						currentCamera.CFrame = arg.lastCFrame
+						currentCamera.Focus = CFrame.new(arg.pivot)
+					end
+
+					currentCamera.CameraSubject = arg.anchor
+					currentCamera.CameraType = Enum.CameraType.Custom
+					return
+				end
+			end
+
+			local function fn19(arg)
+				if color ~= arg then
+					return
+				end
+				local currentCamera = parent.CurrentCamera
+
+				if currentCamera then
+					if currentCamera ~= arg.camera then
+						fn18(arg)
+					end
+
+					local lastCFrame = currentCamera.CFrame + arg.pivot - currentCamera.Focus.Position
+					local magnitude = (lastCFrame.Position - arg.pivot).Magnitude
+
+					if math.max(arg.initialDistance + 32, localPlayer7.CameraMaxZoomDistance + 32) < magnitude then
+						lastCFrame = arg.lastCFrame
+					end
+
+					currentCamera.CameraSubject = arg.anchor
+					currentCamera.CameraType = Enum.CameraType.Custom
+					currentCamera.CFrame = lastCFrame
+					currentCamera.Focus = CFrame.new(arg.pivot)
+					arg.lastCFrame = lastCFrame
+
+					for k in pairs(arg.parts) do
+						if k.Parent then
+							k.LocalTransparencyModifier = 1
+						end
+					end
+
+					return
+				end
+			end
+
+			local function fn20(arg)
+				local color2 = color
+				if not color2 then
+					return
+				end
+				color = nil
+				str6:UnbindFromRenderStep(str7 .. "Before")
+				str6:UnbindFromRenderStep(str7 .. "After")
+
+				for _, connection2 in ipairs(color2.connections) do
+					connection2:Disconnect()
+				end
+
+				fn17(color2, arg)
+
+				if color2.anchor then
+					color2.anchor:Destroy()
+				end
+
+				local currentCamera = parent.CurrentCamera
+
+				if currentCamera then
+					pcall(function()
+						local character = localPlayer7.Character
+
+						if character then
+							local humanoid = character:FindFirstChildOfClass("Humanoid")
+							local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+
+							if humanoid and humanoid.Parent and humanoidRootPart and humanoidRootPart.Parent then
+								local v42 = character:FindFirstChild(nil --[[ constant not decoded ]])
+								local position
+
+								if v42 then
+									position = v42.Position or humanoidRootPart.Position
+								else
+									position = humanoidRootPart.Position
+								end
+
+								currentCamera.CFrame = (color2.lastCFrame or currentCamera.CFrame) + position - color2.pivot
+								currentCamera.Focus = CFrame.new(position)
+								currentCamera.CameraSubject = humanoid
+							end
+						end
+
+						currentCamera.CameraType = Enum.CameraType.Custom
+					end)
+
+					return
+				end
+			end
+
+			frame2 = function(instance)
+				local currentCamera = parent.CurrentCamera
+
+				if currentCamera then
+					currentCamera.CameraType = Enum.CameraType.Custom
+
+					if instance then
+						local humanoid = instance:FindFirstChildOfClass("Humanoid")
+						if humanoid then
+							currentCamera.CameraSubject = humanoid
+							return
+						end
+					end
+
+					return
+				end
+			end
+
+			local function fn21(instance)
+				if fn15 then
+					pcall(fn15)
+				end
+
+				local humanoidRootPart = instance and instance:FindFirstChild("HumanoidRootPart")
+				local currentCamera = parent.CurrentCamera
+
+				if currentCamera then
+					if humanoidRootPart then
+						local tbl7 = {
+							character = instance,
+							camera = currentCamera,
+							pivot = currentCamera.Focus.Position,
+							lastCFrame = currentCamera.CFrame,
+							initialDistance = (currentCamera.CFrame.Position - currentCamera.Focus.Position).Magnitude,
+							parts = {},
+							connections = {},
+						}
+
+						local part = Instance.new("Part")
+						part.Name = "AviResetCameraAnchor"
+						part.Size = Vector3.new(0.1, 0.1, 0.1)
+						part.Transparency = 1
+						part.Anchored = true
+						part.CanCollide = false
+						part.CanTouch = false
+						part.CanQuery = false
+						part.CFrame = CFrame.new(tbl7.pivot)
+						part.Parent = parent
+						tbl7.anchor = part
+						color = tbl7
+
+						for _, v42 in ipairs(fn3(instance)) do
+							frame(tbl7, v42)
+						end
+
+						table.insert(tbl7.connections, v.connect(instance.DescendantAdded, function(arg)
+							if color ~= tbl7 then
+								return
+							end
+							frame(tbl7, arg)
+						end))
+
+						fn18(tbl7)
+
+						str6:BindToRenderStep(str7 .. "Before", Enum.RenderPriority.Camera.Value - 1, function()
+							fn18(tbl7)
+						end)
+
+						str6:BindToRenderStep(str7 .. "After", Enum.RenderPriority.Last.Value, function()
+							fn19(tbl7)
+						end)
+
+						local flag7 = false
+
+						local function fn22()
+							if flag7 then
+								return
+							end
+							flag7 = true
+							fn20(false)
+							fn15 = nil
+						end
+
+						fn15 = fn22
+						task.delay(3, fn22)
+						return
+					end
+
+					return
+				end
+			end
+
+			local instance = game:GetService("ReplicatedStorage")
+			local instance2 = bit32.band
+			local bxor = bit32.bxor
+			local bnot = bit32.bnot
+			local rrotate = bit32.rrotate
+			local rshift = bit32.rshift
+			local byte = string.byte
+			local char = string.char
+			spilled3.rep = string.rep
+			spilled3.sub = string.sub
+			spilled3.pack = string.pack
+			spilled3.format = string.format
+			spilled3.n24 = bit32.band(spilled3.n20, 4294967295)
+			spilled3.n25 = bit32.band(spilled3.n16__2, 4294967295)
+			spilled3.n26 = bit32.band(spilled3.n24, 65535)
+			spilled3.n27 = bit32.rshift(spilled3.n24, 16)
+			spilled3.n28 = bit32.band(spilled3.n25, 65535)
+			spilled3.n29 = bit32.band(spilled3.n26 * spilled3.n28 + bit32.lshift(bit32.band(spilled3.n26 * bit32.rshift(spilled3.n25, 16) + spilled3.n27 * spilled3.n28, 65535), 16), 4294967295)
+			spilled3.n30 = spilled3.n29 % 4294967296 - spilled3.n29 % 4294967296 % 1
+			local concat = table.concat
+			local create = table.create
+
+			local function fn22(list5, arg, arg2, arg3)
+				local tbl7 = {
+					1116352408,
+					1899447441,
+					3049323471,
+					3921009573,
+					961987163,
+					1508970993,
+					2453635748,
+					2870763221,
+					3624381080,
+					310598401,
+					607225278,
+					1426881987,
+					1925078388,
+					2162078206,
+					2614888103,
+					3248222580,
+					3835390401,
+					4022224774,
+					264347078,
+					604807628,
+					770255983,
+					1249150122,
+					1555081692,
+					1996064986,
+					2554220882,
+					2821834349,
+					2952996808,
+					3210313671,
+					3336571891,
+					3584528711,
+					113926993,
+					338241895,
+					666307205,
+					773529912,
+					1294757372,
+					1396182291,
+					1695183700,
+					1986661051,
+					2177026350,
+					2456956037,
+					2730485921,
+					2820302411,
+					3259730800,
+					3345764771,
+					3516065817,
+					3600352804,
+					4094571909,
+					275423344,
+					430227734,
+					506948616,
+					659060556,
+					883997877,
+					958139571,
+					1322822218,
+					1537002063,
+					1747873779,
+					1955562222,
+					2024104815,
+					2227730452,
+					2361852424,
+					2428436474,
+					2756734187,
+					3204031479,
+					3329325298,
+				}
+
+				local tbl8 = create(64, 0)
+
+				if not arg2 then
+					arg2 = 1
+				end
+
+				arg3 = arg3 or #arg
+
+				for i = arg2, arg3, 64 do
+					for i2 = 1, 16 do
+						local n = i + (i2 - 1) * 4
+						local num2, num3, num4, num5 = byte(arg, n, n + 3)
+						tbl8[i2] = num2 * 16777216 + num3 * 65536 + num4 * 256 + num5
+					end
+
+					for i2 = 17, 64 do
+						local num2 = tbl8[i2 - 15]
+						local num3 = tbl8[i2 - 2]
+						tbl8[i2] = (tbl8[i2 - 16] + bxor(rrotate(num2, 7), rrotate(num2, 18), rshift(num2, 3)) + tbl8[i2 - 7] + bxor(rrotate(num3, 17), rrotate(num3, 19), rshift(num3, 10))) % 4294967296
+					end
+
+					local num2, num3, num4, num5, num6, num7, num8, num9 = table.unpack(list5, 1, 8)
+
+					for i2 = 1, 64 do
+						local n = (num9 + bxor(rrotate(num6, 6), rrotate(num6, 11), rrotate(num6, 25)) + bxor(instance2(num6, num7), instance2(bnot(num6), num8)) + tbl7[i2] + tbl8[i2]) % 4294967296
+						local n31 = (num5 + n) % 4294967296
+						local n32 = (n + (bxor(rrotate(num2, 2), rrotate(num2, 13), rrotate(num2, 22)) + bxor(instance2(num2, num3), instance2(num2, num4), instance2(num3, num4))) % 4294967296) % 4294967296
+						num9 = num8
+						num5 = num4
+						num8 = num7
+						num4 = num3
+						num7 = num6
+						num3 = num2
+						num6 = n31
+						num2 = n32
+					end
+
+					local tbl9 = { num2, num3, num4, num5, num6, num7, num8, num9 }
+
+					for i2 = 1, 8 do
+						list5[i2] = (list5[i2] + tbl9[i2]) % 4294967296
+					end
+				end
+			end
+
+			spilled3.parent2 = spilled3.n22 - 1353699264
+
+			local function fn23(list5)
+				local n = #list5
+				local n31 = n % 64
+
+				if n >= 64 then
+					fn22(nil, list5, 1, n - n31)
+				end
+
+				bit32.band(instance2(nil, 4294967232) // 8589934592, 16383)
+				error("devirt: symbolic next pc/mode: (r3 Add 1) / 95 (at 95:103)")
+			end
+
+			spilled3.n31 = bit32.bxor(spilled3.n16__2, 333118376)
+			spilled3.parent2 = bit32.bxor(spilled3.parent2, spilled3.n31)
+
+			if game.JobId ~= "" then
+				local fn24, net, reToolsCooldown, num2, n33, instantResetCleanup, neptuneResetCallback, instantResetCleanup2
+				local jobId
+				jobId = game.JobId or luraph_runtime2
+				local n34 = #jobId
+				fn24 = create(n34)
+
+				for i = 1, n34 do
+					fn24[i] = byte(jobId, i) % 95
+				end
+
+				spilled.fn25 = function(arg)
+					local list5 = create(#arg)
+					local n = 0
+
+					for i = 1, #arg do
+						local num3 = byte(arg, i)
+
+						if num3 ~= 47 then
+							list5[i] = char(32 + (num3 - 32 + fn24[n % n34 + 1]) % 95)
+							n += 1
+						else
+							list5[i] = char(num3)
+						end
+					end
+
+					return concat(list5)
+				end
+
+				local str8 = "36bc48de-ccc6-4666-af4b-7d3bd46d6aa7" .. jobId
+
+				local function fn26(arg, text)
+					local neptuneNet2 = _G.NeptuneNet
+
+					if neptuneNet2 then
+						local ok, instance3 = pcall(neptuneNet2.get, arg, text:sub(1, 2))
+						if ok and instance3 then
+							return instance3.Name
+						end
+					end
+
+					return text .. fn23(spilled.fn25(arg) .. str8)
+				end
+
+				net = nil
+				reToolsCooldown = nil
+				spilled.n32 = 272
+
+				spilled.tbl7 = {
+					get = function()
+						if reToolsCooldown and reToolsCooldown.Parent then
+							return reToolsCooldown
+						end
+
+						if not net then
+							local packages = instance:FindFirstChild("Packages")
+							net = packages and packages:FindFirstChild("Net")
+
+							if not net then
+								pcall(function()
+									net = instance:WaitForChild("Packages", 10):WaitForChild("Net", 10)
+								end)
+							end
+						end
+
+						reToolsCooldown = net and (net:FindFirstChild("RE/Tools/Cooldown") or net:FindFirstChild(fn26("Tools/Cooldown", "RE/")))
+						return reToolsCooldown
+					end,
+					PACK = spilled3.pack("<ff", 272, spilled.n32),
+					fire = Instance.new("RemoteEvent").FireServer,
+				}
+
+				local function resetPlayer()
+					local spilled2 = {}; if flag5 then
+						if flag6 then
+							return true
+						end
+						local character = localPlayer7.Character
+						
+
+						if character then
+							spilled2.humanoid = character:FindFirstChildOfClass("Humanoid")
+							spilled2.v42 = character:FindFirstChild("HumanoidRootPart")
+						else
+							spilled2.humanoid = character
+							spilled2.v42 = character
+						end
+
+						if character and spilled2.humanoid and spilled2.v42 then
+							if not (spilled2.humanoid.Health <= 0) then
+								flag6 = true
+								_G.AVI_INSTA_RESET_IN_PROGRESS = true
+								_G._FH_RESETTING = true
+								_G._FH_LAUNCHING = true
+								v41._FH_LAUNCHING = true
+
+								pcall(function()
+									spilled2.humanoid[nil --[[ constant not decoded ]]](spilled2.humanoid, Enum.HumanoidStateType[nil --[[ constant not decoded ]]], true)
+								end)
+
+								task.spawn(function()
+									error("devirt: needs a constant that is not decoded yet (at 82:108)")
+								end)
+
+								fn21(character)
+
+								task.delay(3, function()
+									if localPlayer7.Character == character then
+										flag6 = false
+									end
+
+									_G.AVI_INSTA_RESET_IN_PROGRESS = false
+									_G._FH_RESETTING = false
+									_G._FH_LAUNCHING = false
+									v41._FH_LAUNCHING = false
+									error("devirt: needs a constant that is not decoded yet (at 42:41)")
+								end)
+
+								return true
+							end
+
+							n23 = os.clock() + 15
+							return true
+						end
+
+						n23 = os.clock() + 15
+						return false
+					end
+
+					return false
+				end
+
+				spilled3.n35 = bit32.bxor(spilled3.n16__2, 309227456)
+				fhAutoGrab = bit32.bxor(fhAutoGrab, spilled3.n35)
+				local n36 = bit32.bxor(num, 249959149)
+
+				local function fn27()
+					local v42 = fn15
+
+					if n36 ~= 124242967 then
+						n36 = bit32.bxor(n36, 1585277615)
+						if v42 then
+							fn15()
+							return
+						end
+					elseif v42 then
+						fn15()
+						return
+					end
+				end
+
+				spilled3.n37 = spilled3.n30 + 3333732706
+				n36 = bit32.bxor(n36, spilled3.n37 % 4294967296 - spilled3.n37 % 4294967296 % 1)
+				localPlayer7.CharacterRemoving:Connect(fn27)
+				spilled3.num3 = fn16(bit32.bxor(num, 471806267), table.unpack(t1797_1391_2_1, 1, t1797_1391_2_1.n))
+				num2 = num
+
+				spilled3.v42 = table.pack(localPlayer7.CharacterAdded:Connect(function(character)
+					flag6 = false
+
+					if fn15 then
+						fn15()
+					end
+
+					task.spawn(function()
+						local humanoid = character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid", 5)
+
+						if flag5 then
+							if localPlayer7.Character ~= character then
+								return
+							end
+							frame2(character)
+							if n23 == 0 then
+								return
+							end
+							local humanoidRootPart = character:FindFirstChild("HumanoidRootPart") or character:WaitForChild("HumanoidRootPart", 5)
+							local flag7 = os.clock() <= n23
+							n23 = 0
+							if flag5 and flag7 and localPlayer7.Character == character and humanoid and humanoid.Health > 0 and humanoidRootPart then
+								resetPlayer()
+								return
+							end
+							return
+						end
+					end)
+				end))
+
+				spilled3.num4 = fn16(bit32.bxor(spilled3.num3, 367909670), table.unpack(spilled3.v42, 1, spilled3.v42.n))
+				spilled3.n38 = spilled3.n16__2 + spilled3.num3
+				n33 = spilled3.n38 % 4294967296 - spilled3.n38 % 4294967296 % 1
+
+				instantResetCleanup = function()
+					flag5 = false
+					n23 = 0
+
+					for _, connection2 in ipairs(list4) do
+						pcall(function()
+							connection2:Disconnect()
+						end)
+					end
+
+					if fn15 then
+						pcall(fn15)
+						return
+					end
+				end
+
+				if getgenv then
+					getgenv().InstantResetCleanup = instantResetCleanup
+				end
+
+				_G.ResetPlayer = resetPlayer
+
+				_G.StopResetSequence = function()
+					if fn15 then
+						pcall(fn15)
+					end
+
+					flag6 = false
+					_G.AVI_INSTA_RESET_IN_PROGRESS = false
+				end
+
+				spilled3.aviIr = {
+					Reset = resetPlayer,
+					IsBusy = function()
+						return flag6
+					end,
+					Destroy = function()
+						instantResetCleanup()
+					end,
+				}
+
+				_G.Avi_IR = spilled3.aviIr
+				neptuneResetCallback = Instance.new("BindableEvent")
+				_G.NeptuneResetCallback = neptuneResetCallback
+				local connection2 = v.connect(neptuneResetCallback.Event, resetPlayer)
+				instantResetCleanup2 = instantResetCleanup
+
+				instantResetCleanup = function()
+					instantResetCleanup2()
+					connection2:Disconnect()
+
+					if _G.NeptuneResetCallback == neptuneResetCallback then
+						_G.NeptuneResetCallback = nil
+					end
+
+					neptuneResetCallback:Destroy()
+				end
+
+				if getgenv then
+					getgenv().InstantResetCleanup = instantResetCleanup
+					spilled3.n30 = bit32.bxor(bit32.bxor(spilled3.n30, spilled3.num4), 171877765)
+				end
+
+				spilled3.aviIr.Destroy = function()
+					instantResetCleanup()
+				end
+
+				table.insert(v.cleanups, spilled3.aviIr.Destroy)
+
+				task.spawn(function()
+					for i = 1, 20 do
+						if flag5 then
+							if pcall(function()
+								local service = game:GetService(nil --[[ constant not decoded ]])
+								service[nil --[[ constant not decoded ]]](service, nil --[[ constant not decoded ]], neptuneResetCallback)
+							end) then
+								break
+							end
+
+							task.wait(0.25)
+							continue
+						end
+
+						return
+					end
+				end)
+
+				spilled3.resetPlayer2 = resetPlayer
+				local exitTo
+				local v43, n39, nearest, frame3, n40, label, v44, fn28, fhRegAntiDie, v45
+
+				while true do
+					spilled3.tbl8 = {
+						set = (function(LPH_UP1) return function(J)pcall(function()local a= LPH_UP1 ;if a then a.FieldOfView=tonumber(J)or 70;end;end);end end)(spilled3.v33.CurrentCamera),
+					}
+
+					instantResetCleanup2()
+					;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9, LPH_UP10, LPH_UP11, LPH_UP12, LPH_UP13, LPH_UP14, LPH_UP15, LPH_UP16, LPH_UP17) return function()if _G.NeptuneSoundsStop then pcall(_G.NeptuneSoundsStop);end;local b={};b.jumpEnabled= LPH_UP1 ("sounds:jumpOn",false);b.walkEnabled= LPH_UP2 ("sounds:walkOn",false);b.jumpSoundId= LPH_UP3 ("sounds:jumpPreset","Air Lift");b.walkSoundId= LPH_UP4 ("sounds:walkPreset","Soft Step");b.volume= LPH_UP5 ("sounds:vol",0.6);local u={["Air Lift"]={0.25,420,950,0.16},["Crystal Hop"]={0.3,1000,1650,0.01},["Pulse Jump"]={0.22,180,600,0.04},["Soft Step"]={0.1,100,65,0.32},["Ice Step"]={0.13,1300,750,0.2},["Tech Step"]={0.11,320,180,0.03}};if not(u[b.jumpSoundId])then b.jumpSoundId="Air Lift";end;if not(u[b.walkSoundId])then b.walkSoundId="Soft Step";end;local G,p,W,k,B,S,H,O,d= LPH_UP6 ,{},{},{},0,0,false,false,{};local function a()local w=G.Character;local humanoidRootPart=w and(w:FindFirstChild("HumanoidRootPart"));if not humanoidRootPart then return;end;for V,V in ipairs(humanoidRootPart:GetChildren())do if V:IsA("Sound")and(V.Name=="Running"or V.Name=="Jumping")then w=(getgenv and getgenv()or _G).NeptuneQuietAudioEnabled;if V.Name=="Jumping"and(w or false)or V.Name=="Running"and(b.walkEnabled or w and(getgenv and getgenv()or _G).NeptuneIsCloaked and(getgenv and getgenv()or _G).NeptuneIsCloaked())then if d[V]==nil then d[V]=V.Volume;end;if V.Volume~=0 then V.Volume=0;end;elseif d[V]~=nil then V.Volume=d[V];d[V]=nil;end;end;end;for w in pairs(d)do if not(w.Parent)then d[w]=nil;end;end;end;local w,connection3;local function V(Y,I)local e="";for T=1,I,1 do e,Y=e..string.char(Y%256),math.floor(Y/256);end;return e;end;local function Y(I)if p[I]then return p[I];end;local e=getcustomasset or getsynasset;if type(writefile)~="function"then O=O or true;return nil;elseif type(e)~="function"then O=O or true;return nil;end;local O=u[I];if not O then return nil;end;local T,L,_,l=unpack(O);local X,i=22050,{};local x,n=math.floor(T*X),Random.new(721);for R=0,x-1,1 do O=R/X;local x,m=O/T,6.283185307179586*(L*O+(_-L)*O*O/(2*T));R=math.min(O/0.012,1)*(1-x)^2;x=((math.sin(m)*0.55+math.sin(m*2.01)*0.16)*(1-l)+n:NextNumber(-1,1)*l)*R;m=math.floor(math.clamp(x,-1,1)*18000);m=if m<0 then m+65536 else m;i[#i+1]=V(m,2);end;local O=table.concat(i);local T="RIFF"..V(36+#O,4).."WAVEfmt "..V(16,4)..V(1,2)..V(1,2)..V(X,4)..V(44100,4)..V(2,2)..V(16,2).."data"..V(#O,4);local V="neptune_fx_"..I:gsub(" ","_"):lower()..".wav";n,_=pcall(function()writefile(V,T..O);return e(V);end);if n then p[I]=_;return _;end;end;local function p(O,V)if H then return;end;for I in pairs(W)do I:Destroy();W[I]=nil;end;local I=G.Character;local e=I and(I:FindFirstChild("HumanoidRootPart"));if not e then return;end;I=Y(O);if not I then return;end;local O=Instance.new("Sound");O.Name="NeptuneMovementFX";O.SoundId=I;O.Volume=V;O.Parent=e;W[O]=true; LPH_UP7 (O.Ended,function()W[O]=nil;O:Destroy();end);O:Play();game:GetService("Debris"):AddItem(O,2);end;local function O(V)if w then w:Disconnect();end;if connection3 then connection3:Disconnect();end;B,S=0,0;local Y=V:WaitForChild("Humanoid",5);if Y then if H then return;end;else return;end;w= LPH_UP8 (Y.Jumping,function(V)end);connection3= LPH_UP9 (Y.Running,function(V)B=V;end);end;if G.Character then O(G.Character);end;k[#k+1]= LPH_UP10 (G.CharacterAdded,O);local O=0;k[#k+1]= LPH_UP11 ( LPH_UP12 ,function(D)O+=D;if O>=0.1 then O=0;a();end;local h=G.Character and G.Character:FindFirstChildOfClass("Humanoid");if(getgenv and getgenv()or _G).NeptuneQuietAudioEnabled and(getgenv and getgenv()or _G).NeptuneIsCloaked and(getgenv and getgenv()or _G).NeptuneIsCloaked()then S=0;return;elseif b.walkEnabled then if h then if h.FloorMaterial==Enum.Material.Air then S=0;return;elseif B<1 then S=0;return;end;else S=0;return;end;else S=0;return;end;S+=D;h=S;if h>=math.clamp(0.5-B/100,0.19,0.45)then S=0;p(b.walkSoundId,b.volume*0.55);end;end);b.setJumpEnabled=function(D)b.jumpEnabled=false; LPH_UP13 ("sounds:jumpOn",false);a();end;b.setWalkEnabled=function(D)b.walkEnabled=D; LPH_UP14 ("sounds:walkOn",D);a();end;b.setJumpSound=function(a)if not(u[a])then return;end;b.jumpSoundId=a; LPH_UP15 ("sounds:jumpPreset",a);p(a,math.max(b.volume,0.15));end;b.setWalkSound=function(a)if not(u[a])then return;end;b.walkSoundId=a; LPH_UP16 ("sounds:walkPreset",a);p(a,math.max(b.volume*0.55,0.15));end;b.setVolume=function(a)b.volume=math.clamp(a,0,1); LPH_UP17 ("sounds:vol",b.volume);end;function _G.NeptuneSoundsStop()H=true;for J,a in pairs(d)do if J.Parent then J.Volume=a;end;end;table.clear(d);for J,J in ipairs(k)do J:Disconnect();end;if w then w:Disconnect();end;if connection3 then connection3:Disconnect();end;for J in pairs(W)do J:Destroy();end;table.clear(W);end;return b;end end)(v43.get, v43.get, v43.get, v43.get, v43.get, spilled3.v29.LocalPlayer, v.connect, v.connect, v.connect, v.connect, v.connect, spilled3.v30.Heartbeat, v43.set, v43.set, v43.set, v43.set, v43.set)()
+
+					setmetatable({ selectedSlot = 1, debounce = false }, { __index = function()
+						return function()
+						end
+					end })
+
+					num2 = bit32.bxor(num2, spilled3.n30)
+					instantResetCleanup2()
+
+					fhRegAntiDie = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+						return function()
+							local b = game:GetService("Players")
+							local D, h = b.LocalPlayer or b.PlayerAdded:Wait(), {enabled = true, conns = {}}
+
+							h.set = function(b)
+								h.enabled = (b and true) or false
+							end
+
+							local b
+
+							local function u(G)
+								if not G then
+									return
+								end
+								local p = G:FindFirstChildOfClass("Humanoid") or G:WaitForChild("Humanoid", 5)
+								if not p then
+									return
+								end
+
+								if b == p then
+									return
+								end
+								b = p
+
+								pcall(function()
+									p.BreakJointsOnDeath = false
+								end)
+
+								pcall(function()
+									p.RequiresNeck = false
+								end)
+
+								pcall(function()
+									p:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+								end)
+
+								table.insert(h.conns, LPH_UP1(p:GetPropertyChangedSignal("Health"), function()
+									if _G._FH_RESETTING then
+										return
+									end
+
+									if h.enabled then
+										if p.Health <= 0 then
+											pcall(function()
+												p.Health = p.MaxHealth
+											end)
+										end
+									end
+								end))
+
+								table.insert(h.conns, LPH_UP2(p.Died, function()
+									if _G._FH_RESETTING then
+										return
+									end
+
+									if h.enabled then
+										pcall(function()
+											p.Health = p.MaxHealth
+										end)
+
+										pcall(function()
+											p:ChangeState(Enum.HumanoidStateType.GettingUp)
+										end)
+									end
+								end))
+
+								table.insert(h.conns, LPH_UP3(p.StateChanged, function(G, G)
+									if _G._FH_RESETTING then
+										return
+									end
+
+									if h.enabled then
+										if G == Enum.HumanoidStateType.Dead then
+											pcall(function()
+												p.Health = p.MaxHealth
+											end)
+
+											pcall(function()
+												p:ChangeState(Enum.HumanoidStateType.GettingUp)
+											end)
+										end
+									end
+								end))
+							end
+
+							if D.Character then
+								task.spawn(u, D.Character)
+							end
+
+							table.insert(h.conns, LPH_UP4(D.CharacterAdded, function(G)
+								task.spawn(u, G)
+							end))
+
+							local G
+							local p = 0
+
+							G = LPH_UP5(LPH_UP6, function(J)
+								if _isShuttingDown() then
+									if G then
+										G:Disconnect()
+									end
+
+									return
+								end
+
+								if _G._FH_RESETTING then
+									return
+								end
+
+								if not (h.enabled) then
+									return
+								end
+								p += J
+								if p < 0.1 then
+									return
+								end
+								p = 0
+								J = D.Character
+								local a = J and (J:FindFirstChildOfClass("Humanoid"))
+								if not a then
+									return
+								end
+
+								if a ~= b then
+									task.spawn(u, J)
+								end
+
+								if a.Health < a.MaxHealth then
+									pcall(function()
+										a.Health = a.MaxHealth
+									end)
+								end
+							end)
+
+							return h
+						end
+					end)(v.connect, v.connect, v.connect, v.connect, v.connect, spilled3.v30.Heartbeat)()
+
+					_G._FH_REG_AntiDie = fhRegAntiDie
+					spilled3.spawn3__2 = task.spawn
+
+					spilled3.callback2 = (function(LPH_UP1, LPH_UP2)
+						return function()
+							local a = game:GetService("Players")
+							local D = a.LocalPlayer or a.PlayerAdded:Wait()
+
+							while LPH_UP1 do
+								xpcall(function()
+									if _G._FH_RESETTING then
+										return
+									end
+
+									if not LPH_UP2 then
+										return
+									end
+									local b = D.Character
+
+									if b then
+										local J = b:FindFirstChildOfClass("Humanoid")
+
+										if J then
+											pcall(function()
+												J:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+											end)
+
+											pcall(function()
+												J.BreakJointsOnDeath = false
+											end)
+
+											pcall(function()
+												J.RequiresNeck = false
+											end)
+
+											if J.Health <= 0 then
+												pcall(function()
+													J.Health = J.MaxHealth
+												end)
+
+												pcall(function()
+													J:ChangeState(Enum.HumanoidStateType.GettingUp)
+												end)
+											end
+										end
+									end
+								end, function()
+								end)
+
+								task.wait(2)
+							end
+						end
+					end)(v.alive, fhRegAntiDie.enabled)
+
+					spilled3.spawn3__2(spilled3.callback2)
+					instantResetCleanup2()
+
+					_G._M.HideAdmin = (function(LPH_UP1)
+						return function()
+							local b = game:GetService("Players")
+							game:GetService("UserInputService")
+							local a = b.LocalPlayer
+							if not a then
+								return {set = function()
+								end}
+							end
+							local b, D, h, u, G, p = a:WaitForChild("PlayerGui"), "Trade Machine", "Currently not available in your region", false, {}, {}
+
+							local function W(k)
+								if (k:IsA("TextLabel") or k:IsA("TextButton")) or k:IsA("TextBox") then
+									local B = string.lower(k.Text)
+
+									if k.Text == D then
+										table.insert(G, k)
+									elseif k.Text == h then
+										table.insert(G, k)
+									end
+
+									if B == "receive trades from" then
+										local B = k.Parent
+
+										if B then
+											B.Visible = false
+										end
+									end
+								end
+
+								if not (k:IsA("ImageButton")) then
+									k:IsA("ImageLabel")
+								end
+
+								if k:IsA("ProximityPrompt") then
+									if k.ObjectText == D then
+										table.insert(p, k)
+									elseif k.ActionText == D then
+										table.insert(p, k)
+									end
+								end
+							end
+
+							task.spawn(function()
+								for k, B in ipairs(_FH_GetDesc(b)) do
+									W(B)
+
+									if (k % 250) == 0 then
+										task.wait()
+									end
+								end
+							end)
+
+							LPH_UP1(b.DescendantAdded, function(b)
+								if not (b:IsA("TextLabel")) then
+									if not (b:IsA("TextButton")) then
+										if not (b:IsA("TextBox")) then
+											if not (b:IsA("ProximityPrompt")) then
+												if not (b:IsA("ImageLabel")) then
+													if not (b:IsA("ImageButton")) then
+														return
+													end
+												end
+											end
+										end
+									end
+								end
+
+								W(b)
+							end)
+
+							local function b()
+								for J, J in ipairs(G) do
+									if J then
+										if J.Parent then
+											J.Text = (u and h) or D
+											J.TextColor3 = (u and Color3.fromRGB(255, 70, 95)) or Color3.fromRGB(255, 255, 255)
+										end
+									end
+								end
+
+								for J, J in ipairs(p) do
+									if J then
+										if J.Parent then
+											J.Enabled = not u
+										end
+									end
+								end
+							end
+
+							local function J(D)
+								_G._FH_HideAdminBusy = _G._FH_HideAdminBusy or false
+								if _G._FH_HideAdminBusy then
+									return
+								end
+								_G._FH_HideAdminBusy = true
+
+								task.spawn(function()
+									local function h()
+										local G, p = pcall(function()
+											return game.Players.LocalPlayer.PlayerGui.TopbarStandard.Holders.Left
+										end)
+
+										if G then
+											return p
+										end
+									end
+
+									local G = _G._FH_HiddenAdminPanel
+									local p, W = G and G.Parent
+
+									if if p then not p else not _G._FH_HiddenAdminPanelParent then
+										local p = h()
+
+										if p then
+											local k = p:GetChildren()[4]
+
+											if k then
+												_G._FH_HiddenAdminPanel = k
+												_G._FH_HiddenAdminPanelParent = p
+												G = k
+											else
+											end
+										else
+										end
+
+										W = G
+									else
+										W = G
+									end
+
+									local G = _G._FH_HiddenAdminPanelParent or h()
+
+									if D then
+										if W and W.Parent then
+											pcall(function()
+												W.Parent = nil
+											end)
+										end
+									elseif W and G then
+										if W.Parent ~= G then
+											pcall(function()
+												W.Parent = G
+											end)
+										end
+									end
+
+									_G._FH_HideAdminBusy = false
+								end)
+							end
+
+							a = {set = function(D)
+								u = D
+								J(D)
+								b()
+							end}
+
+							return a
+						end
+					end)(v.connect)()
+
+					spilled3.n41 = bit32.bxor(num, 229161576)
+					fn23 = bit32.bxor(fn23, spilled3.n41)
+					instantResetCleanup2()
+
+					_G._M.TradeRegionBlock = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+						return function()
+							local J = game:GetService("Players")
+							game:GetService("RunService")
+							local a = J.LocalPlayer
+							if not a then
+								return {set = function()
+								end}
+							end
+							local D, h, u, G = a:FindFirstChildOfClass("PlayerGui") or a:WaitForChild("PlayerGui", 5), false, {}
+							local p, W, k, B = "Unavailable", "Trading is not available in your region.", "Region Restricted", "Trading is unavailable in your region due to local restrictions. (Error Code: 280)"
+
+							local function S(H)
+								if H:IsA("TextButton") then
+									return H
+								elseif H:IsA("TextLabel") then
+									return H
+								end
+
+								return H:FindFirstChildWhichIsA("TextLabel", true)
+							end
+
+							local function H(O)
+								local d, w, num5 = Color3.toHSV(O)
+								return Color3.fromHSV(d, w * 0.15, math.min(num5 * 0.55, 0.32))
+							end
+
+							local O
+
+							local function d(w)
+								local name, V = a.Name, a.DisplayName
+
+								for Y, I in ipairs(w:GetChildren()) do
+									if I:IsA("GuiObject") then
+										Y = I:FindFirstChildWhichIsA("TextLabel")
+
+										if Y then
+											if Y.Text == name then
+												return I
+											elseif Y.Text == V then
+												return I
+											end
+										end
+
+										local w = I:FindFirstChildWhichIsA("TextLabel", true)
+
+										if w then
+											if w.Text == name then
+												return I
+											elseif w.Text == V then
+												return I
+											end
+										end
+									end
+								end
+
+								return nil
+							end
+
+							local function w(parent3)
+								if O then
+									if O.Parent == parent3 then
+										return
+									end
+								end
+
+								if O then
+									pcall(function()
+										O:Destroy()
+									end)
+								end
+
+								O = Instance.new("TextLabel")
+								O.Name = "RegionLockBadge"
+								local V = O
+								V.Size = UDim2.new(0, 116, 0, 18)
+								V = O
+								V.Position = UDim2.new(1, 4, 0.5, -9)
+								V = O
+								V.BackgroundColor3 = Color3.fromRGB(42, 45, 54)
+								O.BackgroundTransparency = 0.15
+								O.Text = k
+								O.TextSize = 10
+								V = O
+								V.TextColor3 = Color3.fromRGB(190, 194, 205)
+								V = O
+								V.Font = Enum.Font.GothamMedium
+								V = O
+								V.TextXAlignment = Enum.TextXAlignment.Center
+								V = O
+								V.ZIndex = parent3.ZIndex + 10
+								O.Parent = parent3
+								LPH_UP1(O, 4)
+								LPH_UP2(O, Color3.fromRGB(70, 74, 86), 0.8, 0.25)
+							end
+
+							local function k()
+								if O then
+									pcall(function()
+										O:Destroy()
+									end)
+
+									O = nil
+								end
+							end
+
+							local function O(parent3, V)
+								if u[parent3] then
+									return
+								end
+								local Y = S(V)
+								local S = V.BackgroundColor3
+								local I, e = {sendBtn = V, originalColor = S, originalAuto = V.AutoButtonColor, originalActive = V.Active, lblObj = Y, originalText = (Y and Y.Text) or nil, originalTextColor = (Y and Y.TextColor3) or nil}, H(S)
+
+								pcall(function()
+									V.AutoButtonColor = false
+									V.Active = false
+									V.BackgroundColor3 = e
+								end)
+
+								if Y then
+									pcall(function()
+										Y.Text = p
+										Y.TextColor3 = Color3.fromRGB(160, 160, 170)
+									end)
+								end
+
+								S = Instance.new("TextButton")
+								S.Size = UDim2.new(1, 0, 1, 0)
+								S.BackgroundTransparency = 1
+								S.Text = ""
+								S.ZIndex = V.ZIndex + 50
+								S.Active = true
+								S.AutoButtonColor = false
+								S.Parent = V
+
+								LPH_UP3(S.MouseButton1Click, function()
+								end)
+
+								I.blocker = S
+								S = Instance.new("TextLabel")
+								S.Name = "RegionNote"
+								S.AnchorPoint = Vector2.new(0.5, 0)
+								S.Position = UDim2.new(0.5, 0, 1, 2)
+								S.Size = UDim2.new(1, -4, 0, 12)
+								S.BackgroundTransparency = 1
+								S.Text = W
+								S.Font = Enum.Font.Gotham
+								S.TextSize = 10
+								S.TextColor3 = Color3.fromRGB(140, 140, 150)
+								S.TextTransparency = 0.25
+								S.TextXAlignment = Enum.TextXAlignment.Center
+								S.TextTruncate = Enum.TextTruncate.AtEnd
+								S.ZIndex = parent3.ZIndex + 5
+								S.Parent = parent3
+								I.note = S
+								u[parent3] = I
+							end
+
+							local function p(S)
+								local v46 = u[S]
+								if not v46 then
+									return
+								end
+
+								pcall(function()
+									v46.sendBtn.BackgroundColor3 = v46.originalColor
+									v46.sendBtn.Active = v46.originalActive
+									v46.sendBtn.AutoButtonColor = v46.originalAuto
+								end)
+
+								if v46.lblObj then
+									if v46.originalText ~= nil then
+										pcall(function()
+											v46.lblObj.Text = v46.originalText
+											v46.lblObj.TextColor3 = v46.originalTextColor
+										end)
+									end
+								end
+
+								pcall(function()
+									v46.blocker:Destroy()
+								end)
+
+								pcall(function()
+									v46.note:Destroy()
+								end)
+
+								u[S] = nil
+							end
+
+							local function S()
+								for k2 in pairs(u) do
+									p(k2)
+								end
+							end
+
+							local function fn29()
+								if not D then
+									return nil
+								end
+								local V = D:FindFirstChild("TradePlayerList")
+								if not V then
+									return nil
+								end
+								local Y = V:FindFirstChild("TradePlayerList")
+								if not Y then
+									return nil
+								end
+								V = Y:FindFirstChild("Sections")
+								if not V then
+									return nil
+								end
+								Y = V:FindFirstChild("Players")
+								if not Y then
+									return nil
+								end
+								return Y:FindFirstChild("List")
+							end
+
+							local function V(Y)
+								for I, e in ipairs(Y:GetChildren()) do
+									if e:IsA("GuiObject") then
+										if not (u[e]) then
+											I = e:FindFirstChild("Fill")
+											local u = I and (I:FindFirstChild("Send"))
+
+											if u then
+												task.spawn(O, e, u)
+											end
+										end
+									end
+								end
+
+								local u = d(Y)
+
+								if u then
+									w(u)
+								else
+									k()
+								end
+
+								G = LPH_UP4(Y.ChildAdded, function(u)
+									if not h then
+										return
+									end
+									task.wait(0.1)
+									local d = u:FindFirstChild("Fill")
+									local Y = d and (d:FindFirstChild("Send"))
+
+									if Y then
+										task.spawn(O, u, Y)
+									end
+
+									LPH_UP5(u.AncestryChanged, function()
+										local O = game
+
+										if not (u:IsDescendantOf(O)) then
+											p(u)
+										end
+									end)
+
+									local p, O, d = a.Name, a.DisplayName, u:FindFirstChildWhichIsA("TextLabel") or (u:FindFirstChildWhichIsA("TextLabel", true))
+
+									if d then
+										if d.Text == p then
+											w(u)
+										elseif d.Text == O then
+											w(u)
+										end
+									end
+								end)
+							end
+
+							local function a()
+								task.spawn(function()
+									while true do
+										local u = h
+										if not u then
+											break
+										end
+										u = fn29()
+
+										if u then
+											V(u)
+											u.AncestryChanged:Wait()
+
+											if G then
+												G:Disconnect()
+												G = nil
+											end
+
+											S()
+										end
+
+										task.wait(0.4)
+									end
+								end)
+							end
+
+							local u, p
+
+							local function O(d)
+								if p then
+									return
+								end
+								local w = d.BackgroundColor3
+								local tbl9, V = {btn = d, origColor = w, origAuto = d.AutoButtonColor, origActive = d.Active}, d:FindFirstChildWhichIsA("TextLabel", true)
+								tbl9.lbl = V
+								tbl9.origText = (V and V.Text) or nil
+								tbl9.origTcol = (V and V.TextColor3) or nil
+								local Y = H(w)
+
+								pcall(function()
+									d.AutoButtonColor = false
+									d.Active = false
+									d.BackgroundColor3 = Y
+								end)
+
+								if V then
+									pcall(function()
+										V.Text = "\240\159\148\146 Unavailable"
+										V.TextColor3 = Color3.fromRGB(160, 160, 170)
+									end)
+								end
+
+								w = Instance.new("TextButton")
+								w.Size = UDim2.new(1, 0, 1, 0)
+								w.BackgroundTransparency = 1
+								w.Text = ""
+								w.ZIndex = d.ZIndex + 50
+								w.Active = true
+								w.AutoButtonColor = false
+								w.Parent = d
+
+								LPH_UP6(w.MouseButton1Click, function()
+								end)
+
+								tbl9.blocker = w
+								w = d.Parent
+
+								while w and (w.Name ~= "Prompt") do
+									w = w.Parent
+								end
+
+								if w then
+									local b = Instance.new("Frame")
+									b.Name = "RegionWarnBanner"
+									b.Size = UDim2.new(1, -16, 0, 50)
+									b.Position = UDim2.new(0, 8, 0, 8)
+									b.BackgroundColor3 = Color3.fromRGB(28, 29, 34)
+									b.BackgroundTransparency = 0.05
+									b.BorderSizePixel = 0
+									b.ZIndex = w.ZIndex + 10
+									b.Parent = w
+									local H = Instance.new("UICorner")
+									H.CornerRadius = UDim.new(0, 8)
+									H.Parent = b
+									H = Instance.new("UIStroke")
+									H.Color = Color3.fromRGB(58, 60, 68)
+									H.Thickness = 1
+									H.Transparency = 0.2
+									H.Parent = b
+									H = Instance.new("TextLabel")
+									H.Name = "Icon"
+									H.Size = UDim2.new(0, 26, 0, 26)
+									H.Position = UDim2.new(0, 10, 0.5, -13)
+									H.BackgroundTransparency = 1
+									H.Text = "\226\154\160"
+									H.Font = Enum.Font.GothamBold
+									H.TextSize = 18
+									H.TextColor3 = Color3.fromRGB(255, 196, 87)
+									H.TextXAlignment = Enum.TextXAlignment.Center
+									H.TextYAlignment = Enum.TextYAlignment.Center
+									H.ZIndex = b.ZIndex + 1
+									H.Parent = b
+									H = Instance.new("TextLabel")
+									H.Name = "Title"
+									H.Size = UDim2.new(1, -52, 0, 16)
+									H.Position = UDim2.new(0, 44, 0, 8)
+									H.BackgroundTransparency = 1
+									H.Text = "Trade Unavailable"
+									H.Font = Enum.Font.GothamBold
+									H.TextSize = 13
+									H.TextColor3 = Color3.fromRGB(245, 246, 250)
+									H.TextXAlignment = Enum.TextXAlignment.Left
+									H.TextYAlignment = Enum.TextYAlignment.Center
+									H.ZIndex = b.ZIndex + 1
+									H.Parent = b
+									H = Instance.new("TextLabel")
+									H.Name = "WarnText"
+									H.Size = UDim2.new(1, -52, 0, 22)
+									H.Position = UDim2.new(0, 44, 0, 24)
+									H.BackgroundTransparency = 1
+									H.Text = B
+									H.Font = Enum.Font.Gotham
+									H.TextSize = 10
+									H.TextWrapped = true
+									H.TextColor3 = Color3.fromRGB(170, 173, 184)
+									H.TextXAlignment = Enum.TextXAlignment.Left
+									H.TextYAlignment = Enum.TextYAlignment.Top
+									H.ZIndex = b.ZIndex + 1
+									H.Parent = b
+									tbl9.warnBanner = b
+								end
+
+								w = Instance.new("TextLabel")
+								w.Name = "RegionNote"
+								w.AnchorPoint = Vector2.new(0.5, 0)
+								w.Position = UDim2.new(0.5, 0, 1, 2)
+								w.Size = UDim2.new(1, -4, 0, 12)
+								w.BackgroundTransparency = 1
+								w.Text = W
+								w.Font = Enum.Font.Gotham
+								w.TextSize = 10
+								w.TextColor3 = Color3.fromRGB(140, 140, 150)
+								w.TextTransparency = 0.25
+								w.TextXAlignment = Enum.TextXAlignment.Center
+								w.TextTruncate = Enum.TextTruncate.AtEnd
+								w.ZIndex = d.ZIndex + 5
+								w.Parent = d
+								tbl9.note = w
+								p = tbl9
+							end
+
+							local function b()
+								if not p then
+									return
+								end
+								local W = p
+
+								pcall(function()
+									W.btn.BackgroundColor3 = W.origColor
+									W.btn.Active = W.origActive
+									W.btn.AutoButtonColor = W.origAuto
+								end)
+
+								if W.lbl then
+									if W.origText ~= nil then
+										pcall(function()
+											W.lbl.Text = W.origText
+											W.lbl.TextColor3 = W.origTcol
+										end)
+									end
+								end
+
+								pcall(function()
+									W.blocker:Destroy()
+								end)
+
+								pcall(function()
+									W.warnBanner:Destroy()
+								end)
+
+								pcall(function()
+									W.note:Destroy()
+								end)
+
+								p = nil
+							end
+
+							local function p()
+								task.spawn(function()
+									while true do
+										local W = h
+										if not W then
+											break
+										end
+
+										if not D then
+											task.wait(0.5)
+											continue
+										end
+										W = D:FindFirstChild("TradePrompts")
+
+										if W then
+											local D = W:FindFirstChild("Prompt")
+
+											if D then
+												local W = D:FindFirstChild("Yes")
+
+												if W then
+													O(W)
+													W.AncestryChanged:Wait()
+													b()
+												end
+											end
+										end
+
+										task.wait(0.4)
+									end
+								end)
+							end
+
+							J = {set = function(D)
+								h = D
+
+								if D then
+									a()
+									p()
+								else
+									if G then
+										G:Disconnect()
+										G = nil
+									end
+
+									S()
+									k()
+
+									if u then
+										u:Disconnect()
+										u = nil
+									end
+
+									b()
+								end
+							end}
+
+							return J
+						end
+					end)(fn28, instantResetCleanup2, v.connect, v.connect, v.connect, v.connect)()
+
+					spilled3.n42 = n33 + num
+					spilled3.n43 = spilled3.n42 % 4294967296 - spilled3.n42 % 4294967296 % 1
+					instantResetCleanup2()
+					spilled3.n30 = spilled3.n43
+
+					_G._M.BaseAlarm = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4)
+						return function()
+							local a = LPH_UP1 or (function(J)
+								return J
+							end)
+
+							local J = a(game:GetService("Players"))
+							local D = a(game:GetService("Workspace"))
+							local a, h, u, G, p = J.LocalPlayer, false
+							local W, k, B = {}, 5, {"Stealing", "steal", "stolen", "isStealing", "IsSteal", "issteal"}
+
+							local function S(H)
+								if not H then
+									return false
+								end
+
+								for O, O in ipairs(B) do
+									if H:GetAttribute(O) ~= nil then
+										return true
+									end
+								end
+
+								return false
+							end
+
+							local function B(H, O)
+								local d = Instance.new("Frame")
+								d.LayoutOrder = H
+								d.Size = UDim2.new(0, 90, 0, 150)
+								d.BackgroundTransparency = 1
+								d.Visible = false
+								d.ZIndex = 50
+								d.Parent = O
+								local w = Instance.new("TextLabel")
+								w.Name = "StealArrow"
+								w.AnchorPoint = Vector2.new(0.5, 0)
+								w.Position = UDim2.new(0.5, 0, 0, -4)
+								w.Size = UDim2.new(0, 90, 0, 70)
+								w.BackgroundTransparency = 1
+								w.Text = "\226\172\135"
+								w.TextColor3 = Color3.fromRGB(255, 40, 40)
+								w.TextScaled = true
+								w.Font = Enum.Font.GothamBlack
+								w.TextStrokeTransparency = 0
+								w.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+								w.Visible = false
+								w.ZIndex = 55
+								w.Parent = d
+								H = Instance.new("UIStroke")
+								H.Color = Color3.fromRGB(0, 0, 0)
+								H.Thickness = 3
+								H.Transparency = 0.1
+								H.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+								H.Parent = w
+
+								task.spawn(function()
+									local now2 = tick()
+
+									while w and w.Parent do
+										local V = tick() - now2
+
+										if w.Visible then
+											local n = math.sin(V * 6) * 6
+											w.Position = UDim2.new(0.5, 0, 0, -4 + n)
+											n = 0.5 + (0.5 * math.abs(math.sin(V * 4)))
+											w.TextColor3 = Color3.fromRGB(255, 40 + math.floor(n * 60), 40 + math.floor(n * 60))
+										end
+
+										task.wait(0.03)
+									end
+								end)
+
+								H = Instance.new("ImageLabel")
+								H.AnchorPoint = Vector2.new(0.5, 0)
+								H.Position = UDim2.new(0.5, 0, 0, 65)
+								H.Size = UDim2.new(0, 56, 0, 56)
+								H.BackgroundTransparency = 1
+								H.ZIndex = 51
+								H.Parent = d
+								O = Instance.new("TextLabel")
+								O.AnchorPoint = Vector2.new(0.5, 0)
+								O.Position = UDim2.new(0.5, 0, 0, 124)
+								O.Size = UDim2.new(0, 90, 0, 20)
+								O.BackgroundTransparency = 1
+								O.TextColor3 = Color3.fromRGB(255, 255, 255)
+								O.TextSize = 12
+								O.Font = Enum.Font.Gotham
+								O.TextWrapped = true
+								O.TextTruncate = Enum.TextTruncate.AtEnd
+								O.TextStrokeTransparency = 0.3
+								O.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+								O.ZIndex = 51
+								O.Parent = d
+								return {frame = d, img = H, name = O, arrow = w, lastId = nil}
+							end
+
+							local function H()
+								if p then
+									if p.Parent then
+										return
+									end
+								end
+
+								p = Instance.new("Frame")
+								local O = p
+								O.AnchorPoint = Vector2.new(0.5, 1)
+								O = p
+								O.Position = UDim2.new(0.5, 0, 0.92, 0)
+								O = p
+								O.Size = UDim2.new(0, 10, 0, 150)
+								O = p
+								O.AutomaticSize = Enum.AutomaticSize.X
+								p.BackgroundTransparency = 1
+								p.Visible = false
+								p.ZIndex = 50
+								p.Parent = LPH_UP2
+								O = Instance.new("UIListLayout")
+								O.FillDirection = Enum.FillDirection.Horizontal
+								O.VerticalAlignment = Enum.VerticalAlignment.Center
+								O.HorizontalAlignment = Enum.HorizontalAlignment.Left
+								O.Padding = UDim.new(0, 6)
+								O.SortOrder = Enum.SortOrder.LayoutOrder
+								O.Parent = p
+
+								for d = 1, k, 1 do
+									W[d] = B(d, p)
+								end
+
+								G = Instance.new("TextLabel")
+								O = G
+								O.LayoutOrder = k + 1
+								O = G
+								O.Size = UDim2.new(0, 10, 0, 150)
+								O = G
+								O.AutomaticSize = Enum.AutomaticSize.X
+								G.BackgroundTransparency = 1
+								O = G
+								O.TextColor3 = Color3.fromRGB(255, 70, 70)
+								G.TextSize = 26
+								O = G
+								O.Font = Enum.Font.GothamBold
+								O = G
+								O.TextXAlignment = Enum.TextXAlignment.Left
+								O = G
+								O.TextYAlignment = Enum.TextYAlignment.Center
+								G.TextStrokeTransparency = 0.3
+								O = G
+								O.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+								G.ZIndex = 50
+								G.Parent = p
+							end
+
+							local function B()
+								local O = D:FindFirstChild("Plots")
+								if not O then
+									return nil
+								end
+
+								for D, d in ipairs(O:GetChildren()) do
+									D = d:FindFirstChild("PlotSign")
+
+									if D then
+										if D:FindFirstChild("YourBase") then
+											if D.YourBase.Enabled then
+												return d
+											end
+										end
+									end
+								end
+
+								return nil
+							end
+
+							local function D()
+								local O = B()
+								if not O then
+									return nil
+								end
+								return O:FindFirstChild("StealHitbox", true)
+							end
+
+							local B = {set = function(O)
+								h = O
+
+								if u then
+									u:Disconnect()
+									u = nil
+								end
+
+								if not O then
+									if p then
+										p.Visible = false
+									end
+
+									return
+								end
+
+								H()
+								local H = 0
+
+								u = LPH_UP3(LPH_UP4, function(b)
+									if not h then
+										if p then
+											p.Visible = false
+										end
+
+										return
+									end
+
+									H += b
+									if H < 0.25 then
+										return
+									end
+									H = 0
+									b = D()
+
+									if not b then
+										if p then
+											p.Visible = false
+										end
+
+										return
+									end
+
+									local D, h = b.CFrame, b.Size
+									local u, H, O = h.X * 0.5, h.Z * 0.5, {}
+
+									for d, d in ipairs(J:GetPlayers()) do
+										if d ~= a then
+											if d.Character then
+												h = d.Character:FindFirstChild("HumanoidRootPart")
+
+												if h then
+													b = D:PointToObjectSpace(h.Position)
+
+													if math.abs(b.X) <= u then
+														if math.abs(b.Z) <= H then
+															table.insert(O, d)
+														end
+													end
+												end
+											end
+										end
+									end
+
+									if #O > 0 then
+										D, H = #O, G
+										H.Text = "\240\159\154\168 " .. (D .. (" Player" .. ((((D > 1) and "s") or "") .. ((((D > 1) and " Are") or " Is") .. " in Your Base \240\159\154\168"))))
+
+										for a = 1, k, 1 do
+											b = W[a]
+
+											if a <= D then
+												local D = O[a]
+												b.frame.Visible = true
+
+												if b.arrow then
+													b.arrow.Visible = S(D)
+												end
+
+												if b.lastId ~= D.UserId then
+													b.lastId = D.UserId
+													b.name.Text = D.Name
+													local a = b
+
+													task.spawn(function()
+														local h, u = pcall(function()
+															local G, S, H = D.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100
+															return J:GetUserThumbnailAsync(G, S, H)
+														end)
+
+														if h then
+															if a.img then
+																if a.img.Parent then
+																	a.img.Image = u
+																end
+															end
+														end
+													end)
+												end
+											else
+												b.frame.Visible = false
+
+												if b.arrow then
+													b.arrow.Visible = false
+												end
+
+												b.lastId = nil
+											end
+										end
+
+										p.Visible = true
+									else
+										p.Visible = false
+
+										for b = 1, k, 1 do
+											W[b].frame.Visible = false
+											W[b].lastId = nil
+										end
+									end
+								end)
+							end}
+
+							return B
+						end
+					end)(cloneref, spilled3.parent2, v.connect, spilled3.v30.Heartbeat)()
+
+					instantResetCleanup2()
+
+					_G._M.LoggerProtector = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+						return function()
+							local a = LPH_UP1 or (function(J)
+								return J
+							end)
+
+							local J, D, h, u = a(game:GetService("Players")), false, {}, {"TradeLiveTrade", "TradePlayerList", "TradePrompts"}
+
+							local function a(G)
+								local p = {function()
+									return G.TradeLiveTrade.Other.Username.Text
+								end, function()
+									local W = G:FindFirstChild("Other", true)
+									local k = W and (W:FindFirstChild("Username"))
+									return (k and k.Text) or nil
+								end, function()
+									local W = G:FindFirstChild("Username", true)
+									return ((W and W:IsA("TextLabel")) and W.Text) or nil
+								end}
+
+								for G, G in ipairs(p) do
+									local p, W = pcall(G)
+
+									if p then
+										if type(W) == "string" then
+											if #W > 0 then
+												return W
+											end
+										end
+									end
+								end
+
+								return "Unknown"
+							end
+
+							local function G()
+								local p = h
+
+								for W, W in ipairs(p) do
+									pcall(function()
+										W:Disconnect()
+									end)
+								end
+
+								h = {}
+							end
+
+							local function p(W, k)
+								if not W then
+									return
+								end
+								local B = 0
+
+								local function S()
+									if not D then
+										return
+									end
+
+									if W.Enabled then
+										B = 0
+									else
+										B += 1
+
+										if B >= 2 then
+											local B = "Unknown"
+
+											for H, H in ipairs(k) do
+												if H and (H.Name == "TradeLiveTrade") then
+													B = (a(H))
+													break
+												end
+											end
+
+											local a = J.LocalPlayer
+
+											if a then
+												a:Kick("Protected By Neptune Hub :) | Logger: " .. B)
+											end
+										end
+									end
+								end
+
+								table.insert(h, LPH_UP2(W:GetPropertyChangedSignal("Enabled"), function()
+									if not (W.Enabled) then
+										W.Enabled = true
+										task.defer(S)
+									end
+								end))
+							end
+
+							local a = {set = function(W)
+								if W then
+									if D then
+										return
+									end
+									D = true
+									G()
+
+									task.spawn(function()
+										local W = J.LocalPlayer
+										if not W then
+											D = false
+											return
+										end
+										local J = W:WaitForChild("PlayerGui", 10)
+										if not J then
+											D = false
+											return
+										end
+										local W = {}
+
+										for k, B in ipairs(u) do
+											k = J:WaitForChild(B, 10)
+											W[B] = k
+											table.insert(W, k)
+										end
+
+										if not (W.TradeLiveTrade) then
+											D = false
+											return
+										end
+
+										for k, k in ipairs(u) do
+											if W[k] then
+												p(W[k], W)
+											end
+										end
+
+										table.insert(h, LPH_UP3(J.ChildAdded, function(b)
+											if not D then
+												return
+											end
+
+											for J, J in ipairs(u) do
+												if b.Name == J then
+													W[J] = b
+													table.insert(W, b)
+													p(b, W)
+													break
+												end
+											end
+										end))
+									end)
+								else
+									D = false
+									G()
+								end
+							end}
+
+							return a
+						end
+					end)(cloneref, v.connect, v.connect)()
+
+					instantResetCleanup2()
+					;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6) return function()local J= LPH_UP1  or function(a)return a;end;local a=J(game:GetService("Players")).LocalPlayer;if not a then return{set=function()end,setItem=function()end};end;local J=false;local u,G=tostring( LPH_UP2 ("hide_gui_item","Flying Carpet")or""),{};local function p()local W=G;for k,k in ipairs(W)do pcall(function()k:Disconnect();end);end;G={};end;local function W()if u==""then return false;end;local k=a.Character;if not k then return false;end;local B,S=ipairs, table.pack (k:GetChildren());for k,k in B( (function(J)return  unpack (J,1,J.n);end) (S))do if k:IsA("Tool")then if k.Name:lower()==u:lower()then return true;end;end;end;return false;end;local k,B={},{"FriendPanelESP","TimerESP","PlayerESP","CloneESP","MineESP","BrainrotESP","BaseXray","DeliveryESP"};local function S(H)return _G["_FH_REG_"..H];end;local function H()local O=if J then not W()else not J;if _G._FH_GAMMA_GUI then _G._FH_GAMMA_GUI.Enabled=O and not _G._NeptunePresetFun;end;if _G._FH_ESP_GUI then _G._FH_ESP_GUI.Enabled=O;end;if _G.DatShawnSpamPanel then if _G.DatShawnSpamPanel.gui then pcall(function()_G.DatShawnSpamPanel.gui.Enabled=O;end);end;end;if not O then for W,W in ipairs(B)do local O=S(W);if O and O.enabled then if not(k[W])then k[W]=true;pcall(function()O.set(false);end);end;end;end;else for W,W in ipairs(B)do if k[W]then k[W]=nil;local O=S(W);if O then pcall(function()O.set(true);end);end;end;end;end;end;local function W(O)p();table.insert(G, LPH_UP3 (O.ChildAdded,function(p)if p:IsA("Tool")then task.wait();H();end;end));table.insert(G, LPH_UP4 (O.ChildRemoved,function(G)if G:IsA("Tool")then task.wait();H();end;end));task.wait(0.1);H();end;if a.Character then W(a.Character);end;if not(_G._FH_HideGUI_charConn)then _G._FH_HideGUI_charConn= LPH_UP5 (a.CharacterAdded,W);end;local h={set=function(G)J=G;H();end,setItem=function(G)u=tostring(G or""):match("^%s*(.-)%s*$"); LPH_UP6 ("hide_gui_item",u);H();end,getItem=function()local D=u;return D;end,isHidingMount=function()if not J then return false;end;local D,G=ipairs,_FH_MOUNT_NAMES or{};for p,p in D(G)do if _FH_MountKey then if _FH_MountKey(u)==_FH_MountKey(p)then return true;end;end;if u:lower()==p:lower()then return true;end;end;D=u:lower();return D==tostring(_FH_ActiveMount or""):lower();end};local function D()if not J then if u==""then J,u=true,"Bat";end;end;if u==""then u="Bat";end;pcall(function()if _G._FH_BackpackLock then if _G._FH_BackpackLock.suspend then _G._FH_BackpackLock.suspend(3);end;end;end);local function J()local G,p=ipairs,{a.Character,(a:FindFirstChildOfClass("Backpack"))};for W,W in G(p)do if W then local G,p=ipairs, table.pack (W:GetChildren());for H,H in G( (function(J)return  unpack (J,1,J.n);end) (p))do if H:IsA("Tool")then if H.Name:lower()==u:lower()then return H,W;end;end;end;end;end;return nil;end;local function G()local p=a.Character;if not p then return false;end;local W,H=ipairs, table.pack (p:GetChildren());for p,p in W( (function(J)return  unpack (J,1,J.n);end) (H))do if p:IsA("Tool")then if p.Name:lower()==u:lower()then return true;end;end;end;return false;end;for b=1,6,1 do if G()then return;end;local b=a.Character;local a=b and(b:FindFirstChildOfClass("Humanoid"));local u=J();if a and u then pcall(function()a:EquipTool(u);end);if not(G())then pcall(function()u.Parent=b;end);end;if G()then return;end;end;task.wait(0.05);end;end;h.hideNow=function()D();pcall(function()if _G._FH_GAMMA_GUI then _G._FH_GAMMA_GUI.Enabled=false;end;end);pcall(function()if _G._FH_ESP_GUI then _G._FH_ESP_GUI.Enabled=false;end;end);pcall(function()if _G.DatShawnSpamPanel then if _G.DatShawnSpamPanel.gui then _G.DatShawnSpamPanel.gui.Enabled=false;end;end;end);for b,b in ipairs(B)do local J=S(b);if J and J.enabled then if not(k[b])then k[b]=true;pcall(function()J.set(false);end);end;end;end;end;_G._FH_HideOnEquip=h;return h;end end)(cloneref, v43.get, v.connect, v.connect, v.connect, v43.set)()
+
+					instantResetCleanup2()
+					;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6) return function()local b= LPH_UP1  or function(J)return J;end;local J,D,h=b(game:GetService("Players")),b(game:GetService("RunService")),b(game:GetService("UserInputService"));local b=J.LocalPlayer;if not b then return{set=function()end};end;local J,u,G,p,W,k,B,S=false,false,0,false,0;local function H()G+=1;local O=G;u,W=true,0;task.delay(0.5,function()if G==O then u=false;end;end);end; LPH_UP2 (h.JumpRequest,function()if not J then return;end;H();end);local function h(G)k=G;B=G:WaitForChild("HumanoidRootPart",10);S,u,p,W=G:WaitForChild("Humanoid",10),false,false,0;if S then  LPH_UP3 (S.StateChanged,function(G,G)if G==Enum.HumanoidStateType.Flying then p=true;elseif p then if G~=Enum.HumanoidStateType.Flying then p=false;end;end;end); LPH_UP4 (S.Jumping,H);end;end;if b.Character then h(b.Character);end; LPH_UP5 (b.CharacterAdded,h);local h=0; LPH_UP6 (D.Heartbeat,function(a)h+=a;if h<0.05 then return;end;a=h;h=0;if _isShuttingDown()then return;end;if J then if B then if not S then return;end;else return;end;else return;end;local D=_G._FH_VelRead and _G._FH_VelRead(B,"Velocity")or B.Velocity or Vector3.new(0.0,0.0,0.0);local function h(G)if _G._FH_VelWrite then _G._FH_VelWrite(B,"Velocity",G);else B.Velocity=G;end;end;if D.Y>0.5 and not u then W+=a;if W>2 then p=true;end;else W=0;if D.Y<-1 then p=false;end;end;a=_G.__FH_JumpHoldUntil;local G=a and os.clock()<a;if D.Y>0.5 then if not u then if p then elseif G then else h(Vector3.new(D.X,0,D.Z));end;end;end;if p then if D.Y<-5 then h(Vector3.new(D.X,-3,D.Z));end;end;a=S:GetState();if a==Enum.HumanoidStateType.GettingUp or a==Enum.HumanoidStateType.Physics then G=S;G:ChangeState(Enum.HumanoidStateType.Running);end;a=S.MoveDirection;if a.Magnitude>0.01 then if math.sqrt(D.X*D.X+D.Z*D.Z)<8 then h(Vector3.new(a.X*16,D.Y,a.Z*16));end;end;end);b={set=function(a)J=a and true or false;end};return b;end end)(cloneref, v.connect, v.connect, v.connect, v.connect, v.connect)()
+
+					instantResetCleanup2()
+					;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6) return function()local D= LPH_UP1  or function(J)return J;end;local J=D(game:GetService("Players")).LocalPlayer;if not J then return{set=function()end,setAntiGummy=function()end};end;local h,u=false,0; LPH_UP2 (J.CharacterAdded,function(G)if not(G:WaitForChild("Humanoid",5))then return;end;u=tick()+1.5;end);local function G(p)local W=p and(p:FindFirstChild("HumanoidRootPart"));if J:GetAttribute("Web")==true then return;elseif W then if W:FindFirstChild("WebTargetAttch")then return;end;end;W={J,p};for p,p in ipairs(W)do if p then if p:GetAttribute("BlockTools")==true then p:SetAttribute("BlockTools",false);end;end;end;end;task.spawn(function()while true do local p= LPH_UP3 ;if not(p and task.wait(0.1))then break;end;if  LPH_UP4 ~=_G._FH_GAMMA_GEN then break;end;if not h then continue;end;p=J.Character;if not p then continue;end;local J,W=p:FindFirstChildOfClass("Humanoid"),p:FindFirstChild("HumanoidRootPart");if J then if not W then continue;end;else continue;end;if tick()>=u then G(p);end;end;end);local J=D(game:GetService("Workspace"));local function D()local u=ipairs;for G,G in u( LPH_UP5 (J))do if G.Name=="GummyBear"then pcall(function()G:Destroy();end);end;end;end; LPH_UP6 (J.DescendantAdded,function(b)if h then if b.Name=="GummyBear"then pcall(function()b:Destroy();end);end;end;end);local b={setAntiGummy=function(J)h=J and true or false;if h then D();end;end};return b;end end)(cloneref, v.connect, v.alive, v44, fn3, v.connect)()
+					spilled3.m2 = _G._M
+					spilled3.m2.AntiAdminGummy = spilled3.m2
+					instantResetCleanup2()
+
+					_G._M.AutoKickOnSteal = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5)
+						return function()
+							local J, a, D, h = {enabled = false}, {}, {}, false
+
+							local function u(G)
+								return tostring(G):gsub("<[^>]->", ""):gsub("&amp;", "&"):gsub("&lt;", "<"):gsub("&gt;", ">"):gsub("%s+", " ")
+							end
+
+							J.petFromText = function(G)
+								G = u(G)
+								local u, u = G:lower():find("you stole", 1, true)
+								if not u then
+									return nil
+								end
+								local p = G:sub(u + 1):gsub("^%s*[:%-]?%s*", ""):gsub("%s+[Ff][Rr][Oo][Mm]%s+.*$", ""):gsub("[!%.%s]+$", "")
+								if p == "" then
+									return nil
+								end
+								return p
+							end
+
+							local function u()
+								for G, G in ipairs(a) do
+									G:Disconnect()
+								end
+
+								table.clear(a)
+								table.clear(D)
+							end
+
+							local function G(p)
+								if D[p] then
+									return
+								elseif not (p:IsA("TextLabel")) then
+									if not (p:IsA("TextButton")) then
+										return
+									end
+								end
+
+								local W = p
+
+								while W do
+									local k = W.Name:lower()
+
+									if k:find("chat", 1, true) then
+										return
+									elseif k:find("bubble", 1, true) then
+										return
+									end
+
+									W = W.Parent
+								end
+
+								D[p] = true
+
+								local function D()
+									if J.enabled then
+										if h then
+											return
+										end
+									else
+										return
+									end
+
+									local W = J.petFromText(p.Text)
+									if not W then
+										return
+									end
+									h = true
+
+									pcall(function()
+										LPH_UP1("You stole " .. (W .. " WOW! Post steals in discord.gg/neptunehub and vouch!"))
+									end)
+								end
+
+								a[#a + 1] = LPH_UP2(p:GetPropertyChangedSignal("Text"), D)
+								D()
+							end
+
+							J.set = function(D)
+								u()
+								h = false
+								J.enabled = D == true
+								if not (J.enabled) then
+									return
+								end
+								D = LPH_UP3("PlayerGui")
+								if not D then
+									return
+								end
+								a[#a + 1] = LPH_UP4(D.DescendantAdded, G)
+								local a = ipairs
+
+								for h, h in a(LPH_UP5(D)) do
+									G(h)
+								end
+							end
+
+							return J
+						end
+					end)(spilled3.v29.LocalPlayer.Kick, v.connect, spilled3.v29.LocalPlayer.FindFirstChild, v.connect, fn3)()
+
+					fhAutoGrab = "Waverider"
+					color = "Flying Bee"
+					spilled3.n44 = spilled3.n43 + num2
+					n33 = spilled3.n44 % 4294967296 - spilled3.n44 % 4294967296 % 1
+
+					do
+						spilled3.mountType = v43.get("mount_type", "Flying Carpet")
+						spilled3.fn29 = ipairs
+
+						for _, v46 in spilled3.fn29({
+							"Flying Carpet",
+							"Witch's Broom",
+							"Santa's Sleigh",
+							"Cupid's Wings",
+							fhAutoGrab,
+							color,
+						}) do
+							spilled3.fn29[spilled3.fn29(v46)] = true
+							spilled3.fn29 = spilled3.fn29(v46)
+
+							if spilled3.fn29 == spilled3.fn29(spilled3.mountType) then
+								spilled3.fn29 = spilled3.mountType
+
+								if v46 ~= spilled3.fn29 then
+									spilled3.fn29 = v43.set
+									spilled3.fn29("mount_type", v46)
+								end
+							end
+						end
+					end
+					;(function(LPH_UP1) return function(b)b=b or  LPH_UP1 ;if not b then return nil;end;return _FH_PickMount(b.Character,b:FindFirstChildOfClass("Backpack"));end end)(spilled3.v29.LocalPlayer)
+					instantResetCleanup2()
+
+					v45 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7)
+						return function()
+							local D = LPH_UP1 or (function(J)
+								return J
+							end)
+
+							local J, h, u, G, p, W = D(game:GetService("Players")).LocalPlayer, false, false, 175
+							local D, k, B, S = false, false
+							local H, O, d = {}, 0
+							local w, O2 = {FlightHold = true, FlightPower = true, FlightSpin = true}
+							local V, Y, I, e = 0, 0.45
+
+							local function T(L)
+								for _, _ in ipairs(L:GetChildren()) do
+									if w[_.Name] then
+										pcall(function()
+											_:Destroy()
+										end)
+									end
+								end
+
+								if e ~= L then
+									if I then
+										I:Disconnect()
+									end
+
+									e = L
+
+									I = L.ChildAdded:Connect(function(L)
+										if u then
+											if w[L.Name] then
+												task.defer(function()
+													pcall(function()
+														L:Destroy()
+													end)
+												end)
+											end
+										end
+									end)
+								end
+							end
+
+							local function w(L)
+								local _ = L:FindFirstChildOfClass("Animator")
+								if not _ then
+									return
+								end
+
+								for L, L in ipairs(_:GetPlayingAnimationTracks()) do
+									if L.Name:lower():find("sit", 1, true) then
+										pcall(function()
+											L:Stop(0)
+										end)
+									end
+								end
+							end
+
+							local function L()
+								if I then
+									I:Disconnect()
+									I = nil
+								end
+
+								e, O2 = nil, nil
+							end
+
+							local function I()
+								if B then
+									pcall(function()
+										B:Destroy()
+									end)
+								end
+
+								for e, e in ipairs(H) do
+									pcall(function()
+										e:Destroy()
+									end)
+								end
+
+								table.clear(H)
+								B, S = nil, nil
+							end
+
+							local function e(_)
+								if B then
+									if B.Parent then
+										if S == _ then
+											return true
+										end
+									end
+								end
+
+								I()
+								if not _ then
+									return false
+								end
+								local l = _:FindFirstChild("HumanoidRootPart")
+								if not l then
+									return false
+								end
+
+								if d ~= _ then
+									d = _
+
+									for d, d in ipairs(l:GetChildren()) do
+										if d.Name == "CarpetAtt0" then
+											d:Destroy()
+										elseif d.Name == "CarpetAtt1" then
+											d:Destroy()
+										elseif d.Name == "CarpetLinVel" then
+											d:Destroy()
+										end
+									end
+								end
+
+								local d, X = pcall(function()
+									local i = Instance.new("Attachment")
+									i.Name = "CarpetAtt0"
+									local x = Instance.new("Attachment")
+									x.Name = "CarpetAtt1"
+									H[#H + 1] = i
+									H[#H + 1] = x
+									local H = Instance.new("LinearVelocity")
+									H.Name = "CarpetLinVel"
+									H.Attachment0 = i
+									H.Attachment1 = x
+									H.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+									H.RelativeTo = Enum.ActuatorRelativeTo.World
+									H.MaxForce = 0
+									H.VectorVelocity = Vector3.new(0, 0, 0)
+									i.Parent = l
+									x.Parent = l
+									H.Parent = l
+									return H
+								end)
+
+								if d then
+									if not X then
+										I()
+										return false
+									end
+								else
+									I()
+									return false
+								end
+
+								B, S = X, _
+								return true
+							end
+
+							local S = {["Giant Potion"] = true, Giant = true, ["Grow Potion"] = true, ["Super Grow"] = true, Potion = true}
+
+							local function H(d)
+								if S[d] == true then
+									return true
+								end
+								local S = string.lower(d)
+								return ((S:find("potion") ~= nil) or (S:find("giant") ~= nil)) or (S:find("grow") ~= nil)
+							end
+
+							local S, d, _, l = Vector2.new(0, 0), true, 60, 0.3
+							local X = game:GetService("UserInputService")
+
+							local function i(x)
+								local n = 0
+
+								if X:GetFocusedTextBox() then
+								else
+									n = if X:IsKeyDown(Enum.KeyCode.Space) then n + _ else if X:IsKeyDown(Enum.KeyCode.ButtonA) then n + _ else n
+									n = if X:IsKeyDown(Enum.KeyCode.LeftControl) then n - _ else if X:IsKeyDown(Enum.KeyCode.Q) then n - _ else if X:IsKeyDown(Enum.KeyCode.ButtonB) then n - _ else n
+								end
+
+								if n == 0 then
+									if x.Magnitude > 0 then
+										local X = workspace.CurrentCamera
+										local x = (X and X.CFrame.LookVector.Y) or 0
+
+										if math.abs(x) > l then
+											X = (math.abs(x) - l) / (1 - l)
+											n = ((math.sign(x) * X) * _) * 1.5
+										else
+										end
+									else
+									end
+								else
+								end
+
+								return n
+							end
+
+							local _, l = 2600, 700
+
+							local function X(x, n)
+								local R, m = x - S, ((x.Magnitude >= S.Magnitude) and _) or l
+								local _ = m * n
+
+								if R.Magnitude <= _ then
+									S = x
+								else
+									n = S
+									S = n + (R.Unit * _)
+								end
+
+								R = S
+								return R
+							end
+
+							local _
+
+							local function l()
+								if p then
+									p:Disconnect()
+									p = nil
+								end
+
+								if W then
+									W:Disconnect()
+									W = nil
+								end
+
+								local x = J.Character
+
+								if x then
+									W = LPH_UP2(x.ChildAdded, function(x)
+										if u then
+											if not (x:IsA("Tool")) then
+												return
+											end
+										else
+											return
+										end
+
+										if _FH_IsMountTool then
+											if _FH_IsMountTool(x) then
+												return
+											end
+										end
+
+										if H(x.Name) then
+											return
+										end
+
+										if os.clock() < (_G._NeptuneToolHoldUntil or 0) then
+											return
+										end
+
+										if p then
+											p:Disconnect()
+											p = nil
+										end
+
+										task.spawn(function()
+											if _ then
+												pcall(_)
+											end
+										end)
+									end)
+								end
+
+								local H, x = 0
+
+								local function n(R)
+									x = R
+									_G._FH_CarpetWhy = R
+								end
+
+								p = LPH_UP3(LPH_UP4, function(b)
+									if _G._NeptuneSemiMoving then
+										n("paused: semi TP is moving you")
+										I()
+										return
+									end
+
+									H += b
+									if H < 0.016 then
+										return
+									end
+									b = H
+									H = 0
+									local H = J.Character
+									if not H then
+										n("waiting: no character")
+										return
+									end
+									local x, R = H:FindFirstChildOfClass("Humanoid"), H:FindFirstChild("HumanoidRootPart")
+
+									if x then
+										if not R then
+											n("waiting: no humanoid/root")
+											return
+										end
+									else
+										n("waiting: no humanoid/root")
+										return
+									end
+
+									if os.clock() >= (_G._NeptuneToolHoldUntil or 0) then
+										if not (_FH_MountChild(H)) then
+											local m = _FH_MountIn(J:FindFirstChild("Backpack"))
+
+											if m then
+												if os.clock() >= O then
+													O = os.clock() + 0.2
+													x:EquipTool(m)
+												end
+											end
+										end
+									end
+
+									if not (e(H)) then
+										n("FAILED: couldn't create the LinearVelocity on your root part")
+										return
+									end
+									local O = _FH_MountChild(H)
+									local e = O ~= nil
+
+									if O then
+										if O2 ~= O then
+											O2 = O
+											V = os.clock()
+
+											pcall(function()
+												O:Activate()
+											end)
+										end
+
+										T(R)
+										w(x)
+									else
+										O2 = nil
+									end
+
+									R = x.MoveDirection
+
+									if e then
+										if R.Magnitude <= 0 then
+											n("ready: carpet in hand, waiting for you to move")
+										else
+											n("ACTIVE: pushing you at " .. tostring(G))
+										end
+									else
+										x = "nothing"
+
+										for O, O in ipairs(H:GetChildren()) do
+											if O:IsA("Tool") then
+												x = O.Name
+												break
+											end
+										end
+
+										n("idle: no carpet in hand (holding " .. (x .. ("; mount type is '" .. (tostring(_FH_ActiveMount) .. "')"))))
+									end
+
+									local O, w, flag7 = Vector2.new(0, 0), e and ((os.clock() - V) < Y), false
+
+									if w then
+									else
+										if e and (R.Magnitude > 0) then
+											x = Vector3.new(R.X, 0, R.Z).Unit
+											O = Vector2.new(x.X * G, x.Z * G)
+										else
+											if e then
+												if k then
+													local V = S
+													O = V
+												else
+													flag7 = if e then true else flag7
+												end
+											else
+												flag7 = if e then true else flag7
+											end
+										end
+									end
+
+									w = nil
+
+									if flag7 then
+										S = Vector2.new(0, 0)
+										w = S
+										local humanoidRootPart = H:FindFirstChild("HumanoidRootPart")
+
+										if humanoidRootPart then
+											local V = humanoidRootPart.AssemblyLinearVelocity
+
+											pcall(function()
+												humanoidRootPart.AssemblyLinearVelocity = Vector3.new(0, V.Y, 0)
+											end)
+										end
+									else
+										w = X(O, math.min(b, 0.03333333333333333))
+									end
+
+									x = d and e
+									e = (x and i(R)) or 0
+
+									if e ~= 0 then
+										if B.VelocityConstraintMode ~= Enum.VelocityConstraintMode.Vector then
+											b = B
+											b.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+										end
+
+										H = Vector3.new(w.X, e, w.Y)
+
+										if B.VectorVelocity ~= H then
+											B.VectorVelocity = H
+										end
+									else
+										if B.VelocityConstraintMode ~= Enum.VelocityConstraintMode.Plane then
+											R = B
+											R.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+											local b = B
+											b.PrimaryTangentAxis = Vector3.new(1, 0, 0)
+											b = B
+											b.SecondaryTangentAxis = Vector3.new(0, 0, 1)
+										end
+
+										if B.PlaneVelocity ~= w then
+											B.PlaneVelocity = w
+										end
+									end
+
+									if x and (e ~= 0) then
+										if B.MaxForce ~= 1000000 then
+											B.MaxForce = 1000000
+										end
+									elseif (O.Magnitude <= 0.01) and (w.Magnitude <= 0.5) then
+										if B.MaxForce ~= 0 then
+											B.MaxForce = 0
+										end
+									elseif B.MaxForce ~= 1000000 then
+										B.MaxForce = 1000000
+									end
+								end)
+							end
+
+							local function b()
+								if p then
+									p:Disconnect()
+									p = nil
+								end
+
+								if W then
+									W:Disconnect()
+									W = nil
+								end
+
+								L()
+								local H = B
+
+								if B then
+									local O = 6
+
+									for d = 1, O, 1 do
+										if u then
+											break
+										elseif B ~= H then
+											break
+										elseif B then
+											if not (B.Parent) then
+												break
+											end
+										else
+											break
+										end
+
+										local w = S
+										S = w * (1 - (d / O))
+
+										if B.VelocityConstraintMode == Enum.VelocityConstraintMode.Plane then
+											B.PlaneVelocity = S
+										else
+											d = B
+											d.VectorVelocity = Vector3.new(S.X, 0, S.Y)
+										end
+
+										task.wait(0.016666666666666666)
+									end
+								end
+
+								if u then
+									return
+								elseif B ~= H then
+									return
+								end
+
+								I()
+								S = Vector2.new(0, 0)
+								H = J.Character
+								local B = H and (H:FindFirstChild("HumanoidRootPart"))
+
+								if B then
+									pcall(function()
+										local O = ((_G._FH_VelRead and _G._FH_VelRead(B, "Velocity")) or B.Velocity) or Vector3.new(0, 0, 0)
+
+										if _G._FH_VelWrite then
+											_G._FH_VelWrite(B, "Velocity", Vector3.new(0, O.Y, 0))
+										else
+											B.Velocity = Vector3.new(0, O.Y, 0)
+										end
+									end)
+								end
+
+								local B, O = J:FindFirstChild("Backpack"), H and _FH_MountChild(H)
+
+								if O then
+									if B then
+										O.Parent = B
+									end
+								end
+							end
+
+							local B = {setSpeed = function(H)
+								G = math.clamp(tonumber(H) or G, 100, 210)
+							end, set = function(G)
+								G = G == true
+
+								if u == G then
+									if h == G then
+										return
+									end
+								end
+
+								u = (G and true) or false
+								h = u
+								_G._NeptuneCarpetActive = u
+
+								if G then
+									pcall(function()
+										if Booster then
+											Booster.suspend("carpet")
+										end
+									end)
+
+									pcall(function()
+										if BackpackLock then
+											if BackpackLock.suspend then
+												BackpackLock.suspend(999)
+											end
+										end
+									end)
+
+									l()
+								else
+									b()
+									if u then
+										return
+									end
+
+									pcall(function()
+										if Booster then
+											Booster.unsuspend("carpet")
+										end
+									end)
+
+									pcall(function()
+										if BackpackLock then
+											if BackpackLock.unsuspend then
+												BackpackLock.unsuspend()
+											end
+										end
+									end)
+								end
+							end, isActive = function()
+								local b = h
+								return b
+							end}
+
+							_ = function()
+								B.set(false)
+							end
+
+							B.setAutoOff = function(b)
+								_ = b or (function()
+									B.set(false)
+								end)
+							end
+
+							B.setSlide = function(b)
+								k = (b and true) or false
+							end
+
+							B.setGrabSuspended = function(b)
+								D = (b and true) or false
+
+								if not D then
+									if u then
+										h = true
+									end
+								end
+							end
+
+							LPH_UP5(J.CharacterAdded, function()
+								if not u then
+									return
+								end
+								task.wait(0.5)
+								if not u then
+									return
+								end
+								h = true
+
+								pcall(function()
+									if Booster then
+										Booster.suspend("carpet")
+									end
+								end)
+
+								pcall(function()
+									if BackpackLock then
+										if BackpackLock.suspend then
+											BackpackLock.suspend(999)
+										end
+									end
+								end)
+
+								l()
+							end)
+
+							LPH_UP6[#LPH_UP7 + 1] = function()
+								u, h = false, false
+								_G._NeptuneCarpetActive = false
+
+								if p then
+									p:Disconnect()
+									p = nil
+								end
+
+								if W then
+									W:Disconnect()
+									W = nil
+								end
+
+								L()
+								I()
+								S = Vector2.new(0, 0)
+							end
+
+							return B
+						end
+					end)(cloneref, v.connect, v.connect, spilled3.v30.Heartbeat, v.connect, v.cleanups, v.cleanups)()
+
+					instantResetCleanup2()
+					;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5) return function()local D= LPH_UP1  or function(J)return J;end;local J,h,u,G,p=D(game:GetService("Players")).LocalPlayer,false,false,{},{};for D,D in ipairs(_FH_MOUNT_NAMES or{})do p[D]=true;end;local function D(W)if W then if not(W:IsA("Tool"))then return false;end;else return false;end;if _FH_IsMountTool then return _FH_IsMountTool(W);end;if W.Name==_FH_ActiveMount then return true;end;return p[W.Name]==true;end;local function p(W)if not W then return false;end;for k,k in ipairs(W:GetChildren())do if D(k)then return true;end;end;return false;end;local function W(k)if k==u then return;end;u=k;pcall(function() LPH_UP2 (k);end);end;local function b()local u=G;for k,k in ipairs(u)do pcall(function()k:Disconnect();end);end;G={};end;local function u()if not h then return;end;W(p(J.Character));end;local function p(k)b();if not k then return;end;table.insert(G, LPH_UP3 (k.ChildAdded,function(B)if D(B)then u();end;end));table.insert(G, LPH_UP4 (k.ChildRemoved,function(D)if D:IsA("Tool")then u();end;end));u();end;local D={set=function(u)if u then if HideOnEquip then if HideOnEquip.isHidingMount then if HideOnEquip.isHidingMount()then h=false;return;end;end;end;end;h=u and true or false;if h then p(J.Character);else b();W(false);end;end}; LPH_UP5 (J.CharacterAdded,function(b)if not h then return;end;task.wait(0.3);if h then p(b);end;end);return D;end end)(cloneref, v45.set, v.connect, v.connect, v.connect)()
+
+					instantResetCleanup2()
+					;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4) return function()local a= LPH_UP1  or function(J)return J;end;a(game:GetService("Players"));local J=a(game:GetService("ReplicatedStorage"));local function a()if FastReset and FastReset.enabled and _G.ResetPlayer then pcall(function()_G.ResetPlayer();end);else pcall(function()_FH_CarpetTPReset();end);end;task.spawn(function()if BackpackLock then if BackpackLock.engage then pcall(function()BackpackLock.engage();end);end;end;end);end;local D,h,u={},{};local G,p=setmetatable,{__mode="k"};local W=G({},p);local function k()for B,B in ipairs(D)do if B.enabled then return true;end;end;return false;end;local function B(...)for S=1,select("#",...),1 do local H=select(S,...);if type(H)=="string"then S=H:lower();for H,O in ipairs(D)do if O.enabled then if S:find(O.needle,1,true)then H=tick();if H-O.lastFire>=3 then O.lastFire=H;a();end;end;end;end;end;end;end;local function a(S)if W[S]then return;elseif not(S:IsA("RemoteEvent"))then return;end;local H,O=pcall(function()local d= LPH_UP2 ;return d(S.OnClientEvent,B);end);if H then if O then W[S]=true;local B=h;B[#B+1]=O;end;end;end;local function B()local S=h;for H,H in ipairs(S)do pcall(function()H:Disconnect();end);end;h={};local h,S=setmetatable,{__mode="k"};W=h({},S);if u then pcall(function()u:Disconnect();end);u=nil;end;end;local function h()B();u= LPH_UP3 (J.DescendantAdded,function(J)if k()then a(J);end;end);task.spawn(function()local J=SharedDesc.replicatedStorage(0);local u=#J;for W=1,u,1 do if not(k())then return;end;a(J[W]);if W%200==0 then  LPH_UP4 ();end;end;end);end;local function b(J)local a={enabled=false,needle=J,lastFire=0};table.insert(D,a);return{set=function(J)local D=k();a.enabled=J and true or false;J=k();if J then if D then if D then if not J then B();end;end;else h();end;elseif D then if not J then B();end;end;end};end;p,G=b("jump higher"),b("trapped for 10 seconds");return{setBalloon=p.set,setJail=G.set};end end)(cloneref, v.connect, v.connect, spilled3.v30.Heartbeat.Wait)()
+					fn24()
+
+					instantResetCleanup2()
+					;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8) return function()local J,D=game:GetService("Players"),game:GetService("UserInputService");local h,u,G,p,W,k,B,S,H=J.LocalPlayer or J.PlayerAdded:Wait(),false,false,false,false,0,false,0;local J,O,d,w,list5,V=0,{},{},{},{"Stealing","steal","stolen","isStealing","IsSteal","issteal"},{};local function Y()for I,I in ipairs(list5)do local ok,e=pcall(function()return h:GetAttribute(I);end);if ok then if e~=nil then if e~=false then if e~=0 then if not(V[I])then V[I]=os.clock();end;if os.clock()-V[I]<20 then return true;end;else V[I]=nil;end;else V[I]=nil;end;else V[I]=nil;end;else V[I]=nil;end;end;return false;end;local function fn29()local V=W or tick()<k;return V;end;local function V(I)if p then return;end;local e=I and(I:FindFirstChildOfClass("Humanoid"));local T=h:FindFirstChildOfClass("Backpack");if not e or not T then return;end;if fn29()then return;end;if Y()then return;end;if B then return;elseif tick()<S then return;end;if _G._FH_STEAL_IN_PROGRESS then return;end;if _G._FH_CARPET_TP_ACTIVE then return;end;if H then if H.Parent~=I then H=nil;end;end;local arrayIterator,Y=ipairs, table.pack (I:GetChildren());for L,L in arrayIterator( (function(J)return  unpack (J,1,J.n);end) (Y))do if L:IsA("Tool")then if _FH_IsMountTool(L)then continue;end;if L==H then continue;end;pcall(function()L.Parent=T;end);end;end;Y=nil;for b,b in ipairs(I:GetChildren())do if b:IsA("Tool")then Y=b;break;end;end;if Y then if not(_FH_IsMountTool(Y))then if Y~=H then pcall(function()e:UnequipTools();end);end;end;end;end;local function b(instance3)if not instance3 then return;end;H=instance3:FindFirstChildOfClass("Tool");task.delay(0.12,function()if G then V(instance3);end;end);table.insert(d, LPH_UP1 (instance3.ChildAdded,function(Y)if not G then return;end;if Y:IsA("Tool")then if _FH_IsMountTool(Y)then return;end;else return;end;H=Y;end));table.insert(d, LPH_UP2 (instance3.ChildRemoved,function(arg)if arg==H then H=nil;end;end));end;local function fn30()G=false;J+=1;local Y=d;for I,I in ipairs(Y)do pcall(function()I:Disconnect();end);end;d,H={},nil;end;local function d()if u then if G then return;end;else return;end;G=true;local Y=J;H=nil;local I=h.Character;if I then b(I);end;task.spawn(function()while true do local b=G and Y==J;if not b then break;end;if  LPH_UP3  then if _G._FH_SHUTDOWN then break;end;else break;end;if not p then b=h.Character;if b then pcall(V,b);end;end;task.wait(0.12);end;end);end;w.set=function(b)u=b and true or false;J+=1;fn30();b=O;for J,J in ipairs(b)do pcall(function()J:Disconnect();end);end;O={};if not u then p=false;return;end;table.insert(O, LPH_UP4 (h.CharacterRemoving,function()p=true;fn30();end));table.insert(O, LPH_UP5 (h.CharacterAdded,function(b)task.wait(0.5);p=false;if u then task.spawn(d);end;end));if h.Character then task.spawn(d);end;table.insert(O, LPH_UP6 (D.InputBegan,function(b,J)local D=b.KeyCode;local u,p=D and(D.Value>=Enum.KeyCode.One.Value and D.Value<=Enum.KeyCode.Nine.Value or D==Enum.KeyCode.Zero),b.UserInputType==Enum.UserInputType.MouseButton1 or b.UserInputType==Enum.UserInputType.Touch;if J then if p then elseif u then else return;end;end;if u or p then W=true;k=tick()+1.5;task.delay(1.5,function()W=false;end);task.delay(0.15,function()if not G then return;end;local b=h.Character;if not b then return;end;if not(b:FindFirstChildOfClass("Humanoid"))then return;end;local J=b:FindFirstChildOfClass("Tool");if J then if _FH_IsMountTool(J)then if not J then H=nil;end;else H=J;end;elseif J then else H=nil;end;end);end;end));end;w.engage=function()task.spawn(d);end;w.retainTool=function(b)if b then if b:IsA("Tool")then if b.Parent==h.Character then H=b;end;end;end;end;w.suspend=function(b)local J=math.min(tonumber(b)or 5,30);b=tick()+J;if b>S then S=b;end;end;w.unsuspend=function()B,S=false,0;end; LPH_UP7 [# LPH_UP8 +1]=function()w.set(false);end;_G._FH_BackpackLock=w;return w;end end)(v.connect, v.connect, v.alive, v.connect, v.connect, v.connect, v.cleanups, v.cleanups)()
+					fn24()
+
+					_G._FH_ResolveUseItemRemote = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+						return function()
+							local b = _G._FH_UseItemRemote
+
+							if typeof(b) == "Instance" then
+								if b.Parent then
+									return b
+								end
+							end
+
+							_G._FH_UseItemRemote = nil
+							b = LPH_UP1()
+							local J = LPH_UP2(b)
+
+							if J then
+							else
+								if _G.NeptuneNet then
+									local a, h = pcall(_G.NeptuneNet.get, "UseItem", "RE")
+									J = if a then h else J
+								else
+								end
+							end
+
+							J = J or (LPH_UP3(b))
+
+							if J then
+								_G._FH_UseItemRemote = J
+								_G._FH_NET = _G._FH_NET or {}
+								_G._FH_NET.UseItem = J
+							end
+
+							return J
+						end
+					end)((function(LPH_UP1)
+						return function()
+							local b = LPH_UP1(game:GetService("ReplicatedStorage")):FindFirstChild("Packages")
+							return b and (b:FindFirstChild("Net"))
+						end
+					end)(cloneref), function(b)
+						if not b then
+							return nil
+						end
+						local J = getconnections
+						local a = (debug and debug.getconstants) or getconstants
+						if not (J and a) then
+							return nil
+						end
+
+						for D, D in ipairs(b:GetChildren()) do
+							local b, h = pcall(function()
+								if not (D:IsA("RemoteEvent")) then
+									return nil
+								end
+
+								if D.Name:sub(1, 3) ~= "RE/" then
+									return nil
+								end
+								local u, G = pcall(J, D.OnClientEvent)
+
+								if u then
+									if type(G) ~= "table" then
+										return nil
+									end
+								else
+									return nil
+								end
+
+								for J, p in ipairs(G) do
+									J, u = pcall(function()
+										return p.Function
+									end)
+
+									if J and (type(u) == "function") then
+										local J, G = pcall(a, u)
+
+										if J and (type(G) == "table") then
+											for J, J in pairs(G) do
+												if J == "PaintballHitted" then
+													return D
+												end
+											end
+										end
+									end
+								end
+
+								return nil
+							end)
+
+							if b then
+								if h then
+									return h
+								end
+							end
+						end
+
+						return nil
+					end, function(b)
+						local J = getgc
+						if not J then
+							return nil
+						end
+						local a, D = pcall(J, true)
+
+						if a then
+							if type(D) ~= "table" then
+								return nil
+							end
+						else
+							return nil
+						end
+
+						for h, h in ipairs(D) do
+							_NeptuneBreathe()
+
+							if type(h) == "table" then
+								local D, u = pcall(rawget, h, "RemoteEvent")
+
+								if D and (type(u) == "function") then
+									local D, G = false
+
+									task.spawn(function()
+										local p, W = pcall(u, h, "UseItem")
+
+										if p then
+											G = W
+										end
+
+										D = true
+									end)
+
+									J = os.clock()
+
+									while true do
+										a = not D and ((os.clock() - J) < 1)
+										if not a then
+											break
+										end
+										task.wait()
+									end
+
+									local J, a = pcall(function()
+										local D = ((typeof(G) == "Instance") and G:IsA("RemoteEvent")) and (if b then G:IsDescendantOf(b) else not b)
+										return D
+									end)
+
+									if J then
+										if a then
+											return G
+										end
+									end
+								end
+							end
+						end
+
+						return nil
+					end)
+
+					_G._FH_ClickAdminCommand = (function(LPH_UP1)
+						return function(J, a)
+							local D = (getgenv and getgenv()) or _G
+							if D.NeptuneUsesPotassium then
+								return D.NeptunePotassiumAdmin(J, a)
+							end
+							local D = game:GetService("Players")
+							local h, u = D.LocalPlayer, (_G._FH_ResolvePlayer and _G._FH_ResolvePlayer(J)) or J
+							if not (u and (u:IsA("Player"))) then
+								return false
+							end
+							J = h:FindFirstChild("PlayerGui")
+							local G = J and (J:FindFirstChild("AdminPanel") or J:WaitForChild("AdminPanel", 3))
+							if not G then
+								return false
+							end
+
+							local function J(p)
+								if not p then
+									return false
+								end
+
+								if typeof(getconnections) == "function" then
+									local W, k = ipairs, {p.Activated, p.MouseButton1Click}
+
+									for B, B in W(k) do
+										local W, k = pcall(getconnections, B)
+
+										if W then
+											for W, W in ipairs(k) do
+												if type(W.Fire) == "function" then
+													if pcall(function()
+														W:Fire()
+													end) then
+														return true
+													end
+												elseif type(W.Function) == "function" then
+													if pcall(W.Function) then
+														return true
+													end
+												end
+											end
+										end
+									end
+								end
+
+								if typeof(firesignal) == "function" then
+									return pcall(firesignal, p.MouseButton1Click)
+								end
+								return false
+							end
+
+							local function p(W, k)
+								if not W then
+									return nil
+								end
+								local B = W:FindFirstChild(k)
+
+								if B then
+									if B:IsA("GuiButton") then
+										return B
+									end
+								end
+
+								B = ipairs
+
+								for S, S in B(LPH_UP1(W)) do
+									if S:IsA("GuiButton") then
+										if S.Name:lower() == tostring(k):lower() then
+											return S
+										end
+									end
+								end
+							end
+
+							local function W(k, B)
+								if k then
+									if not B then
+										return nil
+									end
+								else
+									return nil
+								end
+
+								local S = ipairs
+
+								for H, O in S(LPH_UP1(k)) do
+									if O:IsA("GuiButton") then
+										if O.Name == B.Name then
+											return O
+										end
+										H = O:FindFirstChildWhichIsA("TextLabel", true)
+
+										if H then
+											if H.Text == B.Name then
+												return O
+											elseif H.Text == B.DisplayName then
+												return O
+											end
+										end
+									end
+								end
+							end
+
+							h = os.clock()
+
+							while _G._FH_AdminBusy and ((os.clock() - h) < 5) do
+								task.wait()
+							end
+
+							if _G._FH_AdminBusy then
+								return false
+							end
+							_G._FH_AdminBusy = true
+							local b = false
+
+							pcall(function()
+								local h, h = pcall(function()
+									return G.AdminPanel.Content.ScrollingFrame
+								end)
+
+								local k = p(h, a) or p(G, a)
+
+								if k then
+									if not (J(k)) then
+										return
+									end
+								else
+									return
+								end
+
+								h = os.clock() + 1
+
+								repeat
+									task.wait()
+
+									if u.Parent ~= D then
+										return
+									elseif not (G.Parent) then
+										return
+									end
+
+									k = G:FindFirstChild("AdminPanel")
+									local a = k and (k:FindFirstChild("Profiles"))
+									local D = W(a and (a:FindFirstChild("ScrollingFrame")), u)
+									if D then
+										b = J(D)
+										return
+									end
+								until os.clock() >= h
+							end)
+
+							_G._FH_AdminBusy = false
+							return b
+						end
+					end)(fn3)
+
+					_G._FH_ResolvePlayer = _G._FH_ResolvePlayer or (function(b)
+						local J = game:GetService("Players")
+
+						if typeof(b) == "Instance" then
+							if b:IsA("Player") then
+								return b
+							end
+
+							if b:IsA("Model") then
+								local a = J:GetPlayerFromCharacter(b)
+								if a then
+									return a
+								end
+								return J:FindFirstChild(b.Name)
+							end
+
+							return nil
+						elseif type(b) == "string" then
+							return J:FindFirstChild(b)
+						end
+
+						return nil
+					end)
+
+					_G._FH_DirectFire = function(b, J)
+						local a = _G._FH_ResolvePlayer(b)
+						if not (a and (a:IsA("Player"))) then
+							return false
+						end
+
+						if _G._FH_IsOnCooldown then
+							if _G._FH_IsOnCooldown(J) then
+								return false
+							end
+						end
+
+						local b = false
+
+						pcall(function()
+							b = (_G._FH_ClickAdminCommand(a, J) and true) or false
+						end)
+
+						if b then
+							_G._FH_AdminLastFired = _G._FH_AdminLastFired or {}
+							_G._FH_AdminLastFired[J] = tick()
+						end
+
+						return b
+					end
+
+					_G._FH_AdminLastFired = _G._FH_AdminLastFired or {}
+					spilled3.fhCmdCooldowns2 = _G._FH_CmdCooldowns
+
+					if spilled3.fhCmdCooldowns2 then
+						_G._FH_CmdCooldowns = spilled3.fhCmdCooldowns2
+						_G._FH_AdminReady = _G._FH_AdminReady or function(b)local J=(_G._FH_CmdCooldowns or{})[b]or 0.5;return tick()-((_G._FH_AdminLastFired or{})[b]or 0)>=J;end
+
+						_G._FH_CooldownRemaining = (function(LPH_UP1)
+							return function(J)
+								local a = tostring(J)
+								local J = (getgenv and getgenv()) or _G
+
+								if J.NeptuneUsesPotassium then
+									if J.NeptunePotassiumPending then
+										if J.NeptunePotassiumPending[a] then
+											return 1
+										end
+									end
+								end
+
+								local D = 0
+
+								pcall(function()
+									local h = game:GetService("Players").LocalPlayer:FindFirstChild("PlayerGui")
+									local u = h and (h:FindFirstChild("AdminPanel"))
+									h = u and (u:FindFirstChild("AdminPanel"))
+									u = h and (h:FindFirstChild("Content"))
+									h = u and (u:FindFirstChild("ScrollingFrame"))
+									if not h then
+										return
+									end
+									u = h:FindFirstChild(a)
+
+									if u and (u:IsA("GuiButton")) then
+									else
+										local G = ipairs
+
+										for p, p in G(LPH_UP1(h)) do
+											if p:IsA("GuiButton") then
+												if p.Name:lower() == a:lower() then
+													u = p
+													break
+												end
+											end
+										end
+									end
+
+									h = u and (u:FindFirstChild("Timer"))
+
+									if h then
+										if h.Visible then
+											u = if h:IsA("TextLabel") then h.Text else if h:IsA("TextButton") then h.Text else if h:IsA("TextBox") then h.Text else nil
+
+											if if u then u == "" else not u then
+												local b = h:FindFirstChildWhichIsA("TextLabel", true)
+												u = (b and b.Text) or ""
+											else
+											end
+
+											local b = tostring(u)
+											local h, u = b:match("(%d+):(%d+)")
+											D = ((h and ((tonumber(h) * 60) + tonumber(u))) or tonumber(b:match("%d+"))) or 1
+										end
+									end
+								end)
+
+								local b = (_G._FH_AdminLastFired or {})[a]
+								local h = (b and math.max(0, ((_G._FH_CmdCooldowns or {})[a] or 0) - (tick() - b))) or 0
+								h = if J.NeptuneUsesPotassium then if J.NeptuneAdminCooldownEnds then if J.NeptuneAdminCooldownEnds[a] then math.max(0, J.NeptuneAdminCooldownEnds[a] - tick()) else h else h else h
+								J, b = math.max, D
+								return J(b, h)
+							end
+						end)(fn3)
+
+						_G._FH_IsOnCooldown = function(b)return _G._FH_CooldownRemaining(b)>0;end
+						if n33 ~= 60829531 then
+							exitTo = 2
+							break
+						end
+					else
+						exitTo = 1
+						break
+					end
+				end
+
+				local v46, v47, ghDefenseFire, fhRegMineESP, n41, label2, walkSpeed, neptuneDefenseStop, fn29, fn30, defer, callback2, n42, n43, connect7, heartbeat4, v48, connect8, playerRemoving
+
+				if exitTo == 2 then
+					local tbl8, list5
+					_G._FH_FireAdmin = _G._FH_FireAdmin or function(b,J)if _G._FH_IsOnCooldown then if _G._FH_IsOnCooldown(J)then return false;end;end;_FH_runCommands(b,{J});return true;end
+					instance = game:GetService("Players")
+					instance2 = game:GetService("ReplicatedStorage")
+
+					if getgenv then
+						getgenv()
+					end
+
+					spilled3.tbl9 = { enabled = false, targets = {} }
+					spilled3.n__4 = n33 + 2211920332
+					n40 = spilled3.n__4 % 4294967296 - spilled3.n__4 % 4294967296 % 1
+					instantResetCleanup2()
+
+					spilled3.v49 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9)
+						return function()
+							local J = game:GetService("Players")
+							local a = game:GetService("ReplicatedStorage")
+							game:GetService("UserInputService")
+							local D, h, u, G = J.LocalPlayer, {}, {}
+							local p, W, k, B, S = 0, {}, {"Web Slinger", "Laser Cape", "Paintball Gun"}, {"HumanoidRootPart", "UpperTorso", "Torso", "Head"}, 0.18
+
+							local function H()
+								local O, d = pcall(function()
+									return a:WaitForChild("Packages"):WaitForChild("Net"):GetChildren()
+								end)
+
+								if O then
+									if not d then
+										return
+									end
+								else
+									return
+								end
+
+								h, u = {}, {}
+
+								for a, w in ipairs(d) do
+									if w:IsA("RemoteEvent") then
+										O = d[a + 1]
+
+										if O then
+											local d = h
+											d[w.Name] = a + 1
+											d = u
+											d[a + 1] = O
+										end
+									end
+								end
+							end
+
+							local function a(O, ...)
+								if (O == "RE/UseItem") or (O == "UseItem") then
+									local d = _G._FH_ResolveUseItemRemote and _G._FH_ResolveUseItemRemote()
+									if d then
+										d:FireServer(...)
+										return true
+									end
+								end
+
+								local d = h[O]
+
+								if d then
+									if u[d] then
+										u[d]:FireServer(...)
+										return true
+									end
+								end
+
+								return false
+							end
+
+							local function h()
+								local u = D and D.Character
+
+								if u then
+									G = u
+								end
+
+								return u
+							end
+
+							local function u()
+								local O = h()
+								if not O then
+									return nil
+								end
+								return O:FindFirstChildOfClass("Tool")
+							end
+
+							local function O()
+								local d = u()
+								if not d then
+									return false
+								end
+
+								for w, w in pairs(k) do
+									if d.Name == w then
+										return true
+									end
+								end
+
+								return false
+							end
+
+							local function k(d)
+								if not d then
+									return false
+								end
+								local w = d:FindFirstChildOfClass("Humanoid")
+								return w and (w.Health > 0)
+							end
+
+							local function d()
+								local w = h()
+								if not w then
+									return nil
+								end
+								local h = w:FindFirstChild("HumanoidRootPart")
+								if not h then
+									return nil
+								end
+								local w2, V = 1 / 0
+
+								for Y, I in pairs(J:GetPlayers()) do
+									if I ~= D then
+										w = I.Character
+
+										if w then
+											if k(w) then
+												Y = w:FindFirstChild("HumanoidRootPart")
+
+												if Y then
+													local w = (Y.Position - h.Position).Magnitude
+
+													if w < w2 then
+														w2, V = w, I
+													else
+													end
+												else
+												end
+											else
+											end
+										else
+										end
+									else
+									end
+								end
+
+								return V
+							end
+
+							local function h(w)
+								for i, V in ipairs(B) do
+									i = w:FindFirstChild(V)
+									if i then
+										return i
+									end
+								end
+
+								return nil
+							end
+
+							local function B(w, num5)
+								pcall(function()
+									local V = (num5 - w).Magnitude
+									if V < 0.1 then
+										return
+									end
+									local Y = Instance.new("Part")
+									Y.Name = "NeptuneLaserTracer"
+									Y.Anchored = true
+									Y.CanCollide = false
+									Y.CanQuery = false
+									Y.CanTouch = false
+									Y.CastShadow = false
+									Y.Material = Enum.Material.Neon
+									Y.Color = Color3.fromRGB(158, 180, 255)
+									Y.Size = Vector3.new(0.2, 0.2, V)
+									Y.CFrame = CFrame.new(w, num5) * CFrame.new(0, 0, -V / 2)
+									Y.Transparency = 0
+									Y.Parent = workspace
+									local w = Instance.new("Part")
+									w.Name = "NeptuneLaserTracerGlow"
+									w.Anchored = true
+									w.CanCollide = false
+									w.CanQuery = false
+									w.CanTouch = false
+									w.CastShadow = false
+									w.Material = Enum.Material.Neon
+									w.Color = Color3.fromRGB(34, 22, 84)
+									w.Size = Vector3.new(0.42, 0.42, V)
+									w.CFrame = Y.CFrame
+									w.Transparency = 0.4
+									w.Parent = workspace
+									V = LPH_UP1(Y, TweenInfo.new(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 1.6), {Transparency = 1})
+									V:Play()
+
+									LPH_UP2(V.Completed, function()
+										Y:Destroy()
+
+										if w then
+											if w.Parent then
+												w:Destroy()
+											end
+										end
+									end)
+
+									game:GetService("Debris"):AddItem(Y, 2.2)
+									game:GetService("Debris"):AddItem(w, 2.2)
+									LPH_UP3(w, TweenInfo.new(0.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 1.6), {Transparency = 1}):Play()
+								end)
+							end
+
+							local function w(player)
+								if not (O()) then
+									return false
+								end
+
+								if player then
+								else
+									if LPH_UP4 then
+										local O = u()
+										local V = O and LPH_UP5[O.Name]
+										if not V then
+											return false
+										end
+										O = J:GetPlayerByUserId(V)
+										if not O then
+											return false
+										end
+										player = O
+									else
+									end
+								end
+
+								player = player or (d())
+								if not player then
+									return false
+								end
+								local O = player.Character
+								if not O or not k(O) then
+									return false
+								end
+								local k = h(O)
+								if not k then
+									return false
+								end
+								local h = Vector3.zero
+
+								pcall(function()
+									local d = O:FindFirstChild("HumanoidRootPart")
+
+									if d then
+										h = d.Velocity or Vector3.new(0, 0, 0)
+									end
+								end)
+
+								local O = h * S
+								local h = (k.Position + Vector3.new(0, 0.5, 0)) + O
+								local S = a("RE/UseItem", h, k)
+								local O
+
+								if S then
+									O = S
+								else
+									_G._FH_UseItemRemote = nil
+
+									if _G._FH_NET then
+										_G._FH_NET.UseItem = nil
+									end
+
+									S = a("RE/UseItem", h, k)
+									O = S
+								end
+
+								pcall(function()
+									if not O then
+										return
+									end
+									local a = u()
+
+									if a then
+										if a.Name ~= "Laser Cape" then
+											return
+										end
+									else
+										return
+									end
+
+									local u = a:FindFirstChild("Handle") or a:FindFirstChildWhichIsA("BasePart")
+
+									if u then
+										if not (u:IsA("BasePart")) then
+											return
+										end
+									else
+										return
+									end
+
+									local k = (((a:FindFirstChild("Muzzle", true) or a:FindFirstChild("FirePoint", true)) or a:FindFirstChild("Tip", true)) or a:FindFirstChild("Emitter", true)) or a:FindFirstChild("ShootPoint", true)
+									local S, d = (((k and k:IsA("Attachment")) and k.WorldPosition) or ((k and k:IsA("BasePart")) and k.Position)) or u.Position, RaycastParams.new()
+									d.FilterType = Enum.RaycastFilterType.Exclude
+									k = J.LocalPlayer
+									local J, backpack = {k.Character, a}, k:FindFirstChild("Backpack")
+
+									if backpack then
+										table.insert(J, backpack)
+									end
+
+									d.FilterDescendantsInstances = J
+									d.IgnoreWater = true
+									u = workspace:Raycast(S, h - S, d)
+									B(S, (u and u.Position) or h)
+								end)
+
+								return O
+							end
+
+							local function J()
+								local a = tick()
+								if (a - p) < 0.04 then
+									return
+								end
+								p = a
+								w()
+							end
+
+							local function a(h)
+								if not h then
+									return
+								end
+
+								local u = LPH_UP6(h.Activated, function()
+									J()
+								end)
+
+								table.insert(W, u)
+							end
+
+							local function J(h)
+								G = h
+								local u = h:FindFirstChildOfClass("Tool")
+
+								if u then
+									a(u)
+								end
+
+								u = LPH_UP7(h.ChildAdded, function(h)
+									if h:IsA("Tool") then
+										a(h)
+									end
+								end)
+
+								table.insert(W, u)
+							end
+
+							local function a()
+								_G.__FH_AimbotRunning = true
+								H()
+
+								if D.Character then
+									J(D.Character)
+								end
+
+								local h = LPH_UP8(D.CharacterAdded, function(u)
+									J(u)
+								end)
+
+								table.insert(W, h)
+							end
+
+							local function J()
+								_G.__FH_AimbotRunning = false
+								local h = W
+
+								for u, u in ipairs(h) do
+									pcall(function()
+										u:Disconnect()
+									end)
+								end
+
+								W, G = {}, nil
+							end
+
+							local function h(u, p)
+								local W = D and D.Character
+								if not W then
+									return
+								end
+								local k = W:FindFirstChildOfClass("Humanoid")
+								if not k then
+									return
+								end
+								local B = W:FindFirstChild("Laser Cape") or (D:FindFirstChild("Backpack") and D.Backpack:FindFirstChild("Laser Cape"))
+								if not B then
+									return
+								end
+
+								if B.Parent ~= W then
+									if BackpackLock then
+										if BackpackLock.suspend then
+											BackpackLock.suspend(2)
+										end
+									end
+
+									pcall(function()
+										k:EquipTool(B)
+									end)
+
+									task.wait(0.01)
+								end
+
+								G = W
+								H()
+
+								for D = 1, u or 3, 1 do
+									pcall(w, p)
+									task.wait(0.008)
+								end
+							end
+
+							local D = false
+
+							local u = {set = function(G)
+								local p, W = (getgenv and getgenv()) or _G, (G and true) or false
+								p.DatShawnAimbotDesired = W
+								D = W
+								_G.__FH_AimbotRunning = W
+								J()
+
+								if (type(p.DatShawnAimbotSet) == "function") and not LPH_UP9 then
+									pcall(p.DatShawnAimbotSet, W)
+									_G.__FH_AimbotRunning = W
+								else
+									if type(p.DatShawnAimbotSet) == "function" then
+										pcall(p.DatShawnAimbotSet, false)
+									end
+
+									if W then
+										a()
+									end
+								end
+							end, isEnabled = function()
+								local b = D
+								return b
+							end, fireLaserCape = function(b, J)
+								task.spawn(function()
+									pcall(h, b, J)
+								end)
+							end}
+
+							return u
+						end
+					end)(spilled3.v32.Create, v.connect, spilled3.v32.Create, spilled3.tbl9.enabled, spilled3.tbl9.targets, v.connect, v.connect, v.connect, spilled3.tbl9.enabled)()
+
+					fn24()
+
+					_G._FH_IsCarryingPet = function(b)
+						if not b then
+							return false
+						end
+						local J, a, D = {"Stealing", "steal", "stolen", "isStealing", "IsStealing", "IsSteal", "issteal", "Steal"}, ipairs, {b, b.Character}
+
+						for b, b in a(D) do
+							if b then
+								for a, D in ipairs(J) do
+									a = b:GetAttribute(D)
+
+									if a ~= nil then
+										if a ~= false then
+											if a ~= 0 then
+												if a ~= "" then
+													return true
+												end
+											end
+										end
+									end
+								end
+							end
+						end
+
+						return false
+					end
+
+					instantResetCleanup2()
+
+					v46 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+						return function()
+							local b = {enabled = false}
+							local D = math.clamp(tonumber(LPH_UP1("gps_speed", 34.5)) or 34.5, 10, 200)
+
+							b.set = function(h)
+								b.enabled = h == true
+								_G.GammaGPSEnabled = b.enabled
+
+								if LPH_UP2 then
+									LPH_UP3()
+								end
+							end
+
+							b.setSpeed = function(h)
+								h = tonumber(h)
+
+								if h then
+									if h ~= h then
+										return
+									elseif math.abs(h) == (1 / 0) then
+										return
+									end
+								else
+									return
+								end
+
+								D = math.clamp(h, 10, 200)
+								LPH_UP4("gps_speed", D)
+							end
+
+							b.getSpeed = function()
+								local J = D
+								return J
+							end
+
+							b.isGiant = ((getgenv and getgenv()) or _G).NeptuneIsGiant
+
+							LPH_UP5[#LPH_UP6 + 1] = function()
+								b.enabled = false
+								_G.GammaGPSEnabled = false
+							end
+
+							return b
+						end
+					end)(v43.get, v.syncBoost, v.syncBoost, v43.set, v.cleanups, v.cleanups)()
+
+					fn24()
+
+					fn24()
+					;(function(LPH_UP1) return function()local b= LPH_UP1  or function(J)return J;end;local J,a=b(game:GetService("Players")),b(game:GetService("Workspace"));b=J.LocalPlayer;if not b then return false;end;J=b.Character;local D=J and(J:FindFirstChild("HumanoidRootPart"));if not D then return false;end;J=a:FindFirstChild("Plots");if not J then return false;end;local h,u=b.Name:lower(),b.DisplayName:lower();for G,p in ipairs(J:GetChildren())do a=p:FindFirstChild("PlotSign");if a then b=a:FindFirstChildWhichIsA("TextLabel",true);if b then G=b.Text:lower();if not(G:find(h,1,true))then if not(G:find(u,1,true))then local b=p:FindFirstChild("StealHitbox",true);if b then local J,a=b.CFrame,b.Size;local b,h,u,G=a.X*0.5,a.Z*0.5,a.Y*0.5+8,J:PointToObjectSpace(D.Position);if math.abs(G.X)<=b then if math.abs(G.Z)<=h then if math.abs(G.Y)<=u then return true;end;end;end;end;end;end;end;end;end;return false;end end)(cloneref)
+					spilled3.n30 = bit32.bor(spilled3.n30, n40)
+					instantResetCleanup2()
+
+					v47 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8)
+						return function()
+							local J = {enabled = false}
+
+							J.set = function(a)
+								J.enabled = (a and true) or false
+								_G.GammaAutoBigPotionEnabled = J.enabled
+							end
+
+							task.spawn(function()
+								pcall(function()
+									local a = LPH_UP1 or (function(D)
+										return D
+									end)
+
+									local D, h = a(game:GetService("Players")), a(game:GetService("ProximityPromptService"))
+									local a, u = D.LocalPlayer or D.PlayerAdded:Wait(), {"Giant Potion", "Giant", "Grow Potion", "Super Grow", "Potion"}
+
+									local function D()
+										return ((getgenv and getgenv()) or _G).NeptuneIsGiant()
+									end
+
+									local G, p = {"Stealing", "steal", "stolen", "isStealing", "IsSteal", "issteal"}, {}
+
+									pcall(function()
+										LPH_UP2(a.AttributeChanged, function(W)
+											for k, B in ipairs(G) do
+												if W == B then
+													k = a:GetAttribute(W)
+
+													if k ~= nil then
+														if k ~= false then
+															if k ~= 0 then
+																p[W] = os.clock()
+															else
+																p[W] = nil
+															end
+														else
+															p[W] = nil
+														end
+													else
+														p[W] = nil
+													end
+
+													break
+												end
+											end
+										end)
+									end)
+
+									local function p()
+										for W, W in ipairs(G) do
+											local G, k = pcall(function()
+												return a:GetAttribute(W)
+											end)
+
+											if G then
+												if k ~= nil then
+													if k ~= false then
+														if k ~= 0 then
+															return true
+														end
+													end
+												end
+											end
+										end
+
+										return false
+									end
+
+									local G, W = false, 0
+
+									local function k()
+										if LPH_UP3 then
+											return
+										end
+
+										if D() then
+											return
+										end
+
+										if not (isInEnemyPlot()) then
+											return
+										end
+
+										if G then
+											if (os.clock() - W) < 3 then
+												return
+											end
+										end
+
+										G = true
+										W = os.clock()
+
+										pcall(function()
+											local B = a.Character
+											local S = B and (B:FindFirstChildOfClass("Humanoid"))
+											local H = a:FindFirstChild("Backpack")
+
+											if not B or not S then
+												return
+											elseif not H then
+												return
+											end
+
+											local O
+											local d = os.clock() + 0.5
+
+											repeat
+												for w, v50 in ipairs(u) do
+													w = H:FindFirstChild(v50) or B:FindFirstChild(v50)
+													if w and (w:IsA("Tool")) then
+														O = w
+														break
+													end
+												end
+
+												if not O then
+													task.wait(0.05)
+												end
+											until O or (os.clock() > d)
+
+											if not O then
+												return
+											end
+
+											if BackpackLock then
+												if BackpackLock.suspend then
+													BackpackLock.suspend(2)
+												end
+											end
+
+											pcall(function()
+												if O.Parent ~= B then
+													S:EquipTool(O)
+												end
+
+												local d = os.clock() + 0.6
+
+												while (O.Parent ~= B) and (os.clock() < d) do
+													task.wait()
+
+													if O.Parent ~= B then
+														S:EquipTool(O)
+													end
+												end
+
+												task.wait()
+
+												if not LPH_UP4 then
+													if O.Parent == B then
+														if not (D()) then
+															O:Activate()
+														end
+													end
+												end
+											end)
+
+											task.wait(0.2)
+
+											pcall(function()
+												if O.Parent == B then
+													if H.Parent then
+														O.Parent = H
+													end
+												end
+											end)
+										end)
+
+										G = false
+									end
+
+									J.activate = k
+
+									function J.isActivating()
+										local B = G
+										return B
+									end
+
+									J.isGiant = D
+
+									function J.forceActivate()
+										if LPH_UP5 then
+											return
+										end
+
+										if D() then
+											return
+										end
+
+										if G then
+											if (os.clock() - W) < 3 then
+												return
+											end
+										end
+
+										G = true
+										W = os.clock()
+
+										pcall(function()
+											local W = a.Character
+											local B = W and (W:FindFirstChildOfClass("Humanoid"))
+											local S = a:FindFirstChild("Backpack")
+
+											if not W or not B then
+												return
+											elseif not S then
+												return
+											end
+
+											local H
+											local O = os.clock() + 0.5
+
+											repeat
+												for d, w in ipairs(u) do
+													d = S:FindFirstChild(w) or W:FindFirstChild(w)
+													if d and (d:IsA("Tool")) then
+														H = d
+														break
+													end
+												end
+
+												if not H then
+													task.wait(0.05)
+												end
+											until H or (os.clock() > O)
+
+											if not H then
+												return
+											end
+
+											if BackpackLock then
+												if BackpackLock.suspend then
+													BackpackLock.suspend(2)
+												end
+											end
+
+											pcall(function()
+												if H.Parent ~= W then
+													B:EquipTool(H)
+												end
+
+												local u = os.clock() + 0.6
+
+												while (H.Parent ~= W) and (os.clock() < u) do
+													task.wait()
+
+													if H.Parent ~= W then
+														B:EquipTool(H)
+													end
+												end
+
+												task.wait()
+
+												if not (D()) then
+													H:Activate()
+												end
+											end)
+
+											task.wait()
+
+											pcall(function()
+												if H.Parent ~= S then
+													if S.Parent then
+														H.Parent = S
+													end
+												end
+											end)
+										end)
+
+										G = false
+									end
+
+									local u = {}
+
+									function J.clearSession()
+										for G in next, u, nil do
+											u[G] = nil
+										end
+									end
+
+									local function G(W)
+										return W.ActionText == "Steal"
+									end
+
+									LPH_UP6(h.PromptButtonHoldBegan, function(W, B)
+										if B ~= a then
+											return
+										elseif J.enabled then
+											if not (G(W)) then
+												return
+											end
+										else
+											return
+										end
+
+										if _G._FH_AutoGrabBusy then
+											return
+										end
+
+										if D() then
+											return
+										end
+
+										if p() then
+											return
+										end
+										local S = {}
+										u[W] = S
+										B = ((W.HoldDuration and (W.HoldDuration > 0)) and W.HoldDuration) or 1
+
+										task.delay(B * 0.96, function()
+											if u[W] ~= S then
+												return
+											elseif not (J.enabled) then
+												return
+											end
+
+											if _G._FH_AutoGrabBusy then
+												return
+											end
+
+											if W then
+												if W.Parent then
+													if isInEnemyPlot() then
+														pcall(k)
+													end
+												end
+											end
+										end)
+									end)
+
+									LPH_UP7(h.PromptButtonHoldEnded, function(W, B)
+										if B == a then
+											u[W] = nil
+										end
+									end)
+
+									LPH_UP8(h.PromptTriggered, function(b, h)
+										if h ~= a then
+											return
+										end
+										u[b] = nil
+										if _G._FH_AutoGrabBusy then
+											return
+										end
+
+										if J.enabled then
+											if G(b) then
+												if not (D()) then
+													if not (p()) then
+														if isInEnemyPlot() then
+															pcall(k)
+														end
+													end
+												end
+											end
+										end
+									end)
+								end)
+							end)
+
+							return J
+						end
+					end)(cloneref, v.connect, v.semiAutomationPaused, v.semiAutomationPaused, v.semiAutomationPaused, v.connect, v.connect, v.connect)()
+
+					fn24()
+
+					instantResetCleanup2()
+					;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8) return function()local D,h,u={enabled=false},0.3,0.1;D.set=function(G)D.enabled=G==true;if not(D.enabled)then D.cancel();end;end;local G= LPH_UP1 ;local J,p=game:GetService("ProximityPromptService"),0;D.cancel=function()p+=1;end;D.schedule=function(W)if not(D.enabled)then return;end;p+=1;local k=p;W=tonumber(W)or 1.5;W=if W<=0 then 1.5 else W;task.delay(math.max(0,W-h),function()if k~=p then return;elseif D.enabled then if G:GetAttribute("Stealing")==true then return;end;else return;end;if  LPH_UP2 then if  LPH_UP3  then if not( LPH_UP4  and  LPH_UP5 ())then task.spawn(function()pcall( LPH_UP6 );end);end;end;end;end);task.delay(math.max(0,W-u),function()if k~=p then return;elseif D.enabled then if G:GetAttribute("Stealing")==true then return;end;else return;end;if _G._FH_TechRagdollNow then pcall(_G._FH_TechRagdollNow);end;end);end; LPH_UP7 (J.PromptButtonHoldBegan,function(b,h)if h~=G then return;elseif D.enabled then if b.ActionText~="Steal"then return;end;else return;end;if _G._FH_AutoGrabBusy then return;elseif G:GetAttribute("Stealing")==true then return;end;D.schedule(b.HoldDuration);end); LPH_UP8 (J.PromptButtonHoldEnded,function(b,b)if b==G then if not(_G._FH_AutoGrabBusy)then D.cancel();end;end;end);return D;end end)(instance.LocalPlayer, v47, v47.forceActivate, v47.isGiant, v47.isGiant, v47.forceActivate, v.connect, v.connect)()
+					instantResetCleanup2()
+
+					if _G.NeptuneDefenseStop then
+						pcall(_G.NeptuneDefenseStop)
+					end
+
+					tbl8 = {}
+					list5 = {}
+					neptuneResetCallback = 0
+					n39 = num2 + n40
+					_G.__GH_DefCmds1 = v43.get("defense:wave1", { "balloon" })
+					_G.__GH_DefCmds2 = v43.get("defense:wave2", { "ragdoll" })
+
+					ghDefenseFire = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+						return function(b)
+							local G = LPH_UP1[b] or {wave = 1, last = 0}
+							LPH_UP1[b] = G
+							if (os.clock() - G.last) < 2 then
+								return
+							end
+							G.last = os.clock()
+							LPH_UP2()
+							local J, a = _G.__GH_DefCmds1, _G.__GH_DefCmds2
+							local D, p = ((G.wave == 1) and J) or a, ((G.wave == 1) and a) or J
+							a = LPH_UP3(D)
+							a = if #a == 0 then LPH_UP3(p) else a
+
+							if #a > 0 then
+								if _G._FH_DirectFire(b, a[1]) then
+									G.wave = ((G.wave == 1) and 2) or 1
+								end
+							elseif LPH_UP4 then
+								if LPH_UP5 then
+									LPH_UP6(1, b)
+								end
+							end
+						end
+					end)(tbl8, (function(LPH_UP1, LPH_UP2)
+						return function()
+							local b = LPH_UP1
+							local a, D = b and (b:FindFirstChildOfClass("Humanoid")), LPH_UP2("Backpack")
+							local J = b and (b:FindFirstChild("Laser Cape") or (D and D:FindFirstChild("Laser Cape")))
+
+							if a then
+								if not J then
+									return false
+								end
+							else
+								return false
+							end
+
+							_G._NeptuneToolHoldUntil = os.clock() + 2
+
+							if BackpackLock then
+								if BackpackLock.suspend then
+									BackpackLock.suspend(2)
+								end
+							end
+
+							if J.Parent ~= b then
+								a:EquipTool(J)
+							end
+
+							if BackpackLock then
+								if BackpackLock.retainTool then
+									BackpackLock.retainTool(J)
+								end
+							end
+
+							return true
+						end
+					end)(instance.LocalPlayer.Character, instance.LocalPlayer.FindFirstChild), function(b)
+						local J = {}
+
+						for a, a in ipairs(b) do
+							if not (_G._FH_IsOnCooldown(a)) then
+								J[#J + 1] = a
+							end
+						end
+
+						return J
+					end, spilled3.v49, spilled3.v49.fireLaserCape, spilled3.v49.fireLaserCape)
+
+					_G.__GH_DefenseFire = ghDefenseFire
+
+					fhRegMineESP = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+						return function(D)
+							if not D or not D:IsA("Sound") then
+								return
+							end
+
+							LPH_UP1[#LPH_UP1 + 1] = LPH_UP2(D.Played, function()
+								if AutoDefenseEnabled then
+									neptuneResetCallback = os.clock() + 2
+								end
+							end)
+
+							LPH_UP1[#LPH_UP1 + 1] = LPH_UP3(D:GetPropertyChangedSignal("Playing"), function()
+								if AutoDefenseEnabled then
+									if D.Playing then
+										neptuneResetCallback = os.clock() + 2
+									end
+								end
+							end)
+						end
+					end)(list5, v.connect, v.connect)
+
+					spilled3.defer2 = task.defer
+
+					spilled3.callback3__2 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+						return function()
+							local u, G = pcall(function()
+								local p = LPH_UP1("Sounds") or LPH_UP2("Sounds", 10)
+								return p and (p:FindFirstChild("Sfx") or p:WaitForChild("Sfx", 10))
+							end)
+
+							if LPH_UP3 ~= _G._FH_GAMMA_GEN then
+								return
+							elseif _isShuttingDown() then
+								return
+							end
+
+							if u then
+								if G then
+									local b = G:FindFirstChild("Warn")
+
+									if b then
+										LPH_UP4(b)
+									end
+
+									LPH_UP5[#LPH_UP5 + 1] = LPH_UP6(G.ChildAdded, function(b)
+										if b.Name == "Warn" then
+											LPH_UP4(b)
+										end
+									end)
+								end
+							end
+						end
+					end)(instance2.FindFirstChild, instance2.WaitForChild, v44, fhRegMineESP, list5, v.connect)
+
+					spilled3.defer2(spilled3.callback3__2)
+					local n44 = 0
+					spilled3.n45__2 = #list5 + 1
+					spilled3.connect9__2 = v.connect
+					spilled3.heartbeat5__2 = spilled3.v30.Heartbeat
+
+					spilled3.v50 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7)
+						return function(J)
+							n44 += J
+							if n44 < 0.05 then
+								return
+							end
+							n44 = 0
+
+							if not AutoDefenseEnabled then
+								if not AntiTPEnabled_state then
+									table.clear(LPH_UP1)
+									return
+								end
+							end
+
+							J = LPH_UP2()
+							if not J then
+								table.clear(LPH_UP1)
+								return
+							end
+							local a, h = ipairs, table.pack(LPH_UP3:GetPlayers())
+
+							for B, S in a((function(J)
+								return unpack(J, 1, J.n)
+							end)(h)) do
+								if S == LPH_UP4 then
+									continue
+								end
+								B = S.Character
+								local b, a = B and (B:FindFirstChild("HumanoidRootPart")), B and (B:FindFirstChildOfClass("Humanoid"))
+								local h, u = b and (LPH_UP5(J, b)), LPH_UP6(S)
+								b = if AntiTPEnabled_state then h else h and (u or (os.clock() < neptuneResetCallback))
+
+								if b then
+									if a then
+										if a.Health > 0 then
+											pcall(LPH_UP7, S)
+										else
+											LPH_UP1[S] = nil
+										end
+									else
+										LPH_UP1[S] = nil
+									end
+								else
+									LPH_UP1[S] = nil
+								end
+							end
+						end
+					end)(tbl8, spilled3.v40, instance, instance.LocalPlayer, function(b, J)
+						local a = b:FindFirstChild("StealHitbox", true)
+
+						if a then
+							if not (a:IsA("BasePart")) then
+								return false
+							end
+						else
+							return false
+						end
+
+						local b, D = a.CFrame:PointToObjectSpace(J.Position), a.Size * 0.5
+						return ((math.abs(b.X) <= (D.X + 2)) and (math.abs(b.Z) <= (D.Z + 2))) and (math.abs(b.Y) <= (D.Y + 12))
+					end, function(b)
+						local J, a = ipairs, {b, b.Character}
+
+						for D, h in J(a) do
+							D = {"Stealing", "isStealing", "IsStealing", "steal", "IsSteal"}
+
+							for J, J in ipairs(D) do
+								b = h:GetAttribute(J)
+
+								if b ~= nil then
+									if b ~= false then
+										if b ~= 0 then
+											if b ~= "" then
+												return true
+											end
+										end
+									end
+								end
+							end
+						end
+
+						return false
+					end, ghDefenseFire)
+
+					list5[spilled3.n45__2] = spilled3.connect9__2(spilled3.heartbeat5__2, spilled3.v50)
+					n41 = #list5 + 1
+					spilled3.connect10__2 = v.connect
+					spilled3.playerRemoving2 = instance.PlayerRemoving
+					label2 = (function(LPH_UP1) return function(b) LPH_UP1 [b]=nil;end end)(tbl8)
+					walkSpeed = spilled3.connect10__2(spilled3.playerRemoving2, label2)
+					list5[n41] = walkSpeed
+					neptuneDefenseStop = (function(LPH_UP1, LPH_UP2) return function()local b=ipairs;for D,D in b( LPH_UP1 )do D:Disconnect();end;table.clear( LPH_UP2 );_G.__GH_DefenseFire=nil;end end)(list5, tbl8)
+				else
+					_G.__GH_DefCmds1 = v43.get("defense:wave1", { "balloon" })
+					_G.__GH_DefCmds2 = v43.get("defense:wave2", { "ragdoll" })
+
+					fn29 = function(b)
+						local J, a = ipairs, {b, b.Character}
+
+						for D, h in J(a) do
+							D = {"Stealing", "isStealing", "IsStealing", "steal", "IsSteal"}
+
+							for J, J in ipairs(D) do
+								b = h:GetAttribute(J)
+
+								if b ~= nil then
+									if b ~= false then
+										if b ~= 0 then
+											if b ~= "" then
+												return true
+											end
+										end
+									end
+								end
+							end
+						end
+
+						return false
+					end
+
+					fn30 = function(b, J)
+						local a = b:FindFirstChild("StealHitbox", true)
+
+						if a then
+							if not (a:IsA("BasePart")) then
+								return false
+							end
+						else
+							return false
+						end
+
+						local b, D = a.CFrame:PointToObjectSpace(J.Position), a.Size * 0.5
+						return ((math.abs(b.X) <= (D.X + 2)) and (math.abs(b.Z) <= (D.Z + 2))) and (math.abs(b.Y) <= (D.Y + 12))
+					end
+
+					ghDefenseFire = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+						return function(b)
+							local G = LPH_UP1[b] or {wave = 1, last = 0}
+							LPH_UP1[b] = G
+							if (os.clock() - G.last) < 2 then
+								return
+							end
+							G.last = os.clock()
+							LPH_UP2()
+							local J, a = _G.__GH_DefCmds1, _G.__GH_DefCmds2
+							local D, p = ((G.wave == 1) and J) or a, ((G.wave == 1) and a) or J
+							a = LPH_UP3(D)
+							a = if #a == 0 then LPH_UP3(p) else a
+
+							if #a > 0 then
+								if _G._FH_DirectFire(b, a[1]) then
+									G.wave = ((G.wave == 1) and 2) or 1
+								end
+							elseif LPH_UP4 then
+								if LPH_UP5 then
+									LPH_UP6(1, b)
+								end
+							end
+						end
+					end)(frame3, (function(LPH_UP1, LPH_UP2)
+						return function()
+							local b = LPH_UP1
+							local a, D = b and (b:FindFirstChildOfClass("Humanoid")), LPH_UP2("Backpack")
+							local J = b and (b:FindFirstChild("Laser Cape") or (D and D:FindFirstChild("Laser Cape")))
+
+							if a then
+								if not J then
+									return false
+								end
+							else
+								return false
+							end
+
+							_G._NeptuneToolHoldUntil = os.clock() + 2
+
+							if BackpackLock then
+								if BackpackLock.suspend then
+									BackpackLock.suspend(2)
+								end
+							end
+
+							if J.Parent ~= b then
+								a:EquipTool(J)
+							end
+
+							if BackpackLock then
+								if BackpackLock.retainTool then
+									BackpackLock.retainTool(J)
+								end
+							end
+
+							return true
+						end
+					end)(instance.LocalPlayer.Character, instance.LocalPlayer.FindFirstChild), function(b)
+						local J = {}
+
+						for a, a in ipairs(b) do
+							if not (_G._FH_IsOnCooldown(a)) then
+								J[#J + 1] = a
+							end
+						end
+
+						return J
+					end, nil, (nil).fireLaserCape, (nil).fireLaserCape)
+
+					_G.__GH_DefenseFire = ghDefenseFire
+
+					fhRegMineESP = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+						return function(D)
+							if not D or not D:IsA("Sound") then
+								return
+							end
+
+							LPH_UP1[#LPH_UP1 + 1] = LPH_UP2(D.Played, function()
+								if AutoDefenseEnabled then
+									neptuneResetCallback = os.clock() + 2
+								end
+							end)
+
+							LPH_UP1[#LPH_UP1 + 1] = LPH_UP3(D:GetPropertyChangedSignal("Playing"), function()
+								if AutoDefenseEnabled then
+									if D.Playing then
+										neptuneResetCallback = os.clock() + 2
+									end
+								end
+							end)
+						end
+					end)(nearest, v.connect, v.connect)
+
+					defer = task.defer
+
+					callback2 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+						return function()
+							local u, G = pcall(function()
+								local p = LPH_UP1("Sounds") or LPH_UP2("Sounds", 10)
+								return p and (p:FindFirstChild("Sfx") or p:WaitForChild("Sfx", 10))
+							end)
+
+							if LPH_UP3 ~= _G._FH_GAMMA_GEN then
+								return
+							elseif _isShuttingDown() then
+								return
+							end
+
+							if u then
+								if G then
+									local b = G:FindFirstChild("Warn")
+
+									if b then
+										LPH_UP4(b)
+									end
+
+									LPH_UP5[#LPH_UP5 + 1] = LPH_UP6(G.ChildAdded, function(b)
+										if b.Name == "Warn" then
+											LPH_UP4(b)
+										end
+									end)
+								end
+							end
+						end
+					end)(instance2.FindFirstChild, instance2.WaitForChild, v44, fhRegMineESP, nearest, v.connect)
+
+					defer(callback2)
+					n42 = 0
+					n43 = #nearest + 1
+					connect7 = v.connect
+					heartbeat4 = spilled3.v30.Heartbeat
+
+					v48 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7)
+						return function(J)
+							n42 += J
+							if n42 < 0.05 then
+								return
+							end
+							n42 = 0
+
+							if not AutoDefenseEnabled then
+								if not AntiTPEnabled_state then
+									table.clear(LPH_UP1)
+									return
+								end
+							end
+
+							J = LPH_UP2()
+							if not J then
+								table.clear(LPH_UP1)
+								return
+							end
+							local a, h = ipairs, table.pack(LPH_UP3:GetPlayers())
+
+							for B, S in a((function(J)
+								return unpack(J, 1, J.n)
+							end)(h)) do
+								if S == LPH_UP4 then
+									continue
+								end
+								B = S.Character
+								local b, a = B and (B:FindFirstChild("HumanoidRootPart")), B and (B:FindFirstChildOfClass("Humanoid"))
+								local h, u = b and (LPH_UP5(J, b)), LPH_UP6(S)
+								b = if AntiTPEnabled_state then h else h and (u or (os.clock() < neptuneResetCallback))
+
+								if b then
+									if a then
+										if a.Health > 0 then
+											pcall(LPH_UP7, S)
+										else
+											LPH_UP1[S] = nil
+										end
+									else
+										LPH_UP1[S] = nil
+									end
+								else
+									LPH_UP1[S] = nil
+								end
+							end
+						end
+					end)(frame3, spilled3.v40, instance, instance.LocalPlayer, fn30, fn29, ghDefenseFire)
+
+					nearest[n43] = connect7(heartbeat4, v48)
+					n41 = #nearest + 1
+					connect8 = v.connect
+					playerRemoving = instance.PlayerRemoving
+					label2 = (function(LPH_UP1) return function(b) LPH_UP1 [b]=nil;end end)(frame3)
+					walkSpeed = connect8(playerRemoving, label2)
+					nearest[n41] = walkSpeed
+					neptuneDefenseStop = (function(LPH_UP1, LPH_UP2) return function()local b=ipairs;for D,D in b( LPH_UP1 )do D:Disconnect();end;table.clear( LPH_UP2 );_G.__GH_DefenseFire=nil;end end)(nearest, frame3)
+				end
+
+				_G.NeptuneDefenseStop = neptuneDefenseStop
+
+				while true do
+					local n44, instantResetCleanup3, part, str9, flag7, position, LPH_UP, flag8
+					n44 = n40 - 241381664
+
+					nearest = (function(LPH_UP1)
+						return function()
+							local function b(a)
+								local D = {}
+
+								for h, u in ipairs(a) do
+									D[h] = ColorSequenceKeypoint.new((h - 1) / (#a - 1), u)
+								end
+
+								return ColorSequence.new(D)
+							end
+
+							local a, D = Color3.fromRGB, {}
+							D.rainbow = b({a(255, 60, 60), a(255, 165, 40), a(255, 240, 60), a(60, 230, 100), a(60, 170, 255), a(170, 80, 255), a(255, 60, 60)})
+							D.eclipse = b({a(18, 18, 18), a(255, 212, 40), a(255, 255, 255), a(255, 212, 40), a(18, 18, 18)})
+							D.crystal = b({a(255, 150, 210), a(170, 230, 255), a(255, 255, 255), a(200, 160, 255), a(255, 150, 210)})
+							D.phantom = b({a(140, 130, 185), a(235, 235, 255), a(110, 100, 155), a(235, 235, 255), a(140, 130, 185)})
+							D.secret = b({a(255, 255, 255), a(55, 55, 62), a(255, 255, 255), a(55, 55, 62), a(255, 255, 255)})
+							D.og = b({a(255, 216, 48), a(255, 135, 25), a(255, 250, 190), a(255, 135, 25), a(255, 216, 48)})
+							local b, a, h, u = Color3.new(1, 1, 1), {}, setmetatable, {__mode = "k"}
+							local G = h({}, u)
+
+							a.key = function(h)
+								local u = tostring(h or ""):lower()
+								if u:find("eclipse", 1, true) then
+									return "eclipse"
+								end
+
+								if u:find("rainbow", 1, true) then
+									return "rainbow"
+								end
+
+								if u:find("crystal", 1, true) then
+									return "crystal"
+								end
+
+								if u:find("phantom", 1, true) then
+									return "phantom"
+								end
+								return nil
+							end
+
+							a.rarityKey = function(h)
+								local u = tostring(h or ""):lower()
+								if u:find("secret", 1, true) then
+									return "secret"
+								end
+
+								if u:find("og", 1, true) then
+									if not (u:find("god", 1, true)) then
+										return "og"
+									end
+								end
+
+								return nil
+							end
+
+							a.apply = function(h, u)
+								if not h then
+									return false
+								end
+								local p = h:FindFirstChild("NeptuneFlow")
+
+								if if u then not D[u] else not u then
+									if p then
+										p:Destroy()
+									end
+
+									G[h] = nil
+									return false
+								end
+
+								if p then
+								else
+									p = Instance.new("UIGradient")
+									p.Name = "NeptuneFlow"
+									p.Parent = h
+								end
+
+								if p:GetAttribute("k") ~= u then
+									p.Color = D[u]
+									p:SetAttribute("k", u)
+								end
+
+								if h.TextColor3 ~= b then
+									h.TextColor3 = b
+								end
+
+								G[h] = p
+								return true
+							end
+
+							local b = 0
+
+							LPH_UP1(game:GetService("RunService").Heartbeat, function(J)
+								b += J
+								if b < 0.03333333333333333 then
+									return
+								end
+								b = 0
+								J = ((os.clock() * 0.45) % 2) - 1
+								local b = Vector2.new(J, 0)
+
+								for J, D in pairs(G) do
+									if J.Parent then
+										if D.Parent then
+											if J.Visible then
+												D.Offset = b
+											end
+										else
+											G[J] = nil
+										end
+									else
+										G[J] = nil
+									end
+								end
+							end)
+
+							return a
+						end
+					end)(v.connect)()
+
+					_G._FH_Flow = nearest
+					instantResetCleanup3 = instantResetCleanup2
+					frame3 = n39 + 323184318 == 338406499
+					local uiGradient, colorSequence, tbl8, v49, v50, new, frame4, uiGradient2
+
+					if frame3 then
+						uiGradient = neptuneResetCallback("UIGradient")
+						uiGradient.Rotation = 90
+						colorSequence = ColorSequence.new
+						tbl8 = {}
+						v49 = ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1))
+						v50 = ColorSequenceKeypoint.new(0.55, Color3.new(0.88235294818878174, 0.88235294818878174, 0.88235294818878174))
+						new = ColorSequenceKeypoint.new
+						tbl8[1] = v49
+						tbl8[2] = v50
+						spilled3.values__2 = table.pack(new(1, Color3.new(0.66666668653488159, 0.66666668653488159, 0.66666668653488159)))
+						table.move(spilled3.values__2, 1, spilled3.values__2.n, 3, tbl8)
+						uiGradient.Color = colorSequence(tbl8)
+						uiGradient.Parent = frame
+						frame4 = Instance.new("Frame")
+						frame4.Size = UDim2.new(1, 0, 0.44999998807907104, 0)
+						frame4.BackgroundColor3 = Color3.new(1, 1, 1)
+						frame4.BackgroundTransparency = 0.8
+						frame4.BorderSizePixel = 0
+						frame4.ZIndex = 62
+						frame4.Parent = frame
+						fn28(frame4, 8)
+						uiGradient2 = Instance.new("UIGradient")
+						uiGradient2.Rotation = 90
+						uiGradient2.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(0.58823531866073608, 0.58823531866073608, 0.62745100259780884))
+						uiGradient2.Parent = frame3
+						instantResetCleanup2(frame2, Color3.new(0, 0, 0), 1, 0.6)
+						neptuneResetCallback = instantResetCleanup(frame2, "0%", 9, label.White, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
+						neptuneResetCallback.Size = UDim2.new(1, 0, 1, 0)
+						spilled3.n30 = n39
+						neptuneResetCallback.Position = UDim2.new(0, 0, 0, 0)
+						neptuneResetCallback.TextYAlignment = Enum.TextYAlignment.Center
+					else
+						local n45, list5
+						instantResetCleanup3()
+
+						_G._FH_REG_BrainrotESP = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9, LPH_UP10, LPH_UP11)
+							return function()
+								local a = {enabled = false, lineEnabled = false}
+
+								a.set = function(D)
+									a.enabled = (D and true) or false
+
+									if a.enabled then
+										_G._FH_ESPNeedList = true
+									end
+								end
+
+								a.setLine = function(D)
+									a.lineEnabled = (D and true) or false
+
+									if a.lineEnabled then
+										_G._FH_ESPNeedList = true
+									end
+								end
+
+								a.rarityFilter = {}
+
+								a.setRarityFilter = function(D, h)
+									if h then
+										a.rarityFilter[D] = true
+									else
+										a.rarityFilter[D] = nil
+									end
+
+									if a.enabled then
+										_G._FH_ESPNeedList = true
+									end
+								end
+
+								task.spawn(function()
+									pcall(function()
+										local D = LPH_UP1 or (function(h)
+											return h
+										end)
+
+										local h = D(game:GetService("ReplicatedStorage"))
+										local u = D(game:GetService("Workspace"))
+										local G = D(game:GetService("Players"))
+
+										if not (G.LocalPlayer) then
+											G.PlayerAdded:Wait()
+										end
+
+										local D, D, p = u.CurrentCamera, u:WaitForChild("Plots", 15), h:WaitForChild("Packages", 15)
+
+										if D then
+											if not p then
+												return
+											end
+										else
+											return
+										end
+
+										local W = D:GetChildren()
+
+										LPH_UP2(D.ChildAdded, function(k)
+											table.insert(W, k)
+										end)
+
+										LPH_UP3(D.ChildRemoved, function(D)
+											for k = #W, 1, -1 do
+												if W[k] == D then
+													table.remove(W, k)
+													break
+												end
+											end
+										end)
+
+										local function D()
+											return W
+										end
+
+										local function W(k)
+											if not k then
+												return nil
+											end
+											local B, S = pcall(require, k)
+											return (B and S) or nil
+										end
+
+										local function k(B, ...)
+											local S, H = B, {...}
+
+											for O, d in ipairs(H) do
+												if not S then
+													return nil
+												end
+
+												B, O = pcall(function()
+													return S:WaitForChild(d, 10)
+												end)
+
+												S = (B and O) or nil
+											end
+
+											return S
+										end
+
+										local B = game:GetService("ReplicatedStorage")
+
+										local function S(...)
+											local H = k(B, ...)
+
+											if H then
+												if H:IsA("ModuleScript") then
+													return H
+												end
+											end
+
+											H = k(h, ...)
+
+											if H then
+												if H:IsA("ModuleScript") then
+													return H
+												end
+											end
+
+											local h = {...}
+											local H, O, d = h[#h], h[#h - 1]
+
+											for h, h in ipairs(_FH_GetDesc(B)) do
+												if h:IsA("ModuleScript") then
+													if h.Name == H then
+														if O then
+															if h.Parent then
+																if h.Parent.Name == O then
+																	return h
+																end
+															end
+														end
+
+														d = d or h
+													else
+													end
+												else
+												end
+											end
+
+											return d
+										end
+
+										local h = W(S("Shared", "Animals"))
+										local H = W(S("Datas", "Animals"))
+										local O = W(S("Datas", "Mutations"))
+										local d = W(S("Datas", "Traits"))
+										G = W(S("Utils", "NumberUtils"))
+										_G._FH_TraitsData = d
+										_G._FH_MutationsData = O
+										local w, h2 = H, h
+										_G._FH_DataStatus = table.concat({"AnimalsShared=" .. tostring(h ~= nil), "AnimalsData=" .. tostring(H ~= nil), "MutationsData=" .. tostring(O ~= nil), "TraitsData=" .. tostring(d ~= nil), "NumberUtils=" .. tostring(G ~= nil)}, " ")
+
+										h = h or {GetGeneration = function()
+											return 0
+										end}
+
+										local h
+
+										if H then
+											h = H
+										else
+											local V, Y = setmetatable, {__index = function()
+												return {}
+											end}
+
+											H = V({}, Y)
+											h = H
+										end
+
+										if not G then
+											({}).ToString = function(H, H)
+												if type(H) ~= "number" then
+													return "0"
+												end
+
+												if H >= 1000000000000 then
+													return string.format("%.1fT", H / 1000000000000)
+												elseif H >= 1000000000 then
+													return string.format("%.1fB", H / 1000000000)
+												elseif H >= 1000000 then
+													return string.format("%.1fM", H / 1000000)
+												elseif H >= 1000 then
+													return string.format("%.1fK", H / 1000)
+												else
+													return tostring(math.floor(H))
+												end
+											end
+										end
+
+										local function H(V, Y, I)
+											if not w then
+												return nil
+											end
+											local e = w[V]
+											if not e then
+												return nil
+											end
+											local V, T = e.Generation or 0, 1
+
+											if Y then
+												if O then
+													e = O[Y]
+													T = if e then T + (e.Modifier or 0) else T
+												else
+												end
+											else
+											end
+
+											if type(I) == "table" then
+												if d then
+													Y = T
+
+													for O, e in next, I, nil do
+														O = d[e]
+														Y = if O then Y + (O.MultiplierModifier or 0) else Y
+													end
+
+													T = Y
+												else
+												end
+											else
+											end
+
+											return V * T
+										end
+
+										local O = {GetGeneration = function(d, V, Y, I)
+											d = H(V, Y, I)
+											if d ~= nil then
+												return d
+											end
+
+											if h2 then
+												if h2.GetGeneration then
+													local H, d = pcall(h2.GetGeneration, h2, V, Y, I, nil)
+
+													if H then
+														if type(d) == "number" then
+															return d
+														end
+													end
+												end
+											end
+
+											return 0
+										end}
+
+										local function H(d)
+											if type(d) ~= "function" then
+												return nil
+											end
+											local getupvalue_ = {((type(getupvalues) == "function") and getupvalues) or nil, ((debug and (type(debug.getupvalues) == "function")) and debug.getupvalues) or nil}
+
+											for V, V in next, getupvalue_, nil do
+												if type(V) == "function" then
+													local Y, I = pcall(V, d)
+
+													if Y then
+														if type(I) == "table" then
+															return I
+														end
+													end
+												end
+											end
+
+											getupvalue_ = debug and debug.getupvalue
+											getupvalue_ = if type(getupvalue_) ~= "function" then if type(getupvalue) == "function" then getupvalue else getupvalue_ else getupvalue_
+											if type(getupvalue_) ~= "function" then
+												return nil
+											end
+											local V = {}
+
+											for Y = 1, 256, 1 do
+												local I, e, T = pcall(getupvalue_, d, Y)
+
+												if I then
+													if e == nil then
+														break
+													end
+												else
+													break
+												end
+
+												V[Y] = ((T ~= nil) and T) or e
+											end
+
+											return V
+										end
+
+										local function d(tableValue)
+											if type(tableValue) ~= "table" then
+												return false
+											end
+
+											for V, V in next, tableValue, nil do
+												if type(V) == "table" then
+													if rawget(V, "Index") ~= nil then
+														return true
+													end
+												end
+											end
+
+											return false
+										end
+
+										local function fn31(V)
+											if type(V) ~= "table" then
+												return nil
+											end
+											local Y = {}
+
+											for I, e in next, V, nil do
+												if type(e) == "table" then
+													local T = rawget(e, "CacheTable")
+
+													if (type(T) == "table") and d(rawget(T, "AnimalList")) then
+														Y[I] = e
+													elseif d(rawget(e, "AnimalList")) then
+														Y[I] = {CacheTable = e}
+													end
+												end
+											end
+
+											if next(Y) ~= nil then
+												return Y
+											end
+
+											if d(rawget(V, "AnimalList")) then
+												return {DirectChannel = {CacheTable = V}}
+											end
+											return nil
+										end
+
+										local function d(V)
+											if type(V) ~= "table" then
+												return 0
+											end
+											local Y = 0
+
+											for I in next, V, nil do
+												Y += 1
+											end
+
+											return Y
+										end
+
+										local function V(Y, I)
+											local e = {}
+											local T, L = I or 14
+											local I = 0
+											local _ = os.clock()
+
+											local function l(X, i)
+												if (os.clock() - _) > 0.0015 then
+													task.wait()
+													_ = os.clock()
+												end
+
+												local _ = type(X)
+
+												if i > T then
+													return
+												elseif _ ~= "table" then
+													if _ ~= "function" then
+														return
+													end
+												end
+
+												if e[X] then
+													return
+												end
+												e[X] = true
+
+												if _ == "function" then
+													local e = H(X)
+
+													if e then
+														l(e, i + 1)
+													end
+
+													return
+												end
+
+												_ = fn31(X)
+
+												if _ then
+													local num5 = d(_)
+
+													if num5 > I then
+														L, I = _, num5
+													end
+
+													return
+												end
+
+												for d, d in next, X, nil do
+													l(d, i + 1)
+												end
+											end
+
+											l(Y, 0)
+											return L
+										end
+
+										local d
+										local L2, Y, I, e = 0, false, 0, 0
+
+										local function T()
+											local L = tick()
+
+											if d then
+												if (L - L2) < 30 then
+													local _ = d
+													return _
+												end
+											end
+
+											if Y then
+												if (L - I) < 10 then
+													local _ = d
+													return _
+												end
+											end
+
+											Y, I = true, L
+											local I
+
+											pcall(function()
+												local _ = S("Packages", "Synchronizer") or k(B, "Packages", "Synchronizer")
+												if not _ then
+													return
+												end
+												local k = W(_)
+
+												if type(k) ~= "table" then
+													return
+												elseif type(k.Get) ~= "function" then
+													return
+												end
+
+												_ = H(k.Get)
+
+												if type(_) == "table" then
+													I = V(_) or V(k)
+												end
+											end)
+
+											local W = (L - e) > 30
+
+											if not I and W then
+												if type(getgc) == "function" then
+													e = L
+
+													pcall(function()
+														local k, B = pcall(getgc, true)
+
+														if k then
+															if type(B) == "table" then
+																I = V(B, 8)
+															end
+														end
+													end)
+												end
+											end
+
+											if not I and W then
+												if type(getreg) == "function" then
+													e = L
+
+													pcall(function()
+														local k, B = pcall(getreg)
+
+														if k then
+															if type(B) == "table" then
+																I = V(B, 8)
+															end
+														end
+													end)
+												end
+											end
+
+											Y = false
+
+											if type(I) == "table" then
+												d, L2 = I, L
+												W = {}
+
+												for k in next, I, nil do
+													W[#W + 1] = tostring(k)
+												end
+
+												_G._FH_SyncDebug = "channels=" .. (#W .. (" keys=[" .. (table.concat(W, ",") .. "]")))
+												return I
+											end
+
+											L = d
+											return L
+										end
+
+										G = p:WaitForChild("Synchronizer", 30)
+										local W = {folder = G}
+										W.channelFolder = (G and G:WaitForChild("Channel", 10)) or nil
+										W.routeRemote = (G and G:WaitForChild("CommunicationRoute", 10)) or nil
+										W.requestData = (G and G:FindFirstChild("RequestData")) or nil
+										local G = {caches = {}, connections = {}}
+
+										local function k(B)
+											if typeof(B) == "table" then
+												return B
+											end
+											local S = {}
+
+											for H in string.gmatch(tostring(B), "[^%.]+") do
+												table.insert(S, tonumber(H) or H)
+											end
+
+											return S
+										end
+
+										local function B(S, H)
+											local d, d3, V = H
+
+											for H, H in ipairs(k(S)) do
+												d, d3, V = (d and d[H]) or nil, d, H
+											end
+
+											return d, d3, V
+										end
+
+										local function k(S, H)
+											local d = G.caches[S]
+											if typeof(d) ~= "table" then
+												return
+											end
+											local S, text, V, Y = H[1], H[2], H[3], H[4]
+											local H, I, e = B(S, d)
+
+											if text == "Changed" then
+												if I ~= nil then
+													I[e] = V
+												end
+											elseif text == "ArrayInsert" then
+												if H ~= nil then
+													table.insert(H, Y, V)
+												end
+											elseif text == "ArrayRemoved" then
+												if H ~= nil then
+													table.remove(H, Y)
+												end
+											elseif text == "DictionaryInsert" then
+												if H ~= nil then
+													H[Y] = V
+												end
+											elseif text == "DictionaryRemoved" then
+												if H ~= nil then
+													H[Y] = nil
+												end
+											end
+										end
+
+										local function B(S)
+											if G.connections[S] then
+												return
+											end
+											local H = tostring(S.Name)
+											local d = u:FindFirstChild("Plots")
+
+											if d then
+												if not (d:FindFirstChild(H)) then
+													return
+												end
+											else
+												return
+											end
+
+											if W.requestData and (G.caches[H] == nil) then
+												local d, result = pcall(function()
+													return W.requestData:InvokeServer(H)
+												end)
+
+												G.caches[H] = ((d and (typeof(result) == "table")) and result) or {}
+											elseif G.caches[H] == nil then
+												G.caches[H] = {}
+											end
+
+											G.connections[S] = LPH_UP4(S.OnClientEvent, function(S)
+												for d, d in ipairs(S) do
+													k(H, d)
+												end
+											end)
+										end
+
+										local function k(S)
+											for H, d in pairs(G.connections) do
+												if tostring(H.Name) == tostring(S) then
+													d:Disconnect()
+													G.connections[H] = nil
+													G.caches[tostring(S)] = nil
+													break
+												end
+											end
+										end
+
+										do
+											local S = W.channelFolder
+
+											if S then
+												for H, H in ipairs(S:GetChildren()) do
+													if H:IsA("RemoteEvent") then
+														task.spawn(B, H)
+													end
+												end
+
+												LPH_UP5(S.ChildAdded, function(H)
+													if H:IsA("RemoteEvent") then
+														task.spawn(B, H)
+													end
+												end)
+											end
+
+											if W.routeRemote then
+												LPH_UP6(W.routeRemote.OnClientEvent, function(H)
+													local d = u:FindFirstChild("Plots")
+
+													for i, V in ipairs(H) do
+														local H, Y = V[1], tostring(V[2])
+
+														if d then
+															if not (d:FindFirstChild(Y)) then
+																continue
+															end
+														else
+															continue
+														end
+
+														if H == "ListenerAdded" then
+															i = S and (S:FindFirstChild(Y))
+
+															if i then
+																if i:IsA("RemoteEvent") then
+																	task.spawn(B, i)
+																end
+															end
+														elseif H == "ListenerRemoved" then
+															k(Y)
+														end
+													end
+												end)
+											end
+										end
+
+										local function k()
+											local B = W.requestData
+
+											if B then
+												if B.Parent then
+													return B
+												end
+											end
+
+											local S = W.folder
+
+											if S and S.Parent then
+											else
+												for H, H in ipairs(p:GetChildren()) do
+													if H:IsA("Folder") then
+														local d, v51
+
+														for V, V in ipairs(H:GetChildren()) do
+															if V:IsA("Folder") then
+																d = V
+															else
+																v51 = if V:IsA("RemoteEvent") then V else v51
+															end
+														end
+
+														if d then
+															if v51 then
+																S = H
+																break
+															end
+														end
+													end
+												end
+
+												W.folder = S
+											end
+
+											if S then
+												for H, H in ipairs(S:GetChildren()) do
+													if H:IsA("RemoteFunction") then
+														B = H
+														break
+													end
+												end
+											else
+											end
+
+											W.requestData = B
+											return B
+										end
+
+										local function W(B)
+											local S = B:FindFirstChild("PlotSign")
+											B = (S and S:FindFirstChild("SurfaceGui")) and S.SurfaceGui:FindFirstChild("Frame")
+											S = B and (B:FindFirstChild("TextLabel"))
+
+											if S then
+												if S.Text == "Empty Base" then
+													return nil
+												end
+											else
+												return nil
+											end
+
+											return S.Text:gsub("'s [Bb]ase$", ""):gsub("%s+$", "")
+										end
+
+										local function B(S)
+											if not S then
+												return nil
+											end
+
+											if S.base then
+												if S.base.Parent then
+													return S.base
+												end
+											end
+
+											if S.prompt then
+												if S.prompt.Parent then
+													local H = S.prompt.Parent
+													H = if H:IsA("Attachment") then H.Parent else H
+
+													if H then
+														if H.Parent then
+															return H
+														end
+													end
+												end
+											end
+
+											if S.model then
+												if S.model.Parent then
+													return S.model
+												end
+											end
+
+											return nil
+										end
+
+										local S, H, d = {}, {}
+
+										local function fn32()
+											local V = {}
+											local Y = k()
+
+											if Y then
+												V[#V + 1] = Y
+											end
+
+											pcall(function()
+												for k, k in ipairs(p:GetChildren()) do
+													if k:IsA("Folder") then
+														for p, p in ipairs(k:GetChildren()) do
+															if p:IsA("RemoteFunction") then
+																if p ~= Y then
+																	V[#V + 1] = p
+																end
+															end
+														end
+													end
+												end
+											end)
+
+											return V
+										end
+
+										local function p(k)
+											return (typeof(k) == "table") and (typeof(k.AnimalList) == "table")
+										end
+
+										local function k(V)
+											local Y, I = tick(), G.caches[V]
+
+											if I then
+												if typeof(I.AnimalList) == "table" then
+													return I
+												end
+											end
+
+											if H[V] then
+												if (Y - H[V]) < 2 then
+													return S[V]
+												end
+											end
+
+											H[V] = Y
+											I = T()
+
+											if type(I) == "table" then
+												local G, H = I[V], "exact"
+
+												if type(G) ~= "table" then
+													G, H = I[tostring(V)], "tostr"
+												else
+												end
+
+												if type(G) ~= "table" then
+													Y = tonumber(V)
+
+													if Y ~= nil then
+														G, H = I[Y], "tonum"
+													else
+													end
+												else
+												end
+
+												if type(G) ~= "table" then
+													local e = tonumber(tostring(V):match("%d+"))
+
+													if e ~= nil then
+														G, H = I[e], "numextract"
+													else
+													end
+												else
+												end
+
+												if type(G) ~= "table" then
+													local e = u:FindFirstChild("Plots")
+													local T = e and (e:FindFirstChild(V))
+													e = T and (W(T))
+
+													if e then
+														for L, L in next, I, nil do
+															if ((type(L) == "table") and (type(L.CacheTable) == "table")) and (L.CacheTable.Owner == e) then
+																G, H = L, "owner"
+																break
+															end
+														end
+
+														if type(G) ~= "table" then
+															for L, _ in next, I, nil do
+																if (type(_) == "table") and (type(_.CacheTable) == "table") then
+																	T = _.CacheTable.Owner
+
+																	if T then
+																		L = tostring(T)
+																		if (L == e) or (L:lower() == e:lower()) then
+																			G, H = _, "owner-ci"
+																			break
+																		end
+																	end
+																end
+															end
+														else
+														end
+													else
+													end
+												else
+												end
+
+												if type(G) ~= "table" then
+													local e, T = 0
+
+													for L, L in next, I, nil do
+														e, T = e + 1, L
+													end
+
+													if e == 1 then
+														G, H = T, "only"
+													else
+													end
+												else
+												end
+
+												if type(G) == "table" then
+													if type(G.CacheTable) == "table" then
+														if type(G.CacheTable.AnimalList) == "table" then
+															S[V] = G.CacheTable
+															_G._FH_PlotMatch = H .. (" plot=" .. tostring(V))
+															return G.CacheTable
+														end
+													end
+												end
+
+												if not (_G._FH_PlotMatchFail) then
+													local H = "plot=" .. (tostring(V) .. (" cd=" .. tostring(G)))
+
+													if type(G) == "table" then
+														H ..= " CT=" .. tostring(rawget(G, "CacheTable"))
+														local e = rawget(G, "CacheTable")
+														H = if type(e) == "table" then H .. (" AL=" .. (tostring(rawget(e, "AnimalList")) .. (" Owner=" .. tostring(rawget(e, "Owner"))))) else H
+													else
+													end
+
+													_G._FH_PlotMatchFail = H
+												end
+											end
+
+											if d then
+												if d.Parent then
+													I, Y = pcall(function()
+														local G = d
+														return G:InvokeServer(V)
+													end)
+
+													if I then
+														if typeof(Y) == "table" then
+															S[V] = Y
+															return Y
+														end
+													end
+
+													d = nil
+												end
+											end
+
+											Y, I = ipairs, table.pack(fn32())
+
+											for G, G in Y((function(J)
+												return unpack(J, 1, J.n)
+											end)(I)) do
+												local H, result = pcall(function()
+													return G:InvokeServer(V)
+												end)
+
+												if H then
+													if p(result) then
+														d = G
+														_G._FH_DataStatus = (_G._FH_DataStatus or "") .. (" remote=" .. G:GetFullName())
+														S[V] = result
+														return result
+													end
+												end
+											end
+
+											return S[V]
+										end
+
+										_G._FH_PlotData = k
+										_G._FH_FetchPlotData = k
+										_G._FH_AnimalsShared = O
+
+										function _G._FH_ParseGen(G)
+											if type(G) ~= "string" then
+												return 0
+											end
+
+											if not (G:find("/s")) then
+												if not (G:find("%$")) then
+													return 0
+												end
+											end
+
+											local p, S = G:match("([%d%.,]+)%s*([KkMmBbTtQq]?)")
+											if not p then
+												return 0
+											end
+											local G, H = tonumber((p or ""):gsub(",", "")) or 0, (S or ""):upper()
+											return if H == "K" then G * 1000 else if H == "M" then G * 1000000 else if H == "B" then G * 1000000000 else if H == "T" then G * 1000000000000 else if H == "Q" then G * 1000000000000000 else G
+										end
+
+										function _G._FH_ReadGenWorld(G, p)
+											local S, H, d = _G._FH_ParseGen, 0
+
+											local function H2(V)
+												if not V then
+													return
+												end
+												local Y, I = ipairs, table.pack(_FH_GetDesc(V))
+
+												for e, T in Y((function(J)
+													return unpack(J, 1, J.n)
+												end)(I)) do
+													if T:IsA("TextLabel") or T:IsA("TextBox") then
+														V = T.Text
+
+														if V then
+															if V ~= "" then
+																if V:find("/s") then
+																	e = S(V)
+
+																	if e > H then
+																		H = e
+																	end
+																elseif not d then
+																	if T.Name == "Rarity" then
+																		d = V
+																	elseif T.Name == "RarityLabel" then
+																		d = V
+																	end
+																end
+															end
+														end
+													end
+												end
+											end
+
+											if type(p) == "table" then
+												for S, S in ipairs(p) do
+													H2(S)
+												end
+											end
+
+											if (H <= 0) and (typeof(G) == "Vector3") then
+												p = {u:FindFirstChild("Debris"), u:FindFirstChild("RenderedMovers")}
+
+												for S, V in ipairs(p) do
+													if V then
+														local p, Y = ipairs, table.pack(V:GetChildren())
+
+														for V, V in p((function(J)
+															return unpack(J, 1, J.n)
+														end)(Y)) do
+															if V:IsA("Model") then
+																S = V.PrimaryPart or V:FindFirstChildWhichIsA("BasePart")
+
+																if S then
+																	if (S.Position - G).Magnitude < 16 then
+																		H2(V)
+																		if H > 0 then
+																			break
+																		end
+																	end
+																end
+															end
+														end
+													end
+
+													if H > 0 then
+														break
+													end
+												end
+											end
+
+											H2, G = H, d
+											return H2, G
+										end
+
+										function _G._FH_SlotInfo(G, p, S)
+											local H = h[G]
+											local h, d = (H and H.DisplayName) or tostring(G), 0
+
+											pcall(function()
+												d = O:GetGeneration(G, p, S, nil)
+											end)
+
+											H = d
+											return h, H
+										end
+
+										local function h(G)
+											G = tonumber(G) or 0
+											if G <= 0 then
+												return ""
+											end
+											local p = {"", "K", "M", "B", "T", "Qa", "Qi"}
+											local S = 1
+
+											while (G >= 1000) and (S < #p) do
+												G, S = G / 1000, S + 1
+											end
+
+											return string.format(((S == 1) and "$%d%s/s") or "$%.1f%s/s", G, p[S])
+										end
+
+										_G._FH_FmtGen = h
+
+										local function G(p, S, H)
+											if typeof(p) ~= "table" then
+												return nil
+											end
+											local d = tostring(S or "")
+											S = p[d]
+
+											if typeof(S) == "table" then
+												if S.Index ~= nil then
+													return S
+												end
+											end
+
+											local displayName = tonumber(d) or tonumber(d:match("%d+"))
+
+											if displayName ~= nil then
+												S = p[displayName]
+
+												if typeof(S) == "table" then
+													if S.Index ~= nil then
+														return S
+													end
+												end
+
+												S = p[tostring(displayName)]
+
+												if typeof(S) == "table" then
+													if S.Index ~= nil then
+														return S
+													end
+												end
+											end
+
+											S = tostring(H or ""):lower()
+											if S == "" then
+												return nil
+											end
+
+											for H, H in next, p, nil do
+												if typeof(H) == "table" then
+													if H.Index ~= nil then
+														if tostring(H.Index):lower() == S then
+															return H
+														end
+														d = w and w[H.Index]
+														displayName = d and d.DisplayName
+
+														if displayName then
+															if tostring(displayName):lower() == S then
+																return H
+															end
+														end
+													end
+												end
+											end
+
+											return nil
+										end
+
+										_G._FH_ResolveEntry = G
+
+										local function p(S)
+											if S == nil then
+												return nil
+											end
+											local H = typeof(S)
+											if (H == "string") or (H == "number") then
+												local d = tostring(S)
+												return ((d ~= "") and d) or nil
+											end
+
+											if H == "EnumItem" then
+												return S.Name
+											end
+
+											if H == "table" then
+												local H = (((rawget(S, "DisplayName") or rawget(S, "Name")) or rawget(S, "Rarity")) or rawget(S, "Tier")) or rawget(S, "Value")
+												if H ~= S then
+													return p(H)
+												end
+											end
+
+											return nil
+										end
+
+										local function S(H)
+											if H == nil then
+												return nil
+											elseif not w then
+												return nil
+											end
+
+											local d = w[H]
+											if type(d) ~= "table" then
+												return nil
+											end
+											return ((p(rawget(d, "Rarity")) or p(rawget(d, "RarityName"))) or p(rawget(d, "Tier"))) or p(rawget(d, "Category"))
+										end
+
+										local function p(...)
+											for H = 1, select("#", ...), 1 do
+												local d = select(H, ...)
+
+												if typeof(d) == "Instance" then
+													H = d
+
+													for d = 1, 5, 1 do
+														if not H then
+															break
+														end
+														d = H:GetAttribute("Index")
+														if d ~= nil then
+															return d
+														end
+														H = H.Parent
+													end
+												end
+											end
+
+											return nil
+										end
+
+										local function H(d)
+											if not w then
+												return nil
+											end
+											local str10 = tostring(d or ""):lower()
+											if str10 == "" then
+												return nil
+											end
+
+											for V, Y in next, w, nil do
+												if tostring(V):lower() == str10 then
+													return V
+												end
+
+												if type(Y) == "table" then
+													d = rawget(Y, "DisplayName") or rawget(Y, "Name")
+
+													if d ~= nil then
+														if tostring(d):lower() == str10 then
+															return V
+														end
+													end
+												end
+											end
+
+											return nil
+										end
+
+										local function d()
+											local w = ((getgenv and getgenv()) or _G).NeptuneBrainrotScan
+
+											if type(w) == "function" then
+												local ok, V = pcall(w)
+
+												if ok and (type(V) == "table") then
+													local list6 = {}
+
+													for Y, I in ipairs(V) do
+														Y = I.prompt
+
+														if Y then
+															if Y.Parent then
+																if not (((getgenv and getgenv()) or _G).NeptuneIsOwnPet(I)) then
+																	local V, e
+																	local T = k(I.plotName)
+																	local L = T and T.AnimalList
+
+																	if type(L) == "table" then
+																		T = G(L, tostring(I.pod), I.displayName)
+																		V = ((type(T) == "table") and T.Index) or nil
+																		e = (S(V))
+																	else
+																	end
+
+																	list6[#list6 + 1] = {displayName = I.displayName, gen = h(I.genValue or 0), num = I.genValue or 0, mutation = I.mutation, traits = I.traits, rarity = e, index = V, position = I.pos, prompt = Y, model = I.modelInst, base = Y.Parent, plotName = I.plotName, slot = I.pod}
+																end
+															end
+														end
+													end
+
+													table.sort(list6, function(V, Y)
+														return V.num > Y.num
+													end)
+
+													return list6
+												end
+											end
+
+											local list6, V, Y = {}, 0, ipairs
+											w = table.pack(D())
+
+											for D, D in Y((function(J)
+												return unpack(J, 1, J.n)
+											end)(w)) do
+												if ((getgenv and getgenv()) or _G).NeptuneIsOwnPet({plot = D}) then
+													continue
+												end
+
+												pcall(function()
+													local w = D:FindFirstChild("AnimalPodiums")
+													if not w then
+														return
+													end
+													local Y, I = ipairs, table.pack(w:GetChildren())
+
+													for w, w in Y((function(J)
+														return unpack(J, 1, J.n)
+													end)(I)) do
+														V += 1
+
+														if (V % 8) == 0 then
+															task.wait()
+														end
+
+														if w:IsA("Model") or w:IsA("Folder") then
+															pcall(function()
+																local V = w:FindFirstChild("Base")
+																local Y = V and (V:FindFirstChild("Spawn"))
+																if not Y then
+																	return
+																end
+																local I
+
+																for e, e in ipairs(_FH_GetDesc(Y)) do
+																	if e:IsA("ProximityPrompt") then
+																		if e.ObjectText then
+																			if e.ObjectText ~= "" then
+																				I = e
+																				break
+																			end
+																		end
+																	end
+																end
+
+																if I then
+																else
+																	local e = Y:FindFirstChildOfClass("ProximityPrompt")
+																	I = if e then if e.ObjectText then if e.ObjectText ~= "" then e else I else I else I
+																end
+
+																if not I then
+																	return
+																end
+																local e = I.ObjectText
+																local T, L, _ = I.Parent
+
+																if T and (T:IsA("Attachment")) then
+																	L = T.WorldPosition
+																	_ = L
+																else
+																	if T and (T:IsA("BasePart")) then
+																		L = T.Position
+																	else
+																		if Y:IsA("BasePart") then
+																			L = Y.Position
+																		else
+																			local l = Y:FindFirstChildWhichIsA("BasePart", true) or (V and V:FindFirstChildWhichIsA("BasePart", true))
+																			L = (l and l.Position) or nil
+																		end
+																	end
+
+																	_ = L
+																end
+
+																if not _ then
+																	return
+																end
+																local L
+																local l, X, i = string.lower(e), ipairs, table.pack(D:GetChildren())
+
+																for x, n in X((function(J)
+																	return unpack(J, 1, J.n)
+																end)(i)) do
+																	x = n:IsA("Model") and ((n.Name == e) or (string.lower(n.Name) == l))
+																	if x then
+																		L = n
+																		break
+																	end
+																end
+
+																if not L then
+																	X, T = ipairs, table.pack(D:GetChildren())
+
+																	for x, x in X((function(J)
+																		return unpack(J, 1, J.n)
+																	end)(T)) do
+																		if x:IsA("Model") and x:FindFirstChild("AnimalOverhead", true) then
+																			l = x.PrimaryPart or x:FindFirstChildWhichIsA("BasePart")
+																			if l and ((l.Position - _).Magnitude < 12) then
+																				L = x
+																				break
+																			end
+																		end
+																	end
+																else
+																end
+
+																local l, x, n = 0
+
+																pcall(function()
+																	local function R(m)
+																		local o, z = m:match("%$([%d%.,]+)%s*([KkMmBbTt]?)")
+																		local m, c = tonumber((o or ""):gsub(",", "")) or 0, (z or ""):upper()
+																		return if c == "K" then m * 1000 else if c == "M" then m * 1000000 else if c == "B" then m * 1000000000 else if c == "T" then m * 1000000000000 else m
+																	end
+
+																	local m = (w:FindFirstChild("AnimalOverhead", true) or Y:FindFirstChild("AnimalOverhead", true)) or (L and L:FindFirstChild("AnimalOverhead", true))
+
+																	if m then
+																		local o, z = m:FindFirstChild("Generation", true), m:FindFirstChild("Rarity", true)
+
+																		if o then
+																			if o.Text then
+																				if o.Text ~= "" then
+																					x = o.Text
+																					l = R(o.Text)
+																				end
+																			end
+																		end
+
+																		if z then
+																			if z.Text then
+																				if z.Text ~= "" then
+																					n = z.Text
+																				end
+																			end
+																		end
+																	end
+
+																	if if x then not n else not x then
+																		m = {w, L}
+
+																		for o, z in ipairs(m) do
+																			if z then
+																				local c, y = ipairs, table.pack(_FH_GetDesc(z))
+
+																				for z, z in c((function(J)
+																					return unpack(J, 1, J.n)
+																				end)(y)) do
+																					if z:IsA("TextLabel") or z:IsA("TextBox") then
+																						if z.Text then
+																							if z.Text ~= "" then
+																								o = z.Text
+
+																								if (if x then not x else o:match("%$")) and o:match("/s") then
+																									x = o
+																									l = R(o)
+																								elseif not n then
+																									if z.Name == "Rarity" then
+																										n = o
+																									elseif z.Name == "RarityLabel" then
+																										n = o
+																									end
+																								end
+																							end
+																						end
+																					end
+																				end
+																			end
+
+																			if x then
+																				if n then
+																					break
+																				end
+																			end
+																		end
+																	end
+
+																	if if n then not x else not n then
+																		m = u:FindFirstChild("Debris")
+
+																		if m then
+																			local b, o = 14
+
+																			for z, c in ipairs(m:GetChildren()) do
+																				if c:IsA("Model") then
+																					z = c.PrimaryPart or c:FindFirstChildWhichIsA("BasePart")
+
+																					if z then
+																						local m = (z.Position - _).Magnitude
+
+																						if m < b then
+																							if c:FindFirstChild("AnimalOverhead", true) then
+																								b, o = m, c
+																							else
+																							end
+																						else
+																						end
+																					else
+																					end
+																				else
+																				end
+																			end
+
+																			if o then
+																				local b = o:FindFirstChild("AnimalOverhead", true)
+																				local m, z = b and (b:FindFirstChild("Rarity", true)), b and (b:FindFirstChild("Generation", true))
+
+																				if n then
+																				elseif m then
+																					if m.Text then
+																						if m.Text ~= "" then
+																							n = m.Text
+																						end
+																					end
+																				end
+
+																				if x then
+																				elseif z then
+																					if z.Text then
+																						if z.Text ~= "" then
+																							x = z.Text
+																							l = R(z.Text)
+																						end
+																					end
+																				end
+
+																				L = L or o
+																			end
+																		end
+																	end
+																end)
+
+																local b, R, m
+
+																pcall(function()
+																	local o = k(D.Name)
+																	local k = o and o.AnimalList
+																	if typeof(k) ~= "table" then
+																		return
+																	end
+																	o = G(k, w.Name, e)
+
+																	if typeof(o) == "table" then
+																		m = o.Index
+
+																		if o.Mutation then
+																			if o.Mutation ~= "" then
+																				b = o.Mutation
+																			end
+																		end
+
+																		R = o.Traits
+																		n = S(o.Index) or n
+
+																		if if x then l <= 0 else not x then
+																			if o.Index then
+																				k = O:GetGeneration(o.Index, o.Mutation, o.Traits, nil) or 0
+
+																				if k > 0 then
+																					l = k
+																				end
+																			end
+																		end
+																	end
+																end)
+
+																if m == nil then
+																	m = p(L, w, Y, V) or H(e)
+																else
+																end
+
+																if not n and (m ~= nil) then
+																	n = S(m)
+																else
+																end
+
+																if l <= 0 then
+																	if _G._FH_ReadGenWorld then
+																		pcall(function()
+																			local G, p = _G._FH_ReadGenWorld(_, {w, L, D})
+
+																			if G then
+																				if G > 0 then
+																					l = G
+																				end
+																			end
+
+																			if n then
+																			elseif p then
+																				n = p
+																			end
+																		end)
+																	end
+																end
+
+																x = h(l)
+																T = W(D)
+																X, i = table.insert, {displayName = e, gen = x, mutation = b, traits = R, rarity = n, index = m, num = l, position = _, prompt = I, model = L or w, base = V, plotName = D.Name, owner = T}
+																i.slot = tonumber(tostring(w.Name):match("%d+")) or 0
+																X(list6, i)
+															end)
+														end
+													end
+												end)
+											end
+
+											table.sort(list6, function(b, D)
+												return b.num > D.num
+											end)
+
+											return list6
+										end
+
+										local b, D, G = {}, false
+
+										task.spawn(function()
+											while true do
+												local p = LPH_UP7
+												if not (p and task.wait(0.25)) then
+													break
+												end
+
+												if _isShuttingDown() then
+													break
+												end
+
+												if LPH_UP8 ~= _G._FH_GAMMA_GEN then
+													break
+												end
+												p = _G._FH_AutoGrab
+												local W = (p and p.priority) and (next(p.priority) ~= nil)
+												p = ((a.enabled or a.lineEnabled) or W) or (_G._FH_GammaNeedList == true)
+												_G._FH_ESPNeedList = (p and true) or false
+
+												if p then
+													if not D then
+														D = true
+
+														task.spawn(function()
+															pcall(function()
+																local p = ((getgenv and getgenv()) or _G).NeptuneBrainrotScan
+																local W = ((type(p) == "function") and p()) or nil
+
+																if W then
+																	if W == G then
+																		return
+																	end
+																end
+
+																p = d()
+																G = W
+																W = _G._FH_AutoGrab
+
+																if W and W.animalList then
+																	local G = {}
+
+																	for k, k in ipairs(p) do
+																		G[tostring(k.plotName or "") .. ("::" .. tostring(k.slot or 0))] = true
+																	end
+
+																	local k, S = ipairs, W.animalList
+
+																	for H, O in k(S) do
+																		H = tostring(O.plotName or "") .. ("::" .. tostring(O.pod or 0))
+
+																		if not (G[H]) then
+																			local G, k
+
+																			pcall(function()
+																				local S = u:FindFirstChild("Plots")
+																				local u = S and S:FindFirstChild(O.plotName or "")
+																				S = u and (u:FindFirstChild("AnimalPodiums"))
+																				u = S and S:FindFirstChild(tostring(O.pod or ""))
+																				S = u and (u:FindFirstChild("Base"))
+																				local H = S and (S:FindFirstChild("Spawn"))
+																				local d = H and (H:FindFirstChild("PromptAttachment"))
+																				G = d and d:FindFirstChildWhichIsA("ProximityPrompt")
+																				k = S or u
+																			end)
+
+																			if G then
+																				table.insert(p, {displayName = (O.name or O.modelName) or "?", gen = "", rarity = "", num = O.genValue or 0, mutation = O.mutation, traits = O.traits, position = (k and k.Position) or Vector3.new(0, 0, 0), prompt = G, model = k, base = k, plotName = O.plotName or "", slot = O.pod or 0})
+																			end
+																		end
+																	end
+																end
+
+																b = p
+																W = {}
+
+																for u, u in ipairs(p) do
+																	W[tostring(u.plotName or "") .. ("::" .. tostring(u.slot or 0))] = {gen = u.num or 0, mutation = u.mutation, traits = u.traits, rarity = u.rarity, name = u.displayName}
+																end
+
+																_G._FH_GenLookup = W
+															end)
+
+															D = false
+														end)
+													end
+												end
+											end
+										end)
+
+										local D, u = LPH_UP9, {}
+
+										local function G(p, W, k, S, H)
+											local O = Instance.new("TextLabel")
+											O.Size = UDim2.new(1, 0, 0, k)
+											O.Position = UDim2.new(0, 0, 0, W)
+											O.BackgroundTransparency = 1
+											O.Font = Enum.Font.GothamBold
+											O.TextSize = S
+											O.Text = ""
+											O.TextColor3 = H
+											O.TextStrokeTransparency = 0
+											O.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+											O.Parent = p
+											return O
+										end
+
+										local function p(W)
+											local k = u[W]
+											if k then
+												return k
+											end
+											local S = Instance.new("BillboardGui")
+											S.Name = "BR_ESP"
+											S.Size = UDim2.new(0, 190, 0, 56)
+											S.StudsOffset = Vector3.new(0, 2.6, 0)
+											S.AlwaysOnTop = true
+											S.LightInfluence = 0
+											S.MaxDistance = 1 / 0
+											S.ClipsDescendants = false
+											S.Enabled = false
+											S.Parent = D
+											k = {bb = S, mutLbl = G(S, 0, 14, 12, Color3.fromRGB(255, 200, 80)), nameLbl = G(S, 14, 14, 13, Color3.fromRGB(255, 255, 255)), genLbl = G(S, 28, 14, 11, Color3.fromRGB(130, 255, 140))}
+											u[W] = k
+											return k
+										end
+
+										local D = Instance.new("Highlight")
+										D.FillColor = Color3.fromRGB(255, 50, 50)
+										D.OutlineColor = Color3.fromRGB(255, 255, 255)
+										D.FillTransparency = 0.4
+										D.OutlineTransparency = 0
+										D.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+										D.Enabled = false
+										D.Parent = LPH_UP9
+										local G, W = 0
+
+										W = LPH_UP10(LPH_UP11, function(k)
+											if _isShuttingDown() or (LPH_UP8 ~= _G._FH_GAMMA_GEN) then
+												if W then
+													W:Disconnect()
+												end
+
+												return
+											end
+
+											G += k
+											k = G
+											if k < ((isMobile and 0.15) or 0.08) then
+												return
+											end
+											G = 0
+											k = _G._FH_AutoGrab
+											local J, G = ((((_G._FH_PriorityPanelOpen or _G._FH_PriorityModeOn) and k) and k.priority) and next(k.priority)) or nil, a.enabled
+
+											if (if G then not G else not a.lineEnabled) and not J then
+												for W, W in ipairs(u) do
+													if W.bb.Enabled then
+														W.bb.Enabled = false
+													end
+												end
+
+												D.Enabled = false
+												return
+											end
+
+											local W, W, S, H, O, d, w = (math.sin(os.clock() * 2.5) + 1) * 0.5, Color3.fromRGB(15, 15, 15), Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 210, 60), Color3.fromRGB(0, 0, 0), Color3.fromRGB(0, 0, 0), _G._FH_AutoGrab
+											J, G, k = ((((_G._FH_PriorityPanelOpen or _G._FH_PriorityModeOn) and w) and w.priority) and next(w.priority)) or nil, b
+											w = 0
+
+											for b, v51 in ipairs(G) do
+												if ((getgenv and getgenv()) or _G).NeptuneIsOwnPet(v51) then
+													continue
+												end
+												b = false
+
+												if J then
+													local G = tostring(v51.plotName or "") .. ("::" .. (tostring(v51.slot or 0) .. "::"))
+
+													if string.sub(J, 1, #G) == G then
+														k = k or (B(v51))
+														b = true
+													else
+													end
+												else
+												end
+
+												if J then
+													if _G._FH_PriorityModeOn then
+														if not b then
+															continue
+														end
+													end
+												end
+
+												local J = ((v51.rarity and (v51.rarity ~= "")) and tostring(v51.rarity):lower()) or ""
+
+												if (next(a.rarityFilter) ~= nil) and not b then
+													local G = false
+
+													for V in pairs(a.rarityFilter) do
+														if J:find(V, 1, true) then
+															G = true
+															break
+														end
+													end
+
+													if not G then
+														continue
+													end
+												end
+
+												local G, V, Y, I = J:find("og") ~= nil, J:find("secret") ~= nil, _G._FH_AutoGrab, tostring(v51.plotName or "") .. ("::" .. (tostring(v51.slot or 0) .. ("::" .. tostring(v51.displayName or ""))))
+												local e, T, L = (Y and Y.isPriority) and Y.isPriority(I)
+
+												if b then
+													T, L = Color3.fromRGB(255, 55, 55), d
+												else
+													if a.enabled then
+														if e then
+															T, L = Color3.fromRGB(255, 50, 50), d
+														else
+															if V then
+																T, L = S, O
+															else
+																if G then
+																	T, L = W, H
+																else
+																	T, L = Color3.fromRGB(200, 200, 200), d
+																end
+															end
+														end
+													else
+														continue
+													end
+												end
+
+												V = B(v51)
+
+												if V then
+													w += 1
+													Y = p(w)
+
+													if Y.bb.Adornee ~= V then
+														Y.bb.Adornee = V
+													end
+
+													local p, W, B = v51.displayName or "Brainrot", ((v51.mutation and (v51.mutation ~= "")) and tostring(v51.mutation)) or "Base", ((v51.gen and (v51.gen ~= "")) and tostring(v51.gen)) or ((((v51.num or 0) > 0) and (h(v51.num) or "")) or "...")
+													G = (b and "") or W
+
+													if Y.mutLbl.Text ~= G then
+														Y.mutLbl.Text = G
+													end
+
+													if Y.nameLbl.Text ~= p then
+														Y.nameLbl.Text = p
+													end
+
+													if Y.genLbl.Text ~= B then
+														Y.genLbl.Text = B
+													end
+
+													local function h(G)
+														local p = G:lower()
+														if p:find("eclipse") then
+															return Color3.fromRGB(255, 212, 40)
+														end
+
+														if p:find("rainbow") then
+															return Color3.fromHSV((os.clock() * 0.4) % 1, 1, 1)
+														end
+
+														if p:find("gold") then
+															return Color3.fromRGB(255, 215, 0)
+														end
+
+														if p:find("diamond") then
+															return Color3.fromRGB(100, 185, 255)
+														end
+
+														if p:find("cyber") then
+															return Color3.fromRGB(0, 220, 200)
+														end
+
+														if p:find("phantom") then
+															return Color3.fromRGB(210, 210, 230)
+														end
+
+														if p:find("cursed") then
+															return Color3.fromRGB(210, 30, 30)
+														end
+
+														if p:find("divine") then
+															return Color3.fromRGB(255, 240, 100)
+														end
+
+														if p:find("heaven") then
+															return Color3.fromRGB(180, 220, 255)
+														end
+
+														if p:find("galaxy") then
+															return Color3.fromRGB(170, 80, 255)
+														end
+
+														if p:find("bloodrot") then
+															return Color3.fromRGB(180, 20, 20)
+														end
+
+														if p:find("crystal") then
+															return Color3.fromRGB(255, 160, 200)
+														end
+
+														if p:find("lava") then
+															return Color3.fromRGB(255, 90, 20)
+														end
+
+														if p:find("candy") then
+															return Color3.fromRGB(255, 150, 200)
+														end
+
+														if p:find("yingyang") then
+															return Color3.fromRGB(240, 240, 240)
+														end
+
+														if p:find("pink") then
+															return Color3.fromRGB(255, 140, 180)
+														end
+
+														if p == "base" then
+															return Color3.fromRGB(160, 160, 160)
+														end
+														return Color3.fromRGB(255, 200, 80)
+													end
+
+													if not (_G._FH_Flow.apply(Y.mutLbl, _G._FH_Flow.key(W))) then
+														I = h(W)
+
+														if Y.mutLbl.TextColor3 ~= I then
+															Y.mutLbl.TextColor3 = I
+														end
+													end
+
+													h = (((a.enabled and not b) and not e) and _G._FH_Flow.rarityKey(J)) or nil
+
+													if _G._FH_Flow.apply(Y.nameLbl, h) then
+														L = d
+													else
+														if Y.nameLbl.TextColor3 ~= T then
+															Y.nameLbl.TextColor3 = T
+														end
+													end
+
+													if Y.nameLbl.TextStrokeColor3 ~= L then
+														Y.nameLbl.TextStrokeColor3 = L
+													end
+
+													if Y.genLbl.TextStrokeColor3 ~= Color3.fromRGB(0, 0, 0) then
+														Y.genLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+													end
+
+													B = ((b or e) and T) or Color3.fromRGB(130, 255, 140)
+
+													if Y.genLbl.TextColor3 ~= B then
+														Y.genLbl.TextColor3 = B
+													end
+
+													if not (Y.bb.Enabled) then
+														Y.bb.Enabled = true
+													end
+												else
+												end
+											end
+
+											for b = w + 1, #u, 1 do
+												if u[b].bb.Enabled then
+													u[b].bb.Enabled = false
+												end
+											end
+
+											if D.Adornee ~= k then
+												D.Adornee = k
+											end
+
+											D.Enabled = k ~= nil
+										end)
+									end)
+								end)
+
+								return a
+							end
+						end)(cloneref, v.connect, v.connect, v.connect, v.connect, v.connect, v.alive, v44, fn22, v.connect, spilled3.v30.Heartbeat)()
+
+						fn24()
+						instantResetCleanup2()
+						n45 = bit32.bor(spilled3.n30, n44)
+
+						_G._FH_REG_TimerESP = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9, LPH_UP10, LPH_UP11)
+							return function()
+								local J = {enabled = false}
+
+								J.set = function(a)
+									J.enabled = (a and true) or false
+								end
+
+								task.spawn(function()
+									pcall(function()
+										local a = LPH_UP1 or (function(D)
+											return D
+										end)
+
+										local D = a(game:GetService("Workspace"))
+										local a = D:FindFirstChild("Plots")
+
+										while not a do
+											task.wait(0.5)
+											if LPH_UP2 ~= _G._FH_GAMMA_GEN then
+												return
+											end
+											a = D:FindFirstChild("Plots")
+										end
+
+										local D = LPH_UP3
+										local h = a:GetChildren()
+
+										LPH_UP4(a.ChildAdded, function(u)
+											table.insert(h, u)
+										end)
+
+										LPH_UP5(a.ChildRemoved, function(u)
+											for G = #h, 1, -1 do
+												if h[G] == u then
+													table.remove(h, G)
+													break
+												end
+											end
+										end)
+
+										local u = {}
+
+										local function G(p)
+											return (p.Name == "RemainingTime") and (p:IsA("TextLabel") or p:IsA("TextBox"))
+										end
+
+										local function p(W)
+											for k, k in ipairs(_deepChildren(W)) do
+												if G(k) then
+													u[k] = true
+												end
+											end
+
+											LPH_UP6(W.DescendantAdded, function(k)
+												if G(k) then
+													u[k] = true
+												end
+											end)
+
+											LPH_UP7(W.DescendantRemoving, function(G)
+												u[G] = nil
+											end)
+										end
+
+										for G, G in ipairs(h) do
+											p(G)
+										end
+
+										LPH_UP8(a.ChildAdded, p)
+
+										LPH_UP9(a.ChildRemoved, function(h)
+											for G in pairs(u) do
+												if G.Parent == nil then
+													u[G] = nil
+												elseif G:IsDescendantOf(h) then
+													u[G] = nil
+												end
+											end
+										end)
+
+										local h, G = {}
+
+										local function p(W, k)
+											local B = h[W]
+
+											if B then
+											else
+												local S = Instance.new("BillboardGui")
+												S.Name = "TIMER_ESP"
+												S.Size = (isMobile and UDim2.new(0, 84, 0, 21)) or UDim2.new(0, 140, 0, 36)
+												S.StudsOffset = Vector3.new(0, 2.2, 0)
+												S.AlwaysOnTop = true
+												S.LightInfluence = 0
+												S.MaxDistance = 1 / 0
+												S.Enabled = false
+												S.Parent = D
+												local D = Instance.new("TextLabel")
+												D.Size = UDim2.new(1, 0, 1, 0)
+												D.BackgroundTransparency = 1
+												D.Font = Enum.Font.GothamBold
+												D.TextSize = (isMobile and 12) or 22
+												D.Text = ""
+												D.TextColor3 = Color3.fromRGB(255, 255, 255)
+												D.TextStrokeTransparency = 0.4
+												D.Parent = S
+												local H = Instance.new("UIGradient")
+												H.Rotation = 0
+												H.Parent = D
+												B = {bb = S, lbl = D, grad = H, used = false}
+												h[W] = B
+											end
+
+											B.bb.Adornee = k
+											return B
+										end
+
+										local D, W = 0
+
+										W = LPH_UP10(LPH_UP11, function(k)
+											if _isShuttingDown() or (LPH_UP2 ~= _G._FH_GAMMA_GEN) then
+												if W then
+													W:Disconnect()
+												end
+
+												return
+											end
+
+											D += k
+											if D < 0.1 then
+												return
+											end
+											D = 0
+											k = _sharedFlowSeq
+											local b = k ~= G
+
+											if b then
+												G = k
+											end
+
+											for D, D in pairs(h) do
+												D.used = false
+											end
+
+											if J.enabled then
+												for D in pairs(u) do
+													if D.Parent == nil then
+														u[D] = nil
+														continue
+													end
+													local u = (((D.ContentText ~= "") and D.ContentText) or ((D.Text ~= "") and D.Text)) or nil
+
+													if u then
+														local G = D.Parent
+
+														while G and not G:IsA("BasePart") do
+															G = G.Parent
+
+															if G == a then
+																break
+															elseif G == nil then
+																break
+															end
+														end
+
+														if G and (G:IsA("BasePart")) then
+														else
+															local a = D:FindFirstAncestorOfClass("Model")
+															G = (a and (a.PrimaryPart or a:FindFirstChildWhichIsA("BasePart", true))) or nil
+														end
+
+														if G then
+															if G:IsA("BasePart") then
+																local a = p(D, G)
+
+																if a.lbl.Text ~= u then
+																	a.lbl.Text = u
+																end
+
+																if b then
+																	if k then
+																		a.grad.Color = k
+																	end
+																end
+
+																a.bb.Enabled = true
+																a.used = true
+															end
+														end
+													end
+												end
+											end
+
+											for b, a in pairs(h) do
+												if not (a.used) then
+													if a.bb.Enabled then
+														a.bb.Enabled = false
+													end
+
+													if typeof(b) == "Instance" then
+														if b.Parent == nil then
+															pcall(function()
+																a.bb:Destroy()
+															end)
+
+															h[b] = nil
+														end
+													end
+												end
+											end
+										end)
+									end)
+								end)
+
+								return J
+							end
+						end)(cloneref, v44, fn22, v.connect, v.connect, v.connect, v.connect, v.connect, v.connect, v.connect, spilled3.v30.Heartbeat)()
+
+						instantResetCleanup2()
+
+						_G._FH_REG_PlayerESP = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9, LPH_UP10, LPH_UP11, LPH_UP12, LPH_UP13, LPH_UP14, LPH_UP15)
+							return function()
+								local D, h = {enabled = false}, {}
+								_G.NeptuneRadarFlags = h
+								local u, G = setmetatable, {__mode = "k"}
+								local p = u({}, G)
+
+								local function u()
+									for G, W in pairs(p) do
+										if G.Parent then
+											pcall(function()
+												G.DisplayDistanceType = W
+											end)
+										end
+
+										p[G] = nil
+									end
+								end
+
+								LPH_UP1[#LPH_UP2 + 1] = u
+
+								D.set = function(G)
+									D.enabled = (G and true) or false
+
+									if not (D.enabled) then
+										u()
+									end
+								end
+
+								task.spawn(function()
+									pcall(function()
+										local u = LPH_UP3 or (function(G)
+											return G
+										end)
+
+										local G = u(game:GetService("Players"))
+										local u, W, k = G.LocalPlayer or G.PlayerAdded:Wait(), LPH_UP4, "rbxassetid://95529031547606"
+										local B, S = getcustomasset or getsynasset
+
+										if (type(writefile) == "function") and (type(B) == "function") then
+											local H, O = pcall(function()
+												writefile("Neptune_AP_icon.png", "\137PNG\013\n\026\n\000\000\000\013IHDR\000\000\000\150\000\000\000\150\008\006\000\000\000<\001q\226\000\000\016\000IDATx\001\236\189\009\156fIU'zN\196\189\247\219s\207\218{\175j\176\027\148y\173\"\182\216\141\">\180\245=\149Fy8:<\020\029gD\240\137:<\197\154q\003dQZ\017ZY\020\025\181[pd|\160\178t3\178C\003\189\234\208\221\181Wefe\229\254\229\183\221\027q\222\255\196\247\221\204/\1792\171\178\182\238\254\013u\235\254o\196\1418q\226\196\137\019'\150\155\153e\232\242uY\003\151@\003\151\013\235\018(\2452K\162\203\134u\217\n.\137\006.\027\214%Q\235e\166\151\013\235\178\013\\\018\013\\6\172K\162\214\203L/\027\214\215\139\013<\193\237\188lXO\176\194\191^\170\187lX_/=\253\004\183\243\178a=\193\n\255z\169\238\178a}\189\244\244\019\220\206\203\134\245\004+\252<\171c\148;\023\128\252\201\189/\027\214\147\163\255\220H\242\218\243\247\013\195\253\251\247\243\185\000L\215\243A\210\019{_6\172K\175\239\245\157\172\239\180\127\1270\022\213\127x\239\023\227\174\187\2382\015=\244P\252\232\163\143&\159\249\204\209\226\011^\254\242\194m\175xE\241\021=\252\236\207\254li=\242\188\219n{E\2413\159\249L\241.\148W\158j\144\008O\171\003i\151\244\214\134]\210\n\2141\215\006n\021\235\138\134\215\173\150\237\167\011\005\159\164\135\202\177R\245=\247\220c?\252\225G\147/}\233K\165\023\189\232E\229\023\254\232O\013\223\127\255\177\221_z\240\200\181\159\255\234\227\251>\247\208\163\223\240\149\007\031{\206\211\190\241\219\190\223\197\149\151,f\246\167k\219\204\127\024\246\133W\013\249\232\023m\169\246K\182P{\013\199\165>\020\016/\188\198\150J\175\177\133\202/\013\140\249W\183$\254\249]-\250\137\251\030<\240\204[nyQ\249\2010\174'\210\176V\220\249\138\166\207\028\209N\201\145SJ\136\136\006B\251\247\011xvq\215]bt\164+\180\003\223\249\206wF\160\213\242\008\158\248\027\030$\134\028\219\031|\244\209kO\1568\241\180\137S\167\190e\207U\251\254\207\242\240\210+\218\174\240\234\014\215^\027\139{\243\1784\222%\198\253W\182\252\001\215q\031h:\247\023\205\180\245\142f'}s\167\157\254V\163\213\248\141V\171\249Zf\250U\017\254e\"\015\208k\208\162.\024q\133\144\166\255\178\016\253\167V\163\241\235\205f\235M\194\244\161\194P\225\181\207\255\193\031\219\241D\027\215\019eX0\128\253|\219m/\025\249\161\031\250wW}\021\163\243\171\255\242\248\190/\222\127\224\250\003\199\167\175?qj\241i\001'z!\222'ff\190ajj\246\153'O\206}\211\244\252\252M\019\167\022\190\245\243_~\2249\247|\238K7\127\249\193C\223\249\208c\199o\253\225\023\031\249\174\023\253\232\209\239\185\253%\199\190\247\153\207:\254\194\027\190\241\230\239\127\2507}\219\015T\134w\254\240\255\246\236\239\250\177\253\191\245\150o\190\233\166\155bt\194\019i`Z\151\025\028\028|\230\200\232\248[\134\203\149\187S\162\015DQ\242_\209\209\127\216\172/\255f\203e\255\201y\255\170N\150\190\132\217>?\203\252\183:/7\026\027?\1419\186Z<o\007\134\137M\205;_\182\214\150\153M\137\153JDR\236\135\017)*HX\211K\"\002p\185\211Ik.sWX\162_\1368\250\147\255\253\007~\236\025wa\138\237\233BeD\244\210\221O\132a\241;\191\244\165\232\182\023\253\219o\247q\252.g\228o\1895\127#\025\148m\229\003L\230\131\134\147\015FQ\252A\137\233o\141p\015\209\007\201\218\191\017\195w{\207\127\205L\127I\222\188\191\211\204\222\215L\027\127\214j\181\223\139\145\253\238\229N\235O\155\205\230\1594\154\205w\180\219\141?\198h}\187\023\186\195X~\203\149W_\249\218\155n\186y'=qW\222a\197\019\147'\191\183Z\171}\127R.?+\142\n\223\144frm\179\213\025O=\213\188\247%'\190\232\156\139!Z^&\015\145d\208/\001H3\204Bl\137\153\160\008d\"\141V\001\005\173\166\0256\030\244L\160\239\209\176)\"\255\005d\163\247\\\177\247Y\207{'\250\002\239z\179>.\021\208\128K\197:\240e]S|#\015\2530\137y\175s\217\247C\169\223\008<\195y\127\163s\254\006\"\254\006fz:\017=\157\153\159f\172\013`c\175\007\246z\241\215\137\247\215\146\2085^\004\163Y\174\"'WzGW\000{\196\211\238LhW\015;SO\219\173M\198\156\200\200\174\029\187\158s\226\212\204w\128w\004\\RE\130\191\222\162\143]\187v\1415\027\205[:\157N\197\154\136\208.\018\017\216\133G\175\227\149(\151EC\005\245.\141+z\175\129N\223W`\132XAd\152\002@\003\227\2104\005\n\006C\\\0192[&~\1501\230\157\218\023\186\184\167\238\197\221\224\226?/\165a1\022\169\209\142+\227\219\216\210\155\160\216k\224\194\013\140J\021\204\030\022\161\232k\1466\146\005\1632@<\139\248\188C\008SB\136\139vPH\247\228\017w$\220\143$N\012\012\152\245\178I4R.\023\127x\207\158\235\183\245\213s)\163\218\006382\242\204F\163~#*b\012\030\149[\197\225\200Z$\145\182+\000\137$p\175g\130\022\232\135\182\255l\200\233{t\168Kz\160\171\153\233\173T\216\246\242O}\234_\171\212\189T\230n\236\">/\149a\1335\149/\012\237h\167\237\215\016<J\175\179\009\134\197\000\193P\216\026\203\134\1533\151q\150e\024\127\167\181\017\185\172\137\236\153\240\015\131Q|OI]eY$+r\157\160\030\141\178\247\142k\181\001{\213\149W>g`t\240f$F\000\003\155\221\023\154\174\188\249\217\207~v\165\144\148n56\025\2052HM\016\144V/%\202\223\160\131<\186i\2163\014\178QD.s\155\210\245g\1761\196\220_S\200\213\004\213\221v\022\255\027\\\180?\247\209/}i\224R-\234M\168\242\018=\152\210\235H\184\127\141\163\141;cm\185\"\243P\137\153y#Ei\214\166\016/!ol||\188X*\255\200\216\216Uc!\225\210=\180Bq.\218IB7C\254\226FU\005\185 \027\003\154\015::\019\148\166\031\234\165\021\202G\161\241~(\175\156^\004\190\\\129\186\148\022`\2281\1489\194$\191\\\161\129W\222r\203\255qI\140\235\146\025\214\183\190\244\165\177dr\003lb\192\1635a\236\"\196\206\136r\228iH\222\252\022\136\168\216\128B{r\131\228\254$\190\250\186k\163B\185t\243\142+w>\231\214[o\181\200d\224R\220\140\029(6`\244\205`\190\151\225\\\017^\170\186\192\250,7\171\2147\164Q\153X\012\015a\197\247j[\171\252\252\205\183\253\219Z\143R\243z\209\011\011\208k\023\198`\131\210\172\238\181\212n\199l\236n\018J\136\187&\212}j\137M\027\173\153\167AG\161\162\155\145\151\245\180\021-\012\015\013\209\192\192\1926\239\221\143,/\211\165\244Zl\173\029`\145\239\018\162A\200\027\196\019\241$X\011*\160\007\n \189\188>(\1883\226\nZw!\205\160<\145\242P\239#+\188\148\159b]\009\188\130\023\158z\235\000\214p=\208\015*\027\2271HY\250\170\"\165?{\177\215\\\151\194\176\004\134%5\1313\024\239\190\193\139+\244\\2t\238\200\192g -\132\229r\129ld\160\172\174\210\176S\236\197W\215\018\130NQ\197\0241480@\149j\149\172a2,T,&+\244\236\029\250H\249\228@'\144\163mc\227|\221\213\215D\198\154\231J\236\158}\137\188\022\250\008\162\136\\\001/\240\173\232\208\024\187Rj\167\029\202/\236\216h\160Z\163j\181L\133BL\132)*\137-Y\140<\133:8\221\238\161\017\148C\141\170R*P1\177Dh\159\166\1317)\024\198\166\016\188\172B\192\187@\149\12921\171H(\134\192\027Ok\192xg5\175\140\227\136\135j\197\248\151v\237\026\249\201\163G\143\230\2117J\209\005]\230\130Jo\\8\008U)\012\212\134\134\006\174\025\029\0276c#\163\012\208\216\2000\013\015\015\209\216\216\024\194\017\026\172\013\172pP\003\234\135wh<\160\004yz\161PP\239C\213Z\149*\149\n\169\210\135\192O1\172\188\129\145\209Q\026\005\255\241m\163jT\132%\022]q\197\021\020\217h\187\165\232\007\027\214\014\018\017\211\197\191\208\251\246zC<\206\204\196\184t\147\162\178{]\227\136\132\026\225=\169V\131\236\149\"U\203E\026\026\172\005\140\012\013\144btx\144\020\170+\197\224@\149Jh\183\193`\"\\\202o\013\148w\015\030u\216\200\210\200\240\008m\219\182\141\202\168c\000\229\2511<\002\2549\134\007\025u\241`\181:\130\205\244kM\\\251A\221\201\163\154\011\190\205\005s\216\128\001<\022G\137\221\021\199\209\176v> @0\1322\188\140*TC\029\165:Zud\230X\1634(J\21733\002O%\148\213N\169b\212+\143b\177\136\017\026\007\148\161\252\000\208(\239R\161\008\143V\164R\018\211\222k\175\193\168/\196Y\150\222d\027n\028\204\180\151\149)\162\023\231\198\250\138\1411\005\182\2142\026\134\169\151t\167\187\194\157u\138\242\024\024\213`X\181J\153\186r\198T*\196T\129\252\253\168\022\146\144\015n\164F\165\198\217\015\245\136\138\\_\240\211\164\134\197l\168\134A7\008\131\173\161\014\213\187\234*\199@\169D9\170\229\018\006h\137\147b\204dq\218O\254wv\238\188\250\150\187VO\232\233|\175KbX/\197\194\189\144\020n0\198\014\166i*i\218\166.R\194\161!9\231B\136\019s\157?\214\200\238\224\242stC\191\134F\141)I\018\245@\020a\020\007\176]\225!\024\189\234\237tk\238\\J\237v\155v\239\222\197\213j\133\156\184QG\238*\0163p\209otr\022\025#\232\220\192\031\239kd\215\n\011qLI\020\1451\006 \178\196\001\006\166\174\131\139}\134\025/#\129\236\002=\229\198$Xk)h\221\229\185;\221\229\201\206e\228\189'\237\216\216F\0203S\132\204\028\130\252Ux\234\234\216\129\011\129\146\174N\157{\1957?\231\150\027\2139\160\152\166#8\247[\235?\247R\155\151\008\011wtf\012\225\2470IbY\024\160\028\1775\196P\146\134\1338\162\012\013\237\199\233\1721\2101\218=\214$\001Y\135\004Jw>E\167\161\019\192\139\201\211\134\016(\029J\174\213j\178c\199N\017\239k$t=\214Y\201\233\245\\X\202}\247\221'd)\195\192\241\006\006\175\220t\224h\168\157\013\157h\0202\0111\140?\007$D\186\014\158\012y\025^]\128\160\189\n\140B\n\000\149\222h\004\232\148>G\183\156H74\134\130\193\194i\162\158\236\172\232\0264\129\014\231\131\206qd\2057\194\024_\255\242\151\191|\231\133\024\023\196\160\139y\133\133{\165R\169\n\209\211\1379\239@\190\144J<:b\179\242\218\000C\030\217]h\\\129\222\009i6\178\186\230\224\171\175\185\154ac\005\151v\246FQT@\166\202\164@\244\226\220\150l\198\214\n3\163\243\005\246\224C\216\207];\178\255}}\\ \145\226\180t,\011d\003\232\020\168X\159\199\208\217\250\180-\190[\208\221*\156\252\"f\158\234\249\026\151Y\223\128\011|\135Z\208\165q\172\219\238kX\188\n\201\016\148\024#0\192{\226>\128\026U\250\021(m\023P\023\202\008<R?@\184\230\134\023\162\128\156\014\188\251\223\219\205\006\197\150\233\170+\247`$K\018'\201\245Y\022\215\192\004\182\015\255\133\200E\186E\140\184\200F\158\185kX\222\195\251\172c\238\161\161\181\1920\2243\001\026B\153ul(\231\145\167\235{\030\2397^M_\139\181uA\203\216;K\142P\0193\023\016\249\201\1648\240\131\183\221v\155\205\249\158Kx\177\013\139\212\1941\159_\001\213\142\244\004\209\014\236E/~\144+\237L\156-\2144{\246\236\209\029\"lZ\174\202\178\214\232\153\232\2073O\172z,\2115V\129w\2410\242\243\228uQ\139\229:\210p\011\140aS\004\240\176a\254\181\209\209\029\231\181\2222[\168\232\156H~\242'\127\018\135K\209\013^h\016\202]1*\143\229\164b\221\008!\129\223\239\199je*\154!\135\252\000\244\151\150\005O\148\145M\225\1361\250`\214(\023\248\194\027d\016fll\027'q\145lR\024rl\174A=Z\001\020\136\216E\186E(\179\028\011\161\173\206\0096(\217Y9\175o\207\233\005T\204\181\016\180\205\018\028\137\178\215#\153\030\212\144\211\212\195\155\025\1761\148eB\198\196d\196`\150`\"\208\159\173>\215\213s\254a\255:c\205\254\031\255\241\031\031S\135\001\166`\130\231\022n\179\005\154\173\146\172.\220I\212c\233\250J\005Ql\149\1999\211\233(T\156\169`\167\147\170\183\146\189{\247J\179\213\172\178\161\235\159\243\156\219U\1903\021;\215<\017kq\198\235=3\140;s\210\233`\163!\155\015\0029\143<\015#\138\1638\200\166\235\199\002\142)\250\017cC\164\153Y\230\176;t\026%\167q\148\131\145\132\247sx`V\229\231\217\184\240\146\159T\135\209-\184\165\254<7\195\2342\222\236\025\022\238T.\215\136\233F\226\238\194\253l\202[\207lSz\207$\128'C\253\208\180\000\140b\001\244lG\145\243a\230p\228\128\206`L\135\216\161\154\130w\178wd\164QD\221\170$\005\162\023\229\206\008b2\227!\018\234\245\190kXy\152\203\181\018j\2549 \138cx\194\0145\150\027491I\143?vp\013\142\031?N\245\2502\153\216R\\,\172\024\151\182N\235\212\176\031\178\174\238\190<F\028\144*\030\175\204\152o\232y-$\159\253\190\152\134\133\250\137\138>\026D\228JT\173\188\017E\236\028nm\2329\144o\137\212\026C\006\184\250\154k\240I\168\018;\231\2465\1552\128\194\210\003\130\011\191\193,\131=\009\1796\157(K\179\011g\186\142\195\131\015>@o\187\227m\186\150\165_\251\245_\163\215\191\254\245k\240\187\191\251\187\244\219\191\253[\244\167\127\250\167t\207=\247\208\204\204,a\195B\234\221\242#\143u,W^s\195\211>\232A7^8\236\161+-\219_\253\209\031\253\209\225\158q\157\181_\187\026Xa}a\017=\177u\228\175\245\222\015\003\024-~\013Cf&\230Uh\166\186\233.\004.[G7S\167\157\005:m\\\007\223\219pb\014^D\"\140\208#T\186.\148\135*D\189\148\"\1757\243\158\020\154\1674i\150bgx%\233\225j\028\199{\154ik\187\166\003\012\\\232\013\155\194\226D(\0033\031Y\027\248u;\018*\198\026'$\224\2250%1\131\n\241\173N\149\025\206\250\180\029\234\173\030|\224\193`0\007\015\029\164ex\166\217\1859\234\199\244\2444\0298p\128>\246\177\143\211\157\239\188\147\222\252\2307\129\254\019\212l4\169T*Q\134uW\218A/A\014\240[W\135\000\000\016\000IDAT\213/\027&\133\242\135H\200\239N\159\026W@\229\004\002\131\014\249\238\164T\253\222\173\238\018\013]\156\139\149\205\183|\203\183\196\152\169\158\006\239:\000A\243{\197\016\224)H\145b$k\008\002-\182\006\204L\232xrX\023h\006\16602\198\146*\193\1712D\130qi\249\028\1851i\168e\250\129\147\127\194\194'\240\171\214j\188}\251\014L%\237A\203f/>\195D\253\180\023\026\183\"\206\226\028K\249\132:\189#\017O\0302k(\008\029\140D\215?\026\1838\025w\1609\027\148Vy*\2128\194\215\1358\161\008\235)\003}\245\131\217\1445\0220\196\204\244\232\163\143\210\159\220\249'\244\238\247\188\155\022\022\022(\198\014Y\245dq\190\199\006\003\021:U\1892s\1607\008\181\190\028\222\139\238\164\0013$d\127\1778<\188\165\131S\163\194^\012\168\139\204\178,\129A\\\229}\166\211\013;\231\000O\014\194+ $>\237\164A\217\204L\198\024\194\178i\013\186\029\226I/m\156\210\196P\160.P\139\165\"\025(\132\012\007\030\168/\132\130\206\203\193\220U\016s\030\026\1443\169\199\002\015\185n\239up}\\\022\230\189\163\163\163\249\002\158\181\190\011\004\166\013\202L\207\176T\030\157\n=<\167\135\241d\1441C\008\025\208n&\239\213\201uk\020\024\220\153\160\029\159\137#\152(\190\139\022`\0281\025\219\237:c\208\190>Xc\136y\1819j\136\202\251\159\255\249S\244\190\247\189\143\022\235Kd`\\\234\193\164O\006\0079\021y\127`\027I\001\180zA\226\167\199\020\189\244\005/xA\161\151\186ZQ/!\015L\030\185\208\016\134%ss\173\193\163\199\142?\227\240\177\019\201\145c\199i#\156\152<I\019S\2114y\242\020M\157\154A\181*\130\161\188\145\214\024,L\151\233\238\187\239\166w\189\235]\244\030\140\180?\135B\254\234\175\255\138>\240\129\015\208\137\019St\252\248\004\029>z\156\014\0299\022B\141\2318z\252\004\245c~a\145\026\173\014\225\224\146J\197\"\239\222\185\011\211a\156\024\230\235\155\214\150!\128\222\208\153\006\023\006\137\188\131uy6j8\024P\190oZ\009\211\161\161\185\133%\180\255dW7G'\232\232\177\009:v|rS\204/\214\169\137]\173z=\029\156j$^\141\000\030]\013W\235\202\161\2103\175\237k\165W\239$0\236{\239\189\151\254\219\223\253\029MNM\210\244\236\\\208\159\234P\251\163\142\1692\23534\229\213\007e\170\156K\168\235ec\187v]\189\127\255~M\235#Y\027\213^]\155r\001o'\166g\135&\166\230vMO/\241\201\233%\154\152\156\163\201\233\133585\179DS'\231i\242\228,\205\204.\209\226B\157\218\1734\212\026<\016:\165\131\245\208\167>\2439\250\167\143\127\002k\133{\232C\127\247\247\244\215w\223E\127\005<\252\240\191t\141\235\1964F_\147N\205\212\215\224\196\196,\245c\226\212<-\183Z\228\164\171\135k\175\185J\127\\'j\183[{\221\002\233\002^\235\238fj\236\252\016\202\199\148\160\187\2013s\240\026\240\222$\136;x\164$)R\1502\029\1598I\135\143L\209\177\201\025::q*\132\026?>5K\25381=G\138\153\185%\1707 ?\214F\204L\133bL\014\006k\2411\208\232YV\159\188\232tRO\166\134\148\131\153\003ER(Q\177T\161\255\241\201O\210C\015=Da\128O\207\210\228)\21233G3\232\135\022\0128M\157\206*\212\206\210\0005fE\138)\028`/fO\154\241\203ny\209\139\206\248\027\214&\212z\017\030\247\220s\143\245\198\238KJ\149\161\202\192\000\013\141\140\242\200\2166\170\013\142v14L5\160\\\029\160b\165F\197r\133\n\1652zAE\128\199\234\243\025'O\158$]\180[\172\021\212\213\199\216b\023p^\163\138To\229@\171\188TQ\213\129!:\019\180\030'L\173V\1472(ghh\136*\1492:>\218\030\021\221\238\139\208\244\021\022\014\199X\240X\142\217\016\228F\192d\173%k\"t\150\163%\028\017\212\151;\161\205\229\202P\208\199\208\200\024)\006\135Gi\000\250Q\212\006\135\168Z\027\012 \182\228\201\144\026\167\136\0163\195\227&\152J\153\162\200\194\145!\0217m\241ZZ\170\211c\143\031$\237\007\213ayp\004\006W#\027\227h\002<\160*<7\188a\161\134\172I\n\157\150\191}\249\248\194\213\027R\245\018M/\188\144\000\021\018}ez:&\145}\197R\169Z*\149\165T.I\009\187\016\132\020\160\241\028\197bP\142\181Q\168\215\131\131\130\224\1734\225\208\225\195\212l4H\023\167j\\q\020\019:\138\160EZX\\$\172\141\240ay\152\202\149J\151w\185\180i\200\204aM\162|\213\131\012\014\014\210\149W^\137\179\204h\128\188\217w\251\237\183\199t\145.\235\"\207\198d\214\024\024\128\130\161\018\031\184\171\236\250\211\014j\220\009\022\222\181Z\141\020e\024\249**\161Me\012\186\028\022\235!\1316\008\1662\172Y\197\152\232$\179\249rd\205\215\176X<\005\230-f(\016/\204L\204Z\239\230\160\200\208\193C\135\130\\\149r\153t#\160\199\017\170_6\012v\202(\004\027>\212k-\213\235\219\231\151\234?\129S\231M\189\150\217\176\2449&\234|\187=-\023\133\232\218\200F\009\196c\204\255\220\210)\008\147\131v(\148\130E\188#f\228\130\191\195\130\222\195\165#z\218\173[\230\014\220r\004\165\170B-\022\236\198X(C\130\215Q\131\204\156\011\229ta{&XcB\185(\238N!\145M\248\138+\174\128\016R\202\188\2197M\148\128\017\222I\129\232y\221h:\1451\169\176\224\139R\031\1394\205\176q\200 wW^\195\134\212\003k\155\008W\138\211yE\150\166\228\178,@\245\"\240N\nk\0121\171\129\138\160\205\238\186k\175\249\226\013\215\239{E\187\157\253\152\176}%X\188\003\217\247\131\168\009\250p#m\211\219\026C'ON\209\227\143?J\022F\230\2106\145KQ\\\200\026\027\202\161\013!\204\031\130\181\023\024\171\030\217a}\007\226\130\203\220\015\239\170\238\220\149\211\172\015\205\250\132\243y\135aI\\\171\0139\2417\162\246\216C)\ncOg\159Bya-\133\017\200\204\164\222(\178\150\180\003\2085\212jvp\1687\183\"\134\133q\233b\213\163qp\2534\139\003\191\229\229:\148`\208>Fu\178\014\030\239\171PF\204\160\243]\216$\162\157{v\235\161a\204D\251hz\185\n\0265\012\005\162\231u\131\021Q\199\224\011\008\009\166Bf\131:\181M\204\150\152y\005a\128\161s\242\193\192\220\205[_\171@?\n=.1\208\163\026#\026\198\229j9\187\237\197?t\252\005/\184\249\129\165\249\137\0156\172\255\207\153\243?\141\188?!\166I\229#\1844\220\008QT \029\180G\142\028!\143\190\176\198\160\168`\003(d\016\207\203hK\024:W\163\234\166\153\016Xc(\197\160fc\182\015\012\014\254\240\013\155\236\016\187\212\161\200\133=\208\149c\237Vk\251\133q!\154\159\159\167\019\216\217\1692\153\2494v\200\023([4#\195(\215\240L\208\017\166\188\020\030\029\218\196\238G\207\178FGF,^\175\245\017\015\159\169\252\185\228\153\014cHu=\022\2506\200\024\202\203:5\175\127\015D[{di\022\197ilt0\223w\223}\217}\031\251\216\210\167\239\253\232\151\151}\251\183\152\205\239\018\243Q\229\180\166~M\232\193a\157\169\003y\014\007\171\013\172\249z\201!0\144\139\001\"\149W\017\146\131\225\129_\008\145\194L\004\167&\186P}\137\1577\163\144\005I\180\2302k\222\206\243\005\187\1408)\020n@\163\134E`\235bXP\149jVz#O\208\139\138\254*\004\221\192\012\194^\"\179\161v\187M\141f\131\146$!\135\017\213\203\"F\0303;\024\202\172\023\223\240(\1408\026\011\147\206\235\008\161 m\021:\234\2243H=\008\138\144\026\216\224\224 o\223\177\003\222\210\142\0099\253\252\164B(\242\234\206+\140\"\231\1378\131\156t\250\213U\181\202 AN\134\156\167S\157\158b\136Y[\016\150\002\220\233t\162,K\213\176ry\131\154\239\187\247^\236\143\211?\183\204o\143\172\153c\139r\128\182[\193\134)\128\013\169\014&''i\017\235\213\245\245\137\239\234.O\023\244Q\030_\031zc\175(\013\212n\217\185\193\207l\153\245\196\231\248\030~\162\225\248q\023K\150]#N\255\196N\224\160\141\013\145\173<\152U\201\221\"G\143\030\197\014\174\021\138\169\225\132\008\030h n\154\175V*\239b\162{3\231RM\006\206xk!\131\181\131\194\193\133\235\244T\173V\004\235,iw\210\154%\222\247\194\023\190\240\162,\224u*d\024?\234\020\132\004\251!\146~\021k\\qF\1457\204\212DaClbkmG\245\174\n\235\007\193{-\250\212\191\159\136?JD\153\202\129p\195;\197\000\158\157\155]\147\199\012\205\174IY}1ZS\239\2130+!\204\157\176\001r/\190\206UN\251mj\211\163=\223\160[]\149*q\018=]\196\023<\009\011\019\171R\005\145\245\140E2\018\204\022\"\221\162\196:\200\129\030\225\244\244\020\190\129-\0183S\005\187\163U:\198\142\200,\177\225O\022\139\165\175H\230Rp\192\141!FZ~3\016\161\012\214\021\029Rq\146$&l0xl\219\008G\137)x\177\251\136F\nD\196D\001t\190\023\1355\02291`e\013zVe\234r\011\158@E\237\190\174>5\237\012`\006\175Uj\198\021\225\202\251\173?\019\186P\194\230$\244\011\227\178Xoa\253d,\009\128r\164\136-S\004\249tIp\234\212)J03h)\133\230k\168\240p\190\014`\213-\228\243\2260P\186U\228t\218\201\134\2537\183\027\173+\180L?r\001\251\211\206%\030FN\209\250\193,\243\251D\196\158K\225\156\022\229B\163u\026\212\029a\132\029\1566L\207\178\148\006\249\234\159\153\132\150Z\157\236\136\243\217\002\210C2B\220\218\140U\176\024\234\130\200pW\025 B\029&x\195\012\235\140]\187v\211\224\208P\130\244}m\219\169!TB\005\162\231w[\024\022\1407C\233\192G\215t\014ui\1364R\003\215\240B\000EXxF\222\140\007N\215][\178\251\188\161/A\022\215\167\164\149\"\204L*K\027\235\205\012\187V/\018\222W\008\016\2094Q\239\1288\233\224G\200\000\206|\200\19285\013\165\212\182\006\161\228\219n\186\233\182bo\173\021\200\140\210^\008\148Y\165:\188\007GM\163Q\028\245\177\002kt0\236\\\253\019\009\132\015 \1311\128<P\234;\193\161\234\001\166a\166&\214VGt\225\030i\127c\022\241\002*\130A0\026c\133-\159`\159\206e\157\244\144'i0\163\013\030\015\031B\"\013\029\163\205\171 \200@\184\160d<)|kcf\028\193\140\243\224\224\000\219\200\\\197Y{4d\158\255C\005e,~T\226p\174\160mS/\149\233qK\239X\133\153I\141,\000\211\178\131GP\185\206\004\021\137\217\016\027-\171\148dp\177\166o\000\149\131|\189>g\132>\205\134\155Xk\009J\0093\019\243*\140\177\180\140\179B\029\204*+3\175\244\145\014j\233\025\149H`\185R\149\202n\140!\128E<g\226K^\252\0154\171~\224\134\027n\224\156\208\228\145\243\013_\250\210\151\198\226\253\013V\236\144\008f\001Zu\255\202\211\172\149K\147N\131@xf\238.\220\151\151\131\002ld\201X\019\226\189\002\025\011\029\153od\013\159f\143\"\190`\133\180!\210\203\015\129\009\207\141\031\"\030[e\140y\212W\196\007\237\221{\174\160N\187=\236\188\\\139\131R-\170\2526.\188\133Tk\173\136\248\021\143\005\011\135!e\161\195\244\215\231\013F:Cpf\166\240~\022\229\128\180\191V\214\023<\"k`e\250\178\009>\251\217\207\226p\138\239'\225y\017\181)F\177Ubf&c\012\006r\157\178\172M*\0063\0079A\143\001\186\182\015\169w\169\162\029\250\215\128\150\185G\239\160O\231\175J<]\251\200#\143(I\160Ve\134\200y<t\026d\231\134\146\004\163\190X0I))p\196`\137\029 \158\216u\233\147 \184_ao\152(2Dz.S\192g\026\253}\195\172\221\162\008\211\223\145\195G\168\213\\\014\249\214\152|\254\023(A\231\216\148\152\143\150S\219I\006*M\231\178\134\026^\132\222\138\1924\007\138\209*\012Uq\186\156\181\177\190\130w xK\129Oiw2]\191\201\142\237\219\161GW\019rXg\133\131\210\0219\207'\210\194T\024\199Qh,\214Aa\160\008\169\157y\196\155\240\1501\228)\162]\017\165YgM\021jD\235\161\004\133\200\134\223 7h\163\168\239g6\154~\022\136\247\238\176%\158T\158\228e\181\195a\016\006\208\242\179\248\016\013\154\192\191\140o\137\154\230\224]\161\020\140\009\001\024\134\231\003\160o\202tZ\135\030\163BB\213j\149\244\203J!I\168\144\020k\165\168\244\130k\159\243C%\234^[\018\178Kz\2503\252(r\139[\003\240\137\207\168T\007\146\237\219\198h\160V\225\001|\166\024\172V\169Z\171\208\248\232\008\141\143\173b\020\239\219F\199h\012\223\198F\134\176\169\232\1819\195\153\212\028\206\176pF\181R\147\199t\017Y\012s\164\008fJ\004\135\172=\149e\179\157e\017\127\180Z\169\249\161\161\001\001\240\137g0`tt\024\159|\134il|$\160Z-S\130\1983s\191~\009\138\231={v\243\200\232pb\136\2475\026\141\"\248s\015\008\206\253\182m\248Pb\181$\201Kw\251\212\147\026\006\163\151U>m\247\240@\141\006\006\1704:<\180\006\219\199G\169\031\144\143\162\168\235\205\161\015\129Q\216\012\031\141r\254\027\132\1304\150\200\205\011\203\163DA\030\218\236\026\192w\221\225\225\017\212\001\019CI\245^\132\001Hb6+\130\182\024\026\029\025\165\225\145\017\174V\202<P.\021\007\170\181\239\190\174Z\169\232\210H\011n^Zs\207\012\214l\159\182\0061\146\174\172\020\139f\176Z\011V\\\194\183\192b\169@\229B\145\202\197\008a\178\138b\210\029!\008-\161%85\136\012aJj\210\169\169Ir0&fV\214\196\140\012b\1292\025^k\025\157s\228#\207~v\186T\168/\014\013V\030)\151\163N\169\020\161\206Hz\161\198\187\192\168*\001\0303\147\247i\024m\212\187\180\179\245\216a\247\158=dm\028\195h\207\253G\149{\188\250\131N\146\169\183R\195ZIvXc\009\006\015\179\144\181\134\006\007\007\241\141\176B\149Z\137\202\229\152\138\005K\229\004(\025*\003\165\162\161UD\020\195\236;\248\236\227\\F\198\218\021\190g\136\176\230-8\215\128\222\014D\150Sk\012!.\214\168>5\151\244=D\226$\130Q1<h\027\186OC\154>t\185\170\128n\196\163\191\206\000\000\016\000IDATH\161i9,\250\167Z.\210 \006m\025\253[,FR,\242\181\133\026o\135a\161S\193?'>\159\240\174\187\2382\150h\175a3\226\189\023,\250\224\188\028X\249\021`\013\019\140\166\211n\134\176\141\005z\167\211\198\238l9,\030=\148\014b\234z\1729bf}]\001\227\210\023&\158%q\147\180\127\191\223\182{\183K\146\194<9\239\210\172-\000\142\019Z\001m\212\163h\181\235XC,#\173C\186\128V\030P.\214\017\030\016|BJ)\194G\240\177\1771\188\211\158$)nS\026\128\129\243\186m\211\n\017\022r\024\0129\003\159O-\204d\140!6=\246\176AI\029>\211\181C\167\234r@\209n,S\142&\150\005\1384\237\016\138\006\02913\216\228Lh\163\0112`gc-\214\213\164\167\240m\148\209\180@\139\226!\204\031\186xO\179\020zRtH\141\137H\251/\167X\027\230\187l\027E\020\214\137\0240\198\008\216\250\138\141\248\217\250?b\192\184\216\172-\182\229\183\160\157={\246$\222\240\211\028\249\170\030\184SD\162\149\017\163\243\224%\188\211u\196\233B\234\\\237\176\014c\014lH\141\171\209l\134O9\204L\006\128\164\164\023F\187\024c=\026t4\147hQ\211\238\251\251\191\207\166ON\030owZ-\193\156/.c\031<\147:\011\173\175\011\149%B\011u\029\199\232`\002\148\030\006\0096\234=\134y\207\174+\160t\030\172\187\198\222W\188\226\021\0172\206\251\182\182\137\246\155,R\165\163\013)\166we\198\140vzL\197\240^^\229\197`B\187\008}\162\217\001\030]\177\030!\003\015c\186e\149^\196\024]\155\"\249\140\247c\031\249H\198\226\143\163*\2538\205z\229\005\130Q\192x\012\160\186\176d(V\023A\020\188V\n=9\204\028.\019\012\147.\1560\169\204\154\238\131!v083\130\222Y!.+\225\229\230\2414-\235\238\208\128\215y\221j\149\174Z-\146\208^0H\000h\143\020\136v;\246L\150\015\162p\171\176\134\153\230u}\005\129\1731\196\012\152\030+PA9)l\245p\193-6\240\170\155\134\212\139\127\164P*\224<\011=F\144\002\025\167\223*\199j\170\214\165\240`\168! :\029&Q\161\\\136\226}\135\154\205u\237X-\187\149\152\197\174\016\14684\007\198\218-amD\204\221NA}\221D<\213H\016\156\207\205\134yU9\027s\208\2501t\2054*o)\009\234\2144\141\006\003\209H\181R%5R8~\216\196Z]i\2549\129\195o\234\2224(\165\242\248\2488\155s*\220G\012\195\146\001I\134\144t#\017't\158\151\215\230c\237p\242\228IL\143-2\214\018\155\158\222\208\031\198\0261\150R\138\204\145\229\229eu\129\152\013\247\243H\169\188\216Z^\247\021\245\220e`|\218al2\018f\179\1833?_\234\177X\233\132\222\251\150\130F\020\0091g\204=\249Q\138\217\162#\025\016\188]\200\173]e\008\172W\153o\206.\208x\177\139\214\154\166\177\150\140\237\"/b\141\161!l\028\138\197\004F\149A>x{\140\222<_\135k?\242\244\213P\013Q\209MA\235\244e\156\018\030\255\228'?\233M7\249\252\158\222\198c\024\009\186g\135`p\153\17896\171A\188@YL\243ss\152\231\131\221\172\1442.\240\199\224\230\006V.\1351\186\210<si\169\209\232\180;\019x\023\224\188\239j\173J\149J\005\159\143\253\190Rf\007\193H\249\133\142A|\171w\160/\180\219X\003\232\153\000\020\209+\009\249{\177n\160\222R\161\233\138n\234\150\158*\023\0081'\225\185\149;\193\170\022\133\150\160\198pk\025\129\"U\231\026\175V*0\184\174\009\232\210$O\215\188s\005\020\192@\145\153o\188\229\150[`\182\231\202\161G\127\215]\015\197\222\203\141\1964\140$\200O\224\139\216&\183@\215\253\200\201\024\222iii\137\142\227\196\029B\133d\013\021\160\023\013\013s\0298\172\159+\002\001\030i\186\184\016[\2510\150\002\176\198\174r\144L\186\006\232G\006\130~\128'\129W\024\008\186p\173V\1718v\184\002\014\209\236\232\248t\151\2428\127\012\145\177FGn8\226p.\195\249U{\013;\198@2\170\1735\169\155\191`T\145\"\167\128\026\137\013\159Q\2159m\022\197\030\210\180P'\154\173%\13708)\138#\181~\138\139\00520\001d\018s\151\165\026W?\0286\025]d\2282x6\200\175\249\170q\133\150\005\1800\011S\145\196|Sgd\164\160y\185\028[\013u\141\195\131Os1\184]\139\001PR\198\128\222\132\199\150\2241\005*\180aM,\220u*Lp\222\180\161\016B\211\1538\2531\220\149l\148s\226\253\140\247\153C\157\"\018\158+\249\155E\212[(\164\167 \156\147\201\224\224\1280\155\001\155\020\174\199\009|\188Y\217\179\165GQ\029|x\141\217@\170P\204\195\192\181N}\209\180\028\030\139\249s\001\150\147P\187r9#\130\012Q\2300\155q\202\188*Sh;lL\013lhh\184\219W\208\133\218\170\1603\207\200\181/S\219\210\015m\1318_\192z\237\1982sr>\134\021\132\0304\166J\196\223\128\134&\212\189\182\210`\234\023F\227\025vN\2349\020\186\139\130\193\016\020\017\160q\176vBr\196\166RG<\212\161\235\187\251\238\187/[j,Oy\145\182\242\017(K\001\154s\190u\157U(\022\138\134d\239\2444i{\180\030\1979\241\138q$\006\133f\132\237(\235\218\202\027Q\133\007@>(\2534~\130\206\220\018\008\222B!\178e\185,6\019\140\237\180\2341\135\n \"T,\022i\199\142\237\164qMc\134\228\136\200:y\212$\021\200\234\222\186\014St\223P\222\247\003]%W\196\013>/\195R\143%\236\162A/~/vA\022u\172m\172@\200~\128@o5\128\016\246\009\175#G\127\162\161\213j\146n\2115_!\1844d\014#\238\240\242\178k\234{\014\024\023&\195\133\1351J\022\208a\236`~\n\234\175W\227y\129M\1944\203x\251\246\237T*\149\019\012\240}\229\2422\006\012Z\133\017\179I\1453&\163\207\194T\152\019AGA\241\222k\007\1321\025\178\180y\"Y\136\235\195k\193\179\192\1855\172\181\216f\008\253\145Zk\136\177[\147Uc\236\214+aJ\028\030\030\129lBl\002\249f\1886L\151^\031\230\153\185\252N|\209\023]d\242\140s\009\209\169\024\147r\021\137\027\021\231\016\164$8\163\201\240M.\195\156\172H\161\132\245\200DH\211\0281\230xF\\\136\172\165\019\147\019\212\193\217\137\170\141\153\137\185\011\131\1477\204\239\029&:25\144b-\021:|E\212\218\208\240,\140\177!\224k\152\161\159\136<\155\030o\143\205@F\025\220\188\023\236\202\008\254\168\015\132\184\"\2032\029\189\188m\219v\203\196\21552\171;]\173\131\245q.X\\\140\197X\018\136\130\239\163D\173\006NG\0288`B\210u\149%\166N\218\162\012\231{\014\222\199\145P\222!\004y\012GdML\026\1380A%!\030\222\193C\219\201LH\211'\248\158\229.\136\139H\\\0093!\163n\244\025\017\188*A\175t\213UWk\187I\219\175p\168,\200\002J\223\003\145\013\134\167\245\130\015)\028\006\176\246\175\202\174P\221*T\198\000\138S\211\170\1769\139l\027fc\213\159\136\163\027\188\243\131\196^ \019,\132\224q\nd\013\020\131\005!\179!\206A\017\177\002\239\202\016\229H\189W\132\015\207\205f#\252M\001M\183\214h\016\192\184\208 .WK\203\216\177\028~\236#\213,d\160y\189\144\210z\179Y_\170O'X\155y|\024\211t\020#\133\197!\165Mb\002\015R\165)4\190\017\202\1652m\219\182\141\210\204\143\150\172\189R\007\142\242:W\196\241\1620\233q\003,f]a\149I\161\030Z\195\\\014X\009\145\137\000\131AA\024\020B\232;0\128.\140%8:\210\206TvZN\195\173\"5\1560Q\013F\138\234$\244\145~\030\"2\180s\231.\170\148\171$\161O\012\025V\025\128u\204=\247%\244f\000fK\130\140\012\007\168\0222*8\\:6\185\153%\206C\250\190\130g\143\2344\200\165R)\241,\215\128wBlY\224.:\153\167:>A\232O%N\207\204\133\223\1809\133\175\231+\152\155!\141/c\202[\\\174\147\134\029\028\1366\150[t\234\212\028\025\140\014\006\192\138\020h\143\178\197\134\185\179$\222\224\211\196\221\234\208\130r\008\151v\254\196\196\220\194\201\217S\015\159<5\221\153\158\153\161\1473\167h\230\212,\205\205\206\211\252\220\002-\204/R\007\030)\243\158<\244\154a\004\184u\240\2003\214\200\238\221\187\165PLjl\237\190\207\127~&F\021\231y\0272\208*\132\015\134\1463\241lH\184\219!\141f\027\178-\145\254\250\2524t5\013\153s\204\206/\208\252R\157\022\151\155\001M\204\002),M;SA\208N\206\243\012a\208\019j\027\"\142\224\177\152\024u\231\024\223\182\131\182o\219E\179AGKTo\180\168\141\025G\249\137xR\144~\201\232M\213\158\137<\025\n\161z`5B\188g\169\011}\170\253\n\200\244\236\140\204/,M\206-\212;P\129\178\219:\208\161bLe\144\153\158\001\1926=E6!\029\009\019S\211t\228\216\009:z\252X\192\177c\199h\005GO\244\226'\232\240\225\195\164?\219>19I\013\236\008\023\022\230\131\000\198\218\016\246?\162(\158p\228\230zihb/\022\130\185t~~q\234\177\131\135\178\163\199N\200\145\163\199\229\208\145#\164\127\199\225\216\137I:11A\186~\171\2278#\133\129\009\140K=e?\212{\186,c|\173\231\161\193\193\"\244\181\143h\182\000\246Z\151\002\209\173\223\204\232\153u\228\012\163\210$\237\156\227\019\147t\240\240qz\236\224\017:p\232\024\029T\028>B\007{x\236\241\131\244\248\129\195\200;\028\210&O\158\n\191\244\208\238`\226\017F\167\139\178:\027 \247\237\198\026\187\019}Tf\008\005`\201m\200\129\199\142\029;\169\209n\211\161#G\129cX\138L\209,\006\161\254\253\134\176F\221\148\187!\019%\240\236i\024\196\208;d\004\143C=\028<\154\206\204\204\252\207&-\181\206\217\176\180N\137x\004\205\219\1418[L}\153\203hzf\150\166O\206P\171\211&\027\023\020\148`\138\137\146\"\005\020\146\0162Y\138#\244\155\024J@wbr\138Ti:\026\008\023sD]\024bc\225d\220anK\190#D\181 \"\n?\178\131\157\164#\147\156*\150jiT(\018\217\008g3%\210\250\005#T\008\138\132'\1415\221X2\204\196f-bL\151\153s4<2L\181\218@\"\158\175\183\182SC-Z\151\002\209\173\222\227J\168c\026m`|4\206\208\145\002OE\196h\247\204\236\012MM\207\208\220\194\"\228\136\169P,S\001\211Q?Tgq\177D1\244f0\157\167\144-\195\186#\133\007\201\224]i\139\215\173\183N\199\025\241\021D\\.\020\nd\177c\213\190\185\238\218}\180\239iO\015\245c\249@\012\221tRO)\214\196\022\014Bu\145\193{9\212\219E\138\1698E\190\011\208\031\023\159_X\160\147S\167h~a\137:(G\198\138\137bI\n\197N\177\\9Rm\238I\013\157\227\021\254FCf \025\141hQ\143\158\200T0\192C}\195\163\2274<<\026\254.Am`\136\006\007\135iph\144\0065\028\028$\253\249\159\161\161\017\132C\164k\027\253\021\164\012\134i\204\170(\240,\194\024e$\148\1781G\172\197|\169\149\017*\160\213\235\149\175|e'.\020\030)U\006\022F\199\183\241\142]{hhd\148\134F\135\187\128\177\020\177\173\142b\024\171\026\020\243j\225\190\152\174\209j\181\026\237\218\181\155\189\151\1712\172\181\232<\174$Y\1283d\129\220]\249\193\003m\193\147\008\019\0126\018\004O\209\161(\142\131~\134\160\135 \239\2008\013\005@\246\1451\196\1613\200>\002=\170\145%\133\018\153\158~D6nC\168\164\251P\002\142\162\241Bd\162\235t\252v\\\198\141v\011\007\193{\232\025\223\244L\026\221\182\029u\140\210\224\2406\170\013\143Se`\144B\029\017\214\164\164\253\000\160`\151\221\218\167\137,>>\187\208\142R\169J;\182\239\164\209\241q\240\028\231\161\209\145\249b\185\240\200\023\190\240\254s2,\021\152\234\181Z\130\186\247\193'W\1604A\139\197\137\192\1703\130V\225\141\018b\219\021LT\009\198\018\018\136B\199Z\242l\240\026!$j\165\025\214W3\2280Bb(\155\214_,\024d\173\195\199\006\007Sd\169\247P \186z\179\177S\198\196\203\169\019j\131\031\028T\232\192<\212Nd\230\213\002\027\196R\156\165u:\029\030\168\2130\205\2430\199t!?\170\236X\219\220\171'\131\183\129\219%\007o#\226\161\159\152J\149\026\021\146\018<\128`\239\195\196\174\007\207D\026G\200\128\234\207\026\232\011:\139l\002\142\006\216\218\029\015$\181\168\152<-J\226\196\137\016\206\234\232\155\191\245\219h\219\248\014\1942\019\187A\161\184P$\178\232\011cI@\227\213\251\172c\0151B_\245'gh\135:\147\002\218`\"\200\133\242\234\253\208\005\019\237e9\164\180[\151\148\194\244\195U\1622\164x\026\140H\167\013n\183RN\177\136\019\157zP\001\193\162\025\202P\230\014\130\170\192\"L\2269,\160Ux/\130\198\185\176.\203=\022\145!'>4\130q\161\028c\236/\163\241\135\031\185\251\238L\249m\008\235[\"nN\249\026\212\171a\014\237LR\185\192{\195\178HTw\159\193 \025\181m\219\190\141\170\003\003U\027%Xg\0174\006\002Z\235%\233,\151\242\233'\129\158\008m!\031\218\236C\155\0133Yk\208\185\1580\227\144\202\025\224\136<z]\245\182\002\024$3\147A\219\180\028\225Jq\150\142`\253\205HP  \233\136\191\162\185\220\188\014\252y\223\190\167\241s\191\243V\186\230\218k\137-\006:(\140\001)x\187\014\198,\136\144D\172i\026\233\135z.EO\135\170[\230.\015\002=<<\132\006/\231;\236\233\1716k\204h\241s1,\221\017J\161S\0262\194O'\130\169\131C\012A\013sP\024^\177\174p\024\137\030\179\129#6\002E\245\160\138\133\129\169\240\170\232(\142\169\137\133\2514\214\028\198DA\249D\134T\129d!\022\142\216$\182\011\145\229\019\224+\192i76\018<7\179\180\216j\180\031\137m\1462\140\151\161\132\028\202\015R\016\022\000DlC\029\030;Q\143\129\224\224%\021V\229G}\214\024\030\026\026\226\024\243\"3\239m4\226\"\0171\157\195U(\020\224\241\208h\148\137cK)\234\n\006\163\029\008\131\241\008\2170\009:R\013\007\251iP\2505`F\219\145\162:B@\144\005:td\172\213W}\183\205\230|\158\1318*\000\000\016\000IDATn\244\154\1662j\223\004h\194\015\254\224\255]\173\150k\183\236\190\226\202\237\223\243\130\239\163oy\246\183\203\232\21685\177#W\190\n\173\191\131\245p1\137(FW\170\030\"\212\161y+\240\210\245\168\208\235J\026\250Q\144\238\224\004\028A.Bs:\153 \173Q0\242\021c\150pxG\232I\149\228\028\224\216\239q\"\227\162\021\000\231P4\144B\000R\232K\189^'\151eX\196'\1700\138\176X5\204\196\016\214\226p\020*>\214q\180\008Z$\225I\154\181\002\210k,\025lc\029u\156D\178NG\127\135\149D\211\003`d:%2\020g\140\133\151\212N\0129x\128;\025\020\235\178V\003\128MQ\173ZI\188\184}mN\243\005<h\183~\195\241e\132\199\214K\156\153R\160cfC\170\023\1438\166m;?WO\242R\183\223~\151y\207{\222S\2487\207\127~\229\223|\251\243w\252\229\223}\244Y\207\250\206g\255\212\179\191\229\217\255\215\173\223\245\252\202\213W_\203\197B\141[mx&\234\1829/\171\161`V\129b\008U\016\235C\019W\144\235G\203\173$\018\172\141<\190nS\247b\003\225\1725S\156$_\252\190\239\251\190\014\006<4\223\205\220\210\243\195\031\254pb\153o\132\222\134P\160\215\129\232,\006\144\208\1895\174\160p\250\220M[}\170\162\244\013\178\208\252\252|\248\250\207\006\163\024J\211\244\028xM\137\233`\211/\215!h\248\025,\132aT\230\161\210\206\207\187l\177\217\152i\167\157L\141G\211\250!\234%\152i\163:\148\206\193s\137W\175\234\177\238)\208\224\224\016Y\027\237)\023\138\219\232|.(\135\153\207\167\228\134e$\151\159\153=\140\000JO\146Br\245?}\242+{?\250\201/=\227\165\255\247\246\239\029\217\185\247g\170.y\237\240\224\224;\163\164\252\151\163\163c\175\027\027\031\187\177R\173\154\020\222\017\186\193\140\130\221\029\198\028\156OXn\168q(\188O1\184$\244\1491\235\012\168'\145\246Y\215\015\247\018\016\228\239\240Z\226\"\202L\020\221g\">\130,\189\183lX\161C\177\163K\132\228\026\241\146\1602\006\148\201\n\244]G\149V\170\208\012M\235\135\199\148\160\233\138\198\2422\233\026\167\1413\149\012\158K\145f\025\006\145\023\239]\2342w\252Y\207z\022\221t\219m\197k\159\243\156\210\181\215^[\162\241\027\202\2277\220P\190\226\223<\191\162\160\017*DN\142@;uL?\144\009G\183p\211\210\131N?\214\024\178\198`-\227@\134\022\192\133\011\022\213\n\215S\172\004\227r\\\173Uu\194\030tig\239M\231\248\163\202\167N\021Q-\163<\134\1336p\011@\001\200\132\165CO\222\211\223\209\233\214\016\236J\233\2160o\027\025\030\249]\027\241\223\226\168\228o0\016\238\028\030\026\254/\152\194\127\001\181\190\176X(^\239S?\216\1938\019X\145\2346I\018\138\139\005\148G\219a\168\178\006H\019\031$\213\169\153\169\027\215\004\001C\013U\135\0267J\007\189Q\160\001\029\028\n\212&\016n\129\012\127\188>\153,(\189\194\232c\011\008\231FiZ\027\004\2373\193\168\192B\004\132\161\169\141.\020c\234VH\148a\148\008Nm\225\182\145\182\246VZ]{\192\128pv4B7\223|3}\199\205\223\017\240\220\231>\151\190\243\185\207\229\231~\199w\240\205\223\254\157\209w\220\252\157\223\246\194\231\189\240Uc\\y\2055\195W\252\170\173\238z\237p\137_[\227\161_\175&\209\235\018K\255y|h`\127\165V~q\196Rvi\187;\242 \155\026\182\0022\1345D\154f\240\248\232@\136\131l<7\188e||\156\170\149J\197&v\223\174\137\009m\148\182Q\177a\129^\162\178\020\218C\164\246\203\132\127\220\133v\136\195\160\017tH\020\027bf\2022\0248\210,q\175\248\230\001f\1360(\148By\001\137\177\230Z\172\135n`6\251\1401\187`\026Ub\2145\161\241Y\198\197b\145#\182\148u:\004Z\202\244\219\164\203\148E\215\184`0\224\019\226\014\253D\193PB6\2160\137Z\011h4E\141JC\007\135\144\245\2410\006\252\179\012T\025\248\183\191\022'\246\211/~\2413R\208\170.\200 \178\149;h\192\020x\152D\174\016Y\245\n\161b\008b\193J\149\192\136\1750\132E\011\004\007=Io\148\168@\024u\228a|{\247\238\165\239\249\158\239\161\239~\254w\211\243\190\235yt\203w\222B\248\014\169\224[o\189\165p\203\173\183~\143\181\241/A\252\215x\230_D\167\189\n\245\252\002Z\255\243`\248\031\160\144\127OL\138\023\017\243 \234\133\199\130\154\209\\\233A\235B\250\202\237\197S?V2\186\017\198\232\230b\169\1520\243>\162j\185\155\1409\164\0239[\192\194A\177g\163\203\243s97\014\029\154E\196\232x\003\208\234\021\250\163\247\170q\133\190\230\161\1987\196\250z\148\168\155\150Q7T\253\173\234(OS:\133@\127\006\029a\241\025LpA\153\203\005\155\252\127~>;\166\249@\144\193 \178\165[\015F1\153<]HF\192O\239\208\137j\201x!t\004i\133\232l\240\131\155\196s\245^}\239\164\029\1786\194\180\228\195\250Ji\004\198\152\166)i^\007\163\172\007N;\157$\178\166$\206\151P\160\132r%6\172(\1781E\1950u\226\002\017'D\020\026\180Z\191\214\169\1605\151\202\186\030jhJ\196l\008;;\170Vk\017\193\176\188\231\001\164\171\1610\194-\221\006\026U]\228\208\186\180`\030j\252B\160\186\n\016X0\208\227\165\242)\240\170mV z\030w\143\247\138\145m\196\"\138,YkI\141=2\246_\007\011\197\015\255\192\015|s\254cM\170/\228mTrmZ\016\184^\175%X<\236\019\161J/[<r<\022\148N\007\180a\234\026\022m~q\183\193i\214&=\016\133w@\255qh\132z\190\012SD\006O\214\0076\218C^\216\225\147\134e\1730\200\029\234`\031\226H$EH[\243\208\250\020kG\251\026\146\245/q\020S\017\159T\152\205\014\138\252\238\245\249\231\254\222m\243j9\188\171L\140\169I\195s\144m\149\199\005\196B\157\221\242\188A\221\030S\158\238\144\005\186\013\192\020.\128\014X\244\127(\024\025\198I\144Q\227Y*\216\232\238v\205}-d\144\026B7f\186\193\153\159\186\011+\149\\\009Fu\189\024J`P\172\208n\0216\196\2044\136\2075\163\163\195T\171U\009;*\170`\022\193G]\026\172U\002j\003\021\228Uhdx\144\198\198Fh||\148FF\006q\214\211\014\208\017m\173\001/\219\003\019b\132Si\134\0011\226<00\192\219\182m\227R\169\204ql\184V\171\240\208@\149\020\003\008\021\131C5Z\193`\013\159\028\198\192\191\009o\216\162\012\2112\245.\143\198(\004\234\241\208X\011k01\150F\176\198\186f\239^)\148J\003\198\198\215\223~\014\127U\025K,\"o\176\206\235B\171\018\241\216*8\141R\185\\\164\237\227\19546Z\163b\201P\185\018S\009i\165j\137\202\1812U\007\171k\128\246\134\031\231QC_^n`-\147\018D\013@E\224\2331(1\172\209\241\161-hS\169\\\166];\182\209\206]\219I\127=\031:\162*t?\144\235\167V\165A\196\135\007k4\004\232\175\250\239\218\001\218\161a|\170\193\206\209{\240%\200,\001y}\158\004u\009\169#\177\240V;\182\141\187\161\129\161O\199\145\253\224\015|\243\138\183\ne\245a\244q6\192\176\132Kv\008r\223\000c\138\001T\211-\197\204d\141\009S\200\192\192\000\149Je(\171\132\239\128%\132E\026\132\2409\134\241Mjxd\008\006\006\197\022\139d\140%\157\246\028\188\020mvy\212\006XbJ\224\130\135\007\007h\024F<T\027\128\241VI\235\236\199\240\240\008i\0299\136=9\151\162\158VP\204f\213\228\233*\191\026o\018\227\003\157\229\189\211D\009\242\184\007\004g\190\153\207\188\198\nr\013\013\208\000\140\168\134\014\031\196@\024A\155F\144\166\157=:<D\253\168\148\n\144\191C\157\180E.\131\151;c\245\158\162\136\169P\140\169\128\205\148\198U7\131\208\213@\181F\138Q\232G\249\015\015\013\2100\140i\008\245U\170\021\1724\028\234\232\156\145\187f\194\155I\132~+\022\203\135j\181\242;Jf\233\176\166\003\232(<{\183\233\133g\013D\024\187\015Z9\024\021\145\208Q\026ja(4\024\151\158\182\235h\n=\129\170:a\237\212\198\014\165\013\193\129f+\252d\229\242\210\018-\225+\191v\186\210\175B\185\017F}7\204GL\134\145\175)\006F\172\180\025\140\133\000\221Nw\240YB\161\241Fc\137\150\151\023W\208l40\018\187\030C\203\234\148\155\203\172\252\160((\181;J\181\013\157N\135\1813\182\141\143\225@\218\236\003\163\170\210\001h\013\158g\184\167\167\241\249\212`\160C\009\202\011\211x\208\145\022\201\235\180&\194\171!u\158\2509%\197ix\187U\167\180\217E\167Q\167\028-\164-.\205S\179\209\012\131W\151\014(\140\245\178\172@\223\215\194S\028\219\000M\247\173\014\245C\235\203\209F]\205z\131\230N\205\146\134\148yR\153\181\220F\240p\139\218.&\154I\"sg]\150\239y\222\243\158\167\202\149\245\244[2,=\0245b\158\00975\228\160!\240_\2110$\005\190Z\169`\205\229\225N\189\134\240D>\235\160\255\211\021t\176x\215os:\127k#\242\178\129\193\006\015\143V(\242,-\163\245Xx05\138\014\142\024\218\157&\140\182\133)\175\019\160k5]\147\169,\234\013\215\215\161\239y\027r\190\154\166\208\247B\161\192\227\227\219\172dr]bK\249a0$\209\2203\195\008\\d\031\137\242\204\161u\230YAG\208\019a\026c\192`\224(p~\006]\169\206\186\2086h\025mk\014\229\167i\n\229\169\208\184\194c\157\138\206\193\216\019\176\198N\015kSDH!\136\235\017D\138sC\133\210\n\198\129\242Sx\196\149\151\198s(\207\030\196\024&\241\190\142\188\2477\219\233\251^\252\188\231-\247\242N\011\206fX\225`4M\007\018L)W\019\249\002\180\139\155\008\204\003\242\198\230\n1\204\193\219x4\194\193\163(\029Ci\253\192\218\015#C\186\128\129\228\138\208P\160d\005V\014h\166\132:\148\135\194\163#\028\134\186\128\183\130\177\208\180\176v\133vJ\000\022\164\006`L\159ZF\235%\208i\156p\249\030\180\142.\186u 9\220\186\227\017\200\171S\004N\184\199\226\164p\021\142\253C\155\003\193Y\030\166\235-\196F\017)V\201\1875\011\006\156\130 \159\194\232XG\\7,z\182\199\144\181\031\130<\002d\221\012\145\191{\232D\161\229\021Z\031\131>\135\182\209C_\n\141\147\234\006\179uw\198\246\232+@\211\160w\184nR\168L9\180n\024\160h\216i\182\022\218\205\229\191hw\218o\253\254\231}\235\148\214\005\008p\218}6\195\n\007\163\213\170\025\128,\207\020\226B\175A+\138\0224Bq\026\231<\001\138\234\149Yc$\253i9\233\185\134A\008u\016\2538\003\147\141\234\236O\211\184z;x[\025\029\025\149\184\144\212\172\161}/\188\128\031U\246\170\031\024\133\007\004\006{\006\241BV\191w\238\143\135\204\222C\002/\009\250\236%\173\004j\016+/!\2105h5(E\127\217<\174\233\171\160\192\183\151'\006\231U\030\n\233t\218G\023\022\231\239\152]\172\255\206\247\127\247\205+\159nB\021\027<\206fX\161\2392\019\015\195\168\174\196\011\238\013\184\244%\177Z\127\000\193\023i\163\168wi\220wG\008\020\028\188\011\194^\230\166\129\135\209\244\131\192\187\0310xR\175\148cSF[\204p8]\134\0170<\022cq[\136ma_Z\157\212Smm\187bK\156tm\184\017\161\026\203\026\144\250\215\141A\216\130\019\218\031\176\017\179\013\210\214\240\238\151V\249lD\191\174\254>\018\209x\171\217\\NS\247\207\147\147\147\191r\236\192\212[~\252G\190\239\184\166\003!\031\225\134\247\217\012\139\246\223s\143\141\141\\O\226\245`\148`\201\012h\024\144s\021\024\137\"\127\239v\254\234\219\165\141i3r\172\175)O\223,\\K/\2400:\157k\234\232\200H\194$\215\199\206\213\240\174\138T zi\239~\2278\223\154\180/\020+\229\213H\195\139\014\240\016\217\236\161mTw\216\134c\252\215\233\147'\223z\236\196\225\159\251\212'\254\225\003\175~\245\203\022z\133\148\166\023\2218Pmo\156Cp8Dt\195t!v\020]\239\201V\029\252\013F\017*5\004;\n`\172y\020\006\158D\161\139\245.2\242\216\030w\227\157^<\195Y\140_\003\143\169r\013\156\144?\007d0\132U8rn-\206\198+o\199J\008mbgH\198X\026\199\153\153\141\237UV\226Q\168b\139\183\193\170/\130\242t{\129\213\159\186.\207\212\229\207\228\160\147~\016\228=\019\206&\255f\249\185\176\186e[E\215\1682\135\141\001\244n-d\2125\026d\194\162\030\219\014\248j(\176\213h\028{\236\241G\223w\224\241\175\253\204\177C\211\191\247\211?\241c\255z\231\157wf\224)= 8\243}&\195\210\245\021\182\222T\018\022\024\150O\160\029x+\175X\225\nQ\176\174\1311\160C4\190\146\177\0189S\021\004\150\178\022\224#\231\013\248\1515e\245}=P\223\026\154\181\239*\182\214\143\144\135\006\007%)\020\134\nq\233\154\219o\191]\027\210?\185\128\228\194o\173\235\146\000\003N\250\208\149\212`m\0143\235y/\216\016a\131!8\198\016\198\017\201\204\204\236\236\191|\237k\255\253\171_\189\255\149\015~\249\129\255\247\167_\246\146O\255\202\175\188\188\222-\139\241\210\139l%PemF\167;B\201\162x\008\170\191\001\026\1417\"\020\204\209g\006\140g\013\141\190\175\130\144\183\022\027\213r.i\218\164\028\231Rn\149\1827@dhx\152\170\165jM,\150\002\020\014J\149\136\245\177!\176o\134\171\243\154\167\211\153lH\153\203\214\013\149n\013\160\015\223\007\229u~\232\242__\214\176%\253\156fM\012G)\178\132\243\196\199\030{\180\241\213\175~\229\011\159\254\244\167_\247\192C\247\191\234\181\191r\215\223\223q\199\239\158BY\233\003\162[\191\181\2463R\155\132v\130`\027p\158\247Y\1718O\190[(\214\027\153g\162\\\239-zFEHgf\226\161\145\193\164\016\023\246-.R\009|\024\216\244.MM\161#<&\242\238\232\206ymZ`\163\012,\178\013\184\004`y\177\158\228\188x\2461\233\2240yaaA\014\030<(_\249\202\151\179\143\127\236c\143\127\250S\159\250\163\207}\254s?\251w\031x\239\187\239|\219\027\142\018\221\011\183\022\218\000I\250\n\159C\244\140\189\254\182\015\1278\017\231\159\145y7\148f8A\194z\000S3\214@D\025\022\013\n\135\022\172N\171\000\000\016\000IDATa\169\016c\201\198\005\2100\135\199\200\195a.h\149\190\011G\140\243)\166&\026\232Y]\179\135{\238B\207a\020)\190\219i\216\015\135\181\128B\211\242\246i\028\006\160F\128\141\0198C8]\02713\180b\002\153\202\160\242\225`7tSN\159\135\129H\031=#\020\152\142G\233\012\188\244\243\206\224\208h\204\198\238K\173\203\023\240J\189)\"x\002X\"\233y\152\018e\248\242\144\002Y\234\241\005\000\206\012\211\147\133\014\"\180=\000bF\128E\157\n\141\2359\031\007i\149\003\145z4\135|E7\133\130\206\1401\148#\240bC\214F\164iJ\167mL\177~\154\155\159\167\199\031\127\156\238\191\255\001\249\231O\127J\254\225\031\254\193\223s\207\199\167\225\165>059\241\243\007\031\253\234\239\254\237_\191\251\129C\135\014\229\127\204K\180\252\133\000M\218\176\184N\131\188\163^\138a?\215\128\162\136\190\130\202\209H\172Ot\212\168\208\030\135}\030\029\142|\210\249\188\221N\169\137O\008\250+\219\139K\013Z\172/S\029\159#\150\155m\234\162\025>Ot:\029\n\229Q6\142b\202\145\196\009\226\017%I\028\194\024\135\140\154\166\136{t\214\152\240'%\235\224\173\159p\244s\135\162\209lR@c9\252\230\2402>\229\232\143\228\170\145j]*c.\171\198sh[V\160=H\134T\190\006\2027\218-|(\174\016Y\187gx`lG^f\171a^\239\026z\195\129\127}y\153\022\234u\210_\179\159_l \222D\028\225<\210\151\234\208[+\180\167\157\165\024\2000\200\030\019\229\169\134\202\172|R\154\157\155#\253m\239\137\201\201\240\155\230\143<\242\008\221\255\192\003\244\133/|\145>\245\153\207\200G>\252a\250\216\199>*\159\253\236g\253}\247\221'\143\127\237\177\249\217\185\217O\182\155\205\215.6\150\127\233/\255b\246\163\247\222{o\255n\239\130\141JE\221\204\176t\225.\174\144\0148\201n$\233\174/\208(\214B9\024Jb\230`$K\203M\154<y\018#C\127E\252\016\233\175\140\031:r,\252\nw7~\148\142\028>\138\198\159\0084\250+\246p\199x?\182\006\250k\241\253X\249\021\253\222\175\235\235\200;p\224\000\0298x\000|\030\167\199\030{l\0134o\226\196\004MA\209Z\199\169\233ij\192\184!;<F\186f\163\161\006\165\2339\180]J\171\127\004Ne{\236\209G\185\190\180$I\028\013`m\187\247\166\155\182\246W\149\153\153\152\0131\179\178\\\003LCt|b\130\030\135\252\143\0298\136v\156X\193\193\195\019t\232\196):<1CG&O\209Q\196O\028\159\164\250r\1572x\030\245D\214\152\240M6I\018:r\2280}\252\163\255\008\252\019}\244\163\031\165\127\250\232G\229\211\159\254\020}\241\011_\160\007\031|@\030\253\159\255S\166OMc\029\181\152\181\218\237\025\151\185{Ml\127\163XJ\254}}\161\242\023\127\127\247\159\159 Z\249\155\024\023\197\160\242\198\154<\178.d}o\1823L\129r\1810\212\202\196\154\182\0172\151\005/\161\127\151@Ga\171\213\162\204\185@\170^\002\179\n\185L(\003\014\0319B_\190\239\203\244\249\207\127\158\238\251\226\151\232\019\159\248x\192=\247|\130\020\159\2488\222\129{>q\015i<\164\245h>\129\240s\159\251\\\024\145\015?\2520=p\255\253\244\192\131\015\004<\136Q\170\208|5\168:<\130z0\2536)p\187*\140\254\022\144\134\138\2050;;C\179\179\243\180\180\180L\237\182\254\214\143\161J\185Z.&\133}\163\163\205\004\229T\015\nD\183zw\213,0\182\163\199'\232\248\201iZXn\145\019\1391\171\199\019]\016[J1\011t2G\141\158\231o#\174\186#xR\193l\225\224\229;XFh\205\157V\155\150\022\023\165\209X\150N\187-\030:7\214\138\238\244\226$qq\018\215\227(y,\182\241\221\177\137\127\009\189\248\138l\185\248\167\127\254'\127\244\232G>r\135\254(\131\026\147B\217]Tt[\188\001\203\219o\191\203\020*\213}\016\016g8h\184\231\158\018t\166\007\176V\208\233O\027\235\133i\030\238;uB\195\163c\180\251\202\171h\199\246\157\180m\219\014\218\182sW\128\254q\179\221\187wSdm\152\202R(E\1672\157\170\020\170,E\254\2051\235\180V>\198\250\012\158\166\007\129\017g\152\162\020.|\003\243\228\161lU\184\"\130\023m4\0274\130\029\157\214_\027\026$|\154A\011\187M\133\168\136\235\237q*\2157\1970\145\254\005\156\165\197&\181[Bc\227\187i\247\174k\248\234k\158\206C\195\219\147F'\219gm\171\172%\001\0016\188\141\193\225\012xi\166\192\144\008\006\161q\213\209\204\204\028--\183\137M\145\198w^\005\236\161\177\237;\128m\001\163\219\198i|\188\139m\219\182\005\029\014\015\142Q\148\148\1764\192\250\021\134\197\214\160\189\142\028\140K\176\2385\224\031\016\025\023\197\166I.\157\129\014\254\181\211n\255\029\250\2317%K_V\239d\175n/M\254\213_\255\217\157\007\238\190\251\173-\200\163\242+\016\1894\183\217\128-k\218s\158C\0099~\186\225\168F\221/\150\027\n\162\211\137\210\231\176X\192[\019\135\215`tp\\\234\177\008\n\128\007\160e\140\212\008\238<2\022\011n\129\146y\013P\230\1407\140Hr\144\243B\016`}\129,\203\160s'jD\002\018\163u1\147sB\216]\004\217\012\162!\210\255\192\002^<S\185T\005\006I=\nA\238R\169\018\021\146do\\\029\024\004\185\150d\132\167\221\205\237\219Y\152#\194\195\163\220i\004H`\178T,\215\168P\172\018c\203\189\025\029\245./LL\017\025cHeK\177\0170h\015t*\024\144\203l\236\017&\250*\006\220\135\\\150\221Q(\020~\017\239\255V\172\249\143\237\197\137?z\255\159\189\2273\127\251\190w\156\186\251\238\187S\176\148\030\016\\\218{#\195\194\199\252\253L{\006JDn\175\137->k\160m\164v\160r\209\154K\191\249\177\172\142|k\186,\181CsBt<\020c\225\169\154\004\183\029\226\022\158\139\200\147\005y\014\236\134\004\233\029kL;\135an\159\009Pb{=\178,\237\160\003\130P\030=\192\204\168\019\029#B*\203\026x\164\001\176O\210\011F\027h\1539,\154\157s\\\171\213\168\\\174n/\023\226=J\179\025\1941\022\025\178\2140\016\248\172\167\213\244$NB\158\202\177>\127\253\187\199\212h\172\242\180:\134H\229c\195Z\180S\170\214\254\1582\250w>\243?\154\154\246\127\168G\233o?\248\229\214_\253\217\159\190\237\203w\191\247\237S0&\245N\202Ru!\026y\162\128n=\189*\253\137\209b\026\0139\226\027\209i\241\233\020gN\209\198\007\nx\000\130\162U\011\204L\237v'(\198\194N\021\140\166\194h\136\153\003\016\159\000\249\251\197\154?&k\222\169@\206;\207\008\230w\146\225w2B\133\008\191\195\165\238]\206e\015\195\138\224\182\004\167\031\006\252M\168;\200\181\2420 \241\000\001\026zr0D\157\162;i\007i\016\016Y\197bQ\224\009\006l\018\239\195\009\252Y\245!\232\247\149*\214E\028\012\197a\234V\029u\176;^\151\029\234T}\245\003\237\130\252j\232\232\017\204\030.S\215Kn\219\248\216\215\190\233\155\190\245\139\215_\191\243\241\187\223\251\222\147\031z\247\187\235\247\221\023>\189([\021>\135\190?\1610\155\213\022[\217\134\229\204v\205\135R\009\211\0119\236Lrd\200T\008\188\149\136\172(\196\024K\2069R\015\160\202\211\017\167\138\201\176FZX\152\015|0\226\002\189\181\189\234\187\012\028\017\127\025<\127\1875\159\189\2065\164\139\206\220\235\220\025 -y\221\028h\1655\247:\197\178i\190n\180R\251\141R\185\250\017,\130;\030S[!)\009G\134\016\013;\195\012\211I\154\186\016'\202e\232\134\152yH\012\147a\014\157\233H\168R\173p\161T*\162M{at\005\"b\162\000\218\236bt\169\001\178\176\248\206\168\1717\143\246c\189\008\227\213r\204&\232\161\219|\009qM\239\0073\007YT&\149\205\2510\000\152X\024z.\151\203E\166\238\133\218BDCExy\178\030]m\174\171\253\174\187\238\138\179\200<\019K\196!t\134h\131\020\170(\134\200\n\141\175+\022^\217\240\138\130\208\017+q\231<\181\155\013\226\160Txf\15603\231:!B,E\201\003\220\142\176\030x{\227\253\239\191\163\222\197\251\017\158\009w\212?\018h\1874\031z\247\149\203\181g\\U\247\204'#\027g\2324HL\225bF-\136y\004\218\030D\131|\160\233\133\0129\"M\014F\1684\200\131\164\193\184\018\027%\215G\209\142j \128'\235\133[\008T\205&\240D\203\207H\143\250z\178\008\169\254\250\137\153Y_Y\229\135y\233[\228\220\154\191\202\184\210V%|2\161-\238\175?\028\140N\211x\194\194\2158\241E\163\150\210O\177.\238Y\021\182\202\13494>\1402%5\198\144B\215:\013\028:2\012O\211\153\149\206\163#\0093\159\017\195&e\230\195\157\206d\170\249\128*\233<\176_\030\254\240\135\211f\189\2455x\166%\240d\n]\001\142\235n\225u\009\189\215\245\233\024\020<04h\1766\186\214\150x\024d*\215\134\165\209\\bF\155\153\137\153Az\246;\024\nH5<;u\151\002\154c\199\216*\021t\009\220M{*=W-\162O\170\018\217\018V&8\0245\234\246\137\005:\146.\129*]\177\153\018t\196i\158#\166\012\222I\223\181d\138\2074jX\026g\134\0225\0020.\004\132u\2012\134\234\161\233\233i5,\173\237|AX\180\250J\185r\000\159W\244/\213\004\246\250 \242\221`\221S\188V\213\151(\024,x\213vx4V`(8\203\"\027\219\209\164\016_\133\172\213\006\224e\237\221U)\150B\196(\199\024H\012\234\254w\129\245\009\2101\250\208n\148\022\148\233\193\211j\028U#_eV\128\174\239\022\"\006ia\217\146\165\167\224e6\146)\205\194\226\176\132c\"\019\137\133\228L\030k\133\012k'Bk\002rE`\138\211uT\161\144\0163\135\207\021\204\1607\1500\160B\154\030-\180\155u\210\245\129\214g\152C:3\195\150\028l\207\177'_\023\226\195\247\222\187\242\001TI\207\027\214gM\028\212\206Yk(\212\007#g/\168\015\240L:\205\004`\173\149W\194\204\148$1!\155<1\225\164\145\218PB\230\189\152(\146b\177R\021\225}\183\222\250\239\146\188\204\250P=\188\245`\132\140\164`)\142\0139\172GS\172O\245\012\175P(@\006O\030k\1658\142\144\007s\247}\128\2343\200\217\005\022#\130q\006\237\196h\135\195\224\212A\160\2356A\028\018\154\001\212\243T\188\205z\161tG8\209\166:\022\155\255`\140\1693N\252\196\161\165 df(\194\007\168b\020\176\n(J\200\005\195\203\136z\134\230\1608\143\206\020t\140K\2198fh\006\163\003\155Mn\158lg\157\240\215\224@\192\192\249\222\1306\240\210\169\214\002\251\244\225N\167\165S,E\232\196\205\024\170\129\229y\204]\149x4\217a \025k\137qEq\204\195\195CEO\178/\026_VO\1742*\242\162\189P\172`C\211{!\029t\202_\141;\130\167\002+b\232\197\193\208\212\139\027\195\202\127\005]ofHC\134,\"\142,6\030\202/\234o\131\022\019*6\012\198\189f\018I7xj<\187Z\\\149\165+\220\225Ov\218i\251\239\011\145=\025\131\"\197\1828(\1329\024\145\008\200\208`m\180\026\144\022\143\226\152\2447\160\013\232\1415\164_\219\141\17781 \\\030gX\141P\150\153\241\190z\171\2420\2023f>\196\137\215\031*c\228\162\002<\207\239\214\242\248\1964\167g8G\2278N\1898\201\210lC\158>P\175V\164\030\165\136s&\237K\028\023\145\228\003\006$\213J5\198\209\195\245\021[UG\161\252\020\200\233\222\203\203\203\240-d\136u\018\235\166a\156\173\180\219\192\136\nQL\177\141(\130O4\128\207:\228\244':{\208\247~\168<\n\015#w\144\165\203\021V\132:\196rRr\153\201\211\158J\225\166B\021K\229\019\195\003\213\015Zc\219=\227\009J\020\024U\000F4\001Y\154\018A\157\149R\129\006\135jT\136\019*\198\017\021\147.\"Xf\020Y\242\240`\1763\"(\019\143p\131O\224\137\023er(\210\191\029\137\023\220\235\186\027)[\191\213c\201\204L\219a]45P\171uT~\204\139p\166\152s6\224\0039z\169\158J\229\002\225#-\149\n1\149\162\136\202\197\002U\203%\012\154\132\170\1812\027\027_9X\169\142\209&\151!C\012O\1950\"\013\005:RRc\012\012\202\130W1\240R\254\005l@\171\168\175\031\181J\129rT*\160-W\008\198L:\149\246\159{\137\176!\225r\150D\017<t\174Gz\170\\f\003AB\199L?\242\201F\177d\254\188\190\1800\133\131M\232^\130q\172\210kQCI\020\019\163Y\149r\153\182\143\141\211\232\232\016\013T\203444@\163c\131\180m\251v\026\024\168\210\236\220,1ta\163\136\020&J(\192\026\168\200\1800\227\030\198\154\008\006F\224\022\176Z\213y\196\238\184\227\149\029\248\141\135\006\007\006\023$\203\244/\215\192sx\202\176\222Q\184\204\147B\189\174\178\215o\148*\223@\181F\187w\238\160\161Z\149\134 \247\232\240 \141\143\012\209\206\157;x\239\222}T\173T\134\188\137\175\189\245\214[-\0171\173\187\140\181\164F\020\177%\133f\139g\210\003Wc\153\198F\134i\219\248(\013\215*\224\219\141\235{\142+v\239\164\021\236\217Ec\168\127ii\137\150\150\235\196\214\144G\163\008\198\235\188c(\190T.\021U\014\173\134\245\241T\129\217\\\016\162\133\227\179\135\218\237\214\221\176\1706\160\029\131\000\171\012Y\011\1347R\227\n\222\200\011\232\132\188\186x,0\029\\\252\226\226<\161\023\241\209\151\002\242:\153-\139\199~\137i\217x:\136\221\\\150\231]\140\208\177;5;;So6\154\232\016!\230\141\155\155\027\023\186\013\213\250 \163`\014\243YF\025>\1347\151\027\212\\\174K\167\221\145\145\177\209\1705\230\250\165Z-\001\177\222\172\143.\246\016\026\159w4\146\180>\005\162\189\027\173\005MJ\002\189\248\172E\157\230\018\150\009\203+\168CW+\192\129\178\254\177~u\228\014\178\244X\160\138\160\127f\226B\135\168\175\190\156\226\201\015\215\182zU\158\224\181\030\129\215\242\206\189G\196\031\195T&\171\217\026\211i\197\163\0194$\140!\143\001\004\157\145\131Q\165\232\144\020J[\166N\171I\211\167\166\224\202\219(\228A\128*{;J$\0163\147a\158\135\170&\008\185= \184\160[\180\180\2394\150\235\245\165\227\157T\127\252\005\204\005\245k\006\2241}]\165\215\172\000\000\016\000IDAT+\016\237\221\221<\152:\008\029\218\208!\253\009\n\1599tz\139\026\205\006\167i\135\1478I\200\152}C\209p\009\005\025\208[Cn\013/3\020b\137\025\239h'u/\232\143\216;dy\n\198\235R\240O)\237\180\187\128\142R\160\211l\160\174\006\234Z\014X\198\185_\167\217\"\143\001\n\134\164P^\152^5\n1l\028{\183ZQ\183\186\167\196\243\140B\233\220\1575\166\014abz\015\1774E\016\131\218\187\146kQ\005\005\133i\154edb\138\241Pb\134\017\153B!\186\179\170/.\145\135\0070\234\202A\163\180\n\193\133\016>\142\142:N\023\016\191X7Cv6\237hA\132\031\178\198\182a\188$Z\211\025k\232\026\023a\029\136\129\132i\211\161\140\026\003\007\249u\173\1345[\\,\020\246\142o\031\169\129\149\244\128\224\236\183\244\027\182\199\172\143\0059\171\183G}\168\129t\179\160\208\141\131\"\134BU\014\197z\217\241.\236%\022\167\148g\175\251\137\166\232Z\198\198\181\170\210\232\145G\030i;i\191\031$\255J\240F\170t\196\137z^\1993\198`\207XTq\172\191g\008Eis\019,\220=\166\196\180\005\135\141N\213\2065\006l\173\016#df\194\157\177\200A\211*.\131/\247\128\224\194n\024\150,,\180\179r\181p\n\131\1949/\018\225,\138!o\023\0171G\212\149_\213\208\133\136\132\138u\139\159$\160Ar\028[\210\157\028D&]w\197\214\236N:\1803\016\0181\173\191\012C=B\197\138:5\168*\2404$\210G\234\017\247B\024\131D\025\024l\130\216X\204uL\012\218\245@)\140\025T\134\008\238\174\224\136<\021ns\022!\194\14887q`\194\139\127\139\144\204{\239\161\251pCQ\178!T\001\024Q\164\208\255\028\179\221n\019\163\253\204\188R\157r`,8\160\236\142\136=\178\188|\188\141\204\139\165\156\192\231C\139\143\164\2433\139\135\178N\218\000oJ\211\0206\236I\2249r`\170\167\000\244\176\007\242tG\030\195h--\242 2\203\224@m )\198\251n\186\233\166H\249\174\195\026\157\162\192J6\172{%~>\017\241B\138\188,\212g\140\201V\149\154g<\005\1945J\216L\158\137\137\009\215L\253?\1467\031\007\013,\203\145H?\208\224\252\189\215xF\168P\163ja\253`\141!Ur\014h\004Q&\019\153\134\177\156\127\202!\\\193(\016^\240}\239\254\253\206\179\251\023/\130\221\003VT\024\020:%\247CD\208\022!\135P\145ajR\244\211\244\197\165\\\169p\177T);\161}\163\1637\232\002~\165c\135\154\003\136c\194\215Q\212\147\222\026x*\232\"7\008\129\167R\244\178/(\016ac3\140\216\011\226ri\n\155-\176\013^\235\224\003\159\154s\153\127\189\019\127\196i\007\161+\188\142i\017B\199m\n5,\005\172\008\134\181Z\029:Tof\146:<\198\161\222\167\156-\136sn$\197j\177\206\196K8 E\253\168\013\242\162\226`L\026z\024R?4\173\031\235\218\198\157N\007\231u\131I\028E\251*\021\170\156M\026-\1754\253a\030\215\244\179Ai\251\209\163\023\013\161<\214\240Bq)\202\175\246\244Y\184\235\154\165\185x\228\017\172\024\222FLu\017\140Y\152\211J\177\222\154+\193\166\169\155f\200\160\229\011\011\011a\017\204\220\213\0013\0193\0192\003\152\248\164\176\156\234\150\185\168\207\160\252\233\201SK\011\139\139\1432\0278\"\191bP\185\241\156^\163\170Dqz\142\166D\214R\173Z\177I!\185\1744\136C&(D\211s\152\008\007u\189\023\253\026\161Q\231A\212g\208\154\150\215\239\145~&(m?\214\210\194\011G6\023\150\251\233\158\236x.\212\217\228\008\157t\248\240\225N\199\201_\130\248\030f\011u\173-\174\134\148\165)\178\187w\006\219\211\223v\233\190\157\254\132&t\201zHZn\009\185x\013\187ND/\202\173\252\136\234\180\156\020\"\024\150~\205\013|C[B\236<\0300\008\182\176\157r\169\180\013\011\252+\192\162[\015\"\173Z\003\147 \179\177&\132\022\003\008\244+\198\012\018b^!\215\215\179\162\191\252\006\241\196en\240\172L\158\004\130\181\150qf\001\194\148x\224\129\207\158r^\246\139\240\227\030\174\134\004{%\245V(\171\163)s\014\177\238\141\1972\233/\150v\223V\159PP\183s\15326\230p\189\228\154\189\220s\211z\175\208&A\168cy\2049\024\252L\007s\161\009[\210M\168{\201\030\018(z\175\167\005*{d#\169Uk58\167}/|\225\011c\016\161\020\158\184\153\217\"Xw\195S\130\162\127S\184\142\224\172\175Z\182\015\224F0X*\182;\157\241\219\187\127\176\228\172<\158H\130s1,\149+\024W\253\228\193\135aD\191\133\1329\193\1330t\1626<\243B\194X\176\162\233\014\235\023\228\133[\201\216 1\188\017\161\003\148\176EB\135\234\214\170\155S\030\n\186\152\215\254\151\029\238,,-\253\011j^\192Z\n\001)\206Z\133gU\141\182C\129N\236\149\242\1589\142#.\149\203E6\188o1\142u\001\191\194\2073\025m\171\130p\229!\218\1397\229\163\252\012\246\156]\008\027\218\n\180\176\242\234\001\011\017/0\215\196D<|\227\1417n`\204Z\226\201\131j\239\156k\215]\162_\238|\200{\247g\226]\219\251\012\202!qP\018A\207\029\152G\011\167\203\243K\139\148\226\219\\d-\233\244\161\021i\024\197\250\231\016,\155(Z&\161C\031\185\227\0145,\205\190\004\216/\16589\138\158\208\159&\197(\135=\011\004\\W\147'\019:[\147u\129\174\159\129\0268\127\235G\179\221\161\150\158\150;\161B\169\156\020J\149\235\175\024\187R\015J\181\024\213ZUfl\157E\016\132\020\210\237M\128\026\004\161\014\156\031S's\212\128\146\154hu\171\147\129g\022\2104=G\027\0113EF\017Ip\130\144\207\247\152\"Py\133)\018k\170###\140\164\167\212m\206C\154\224\181\030{\236\011\245,k\191\005\227\230^6\236\180\003\166N\205\208c\007\015\133_\175?z\228x\248\213y\135\169\145y\227j\160\141\005\244\145\254\031,\0029\020\008.\254\221\238H\003\142\244\148N\205\224\030\234\209\142\222\008jT\186\225\208\223\234>t\244\008\029<z\0128A\135\016\030\000\014\0299F\143\031:\2043s\011\198\218\248\154Z\169\146\255\1682\181\219M\134QY\212\209\187=\012\217\145A\251=\252\139\014\178e|\182\153<y\138\142\030;A\007\014\029\161\195GN\004\028<t\156\030?\220\197\193\163\019t\236\196I\154\152\154!\253\207\216\023\150\234\1643A\206\007;\243`\172\025\177\177\020\149\178l\199\198\n\238I\241d\004\231+P0\174\131\143\2207Q\136\163_M\157\127`vaQNLM\203\228\212\020\233\223>X\\\\\132R\133\028\014\029\1415\196\204\001\218Ht\1680N\247\132\228\024\150h\023\243S\142\178_\003\236f9]Z\\h\181\150\031f\203\248\004\176&\027\251Z\031 \232x\197\137\201I:>q\"\252\161\141\197\165eZ\168w1_o\146b\166\222\162\217\165\022-\193\227\224(\127\132\162\248\154\222\026Gh\132\008\235.\019E\150\2123[\132Z\0273Z\138\136\030\187LA?G\142\031\163\233\217\025Z\128G\159\135\209\172`\177N\179\243\1394\143O`s\011K!\222\192\025`\138\193\137\226\193\1524\204\193$P\173I*\1499\238\165\229a\239\245\201\011\204\005T\029\140\203\183g\031nf\233\175,.\213\015\213\151\234244\"W\\u%m\223\177\131<\140\1381Z7\172Ct\151&\135\226\204\\\212O9\027\213U.\143u\226B\241\132d\146\193\208\197\227\159Cg)\016%\133\174\007\021\245\165%\156\208{\170\212\006i\231\238+N\195\246\029\1874M\198\183m\151\129\161\177*\154\183oz\186\162\011x\169\180\203L\222Y\193BL\141T\224\190\000b\195\164a+\237\208\226r\157\176\147\163\209\209Q\186b\207U\180c\215\158\021\236\012\188\247\208\216\182\0294<:F\131\195#T,\150\129\"\193Z\003\015m\159Z\143%f\198\212\200L\145\166=\213p!\134\165m\145\023\191\248\197\254K\243\199?\185Po\190V\200N\013\012\013K\177P\193\212o\1361\233$\198*\221\n\160\020\205\131\1992\169\177\246\144s\179\023\243S\206J=\189H0\254\137\137\251\178\172\213>\129E\183\214\021\178\180\179\021\250\162\157\174\161\174\171\210\212\1455\134\198\199\199)I\226\1288)`\233\216ET(\146\141\011\028\023J\\,\020\011\214\022\246\013]ME-\223)\183\217\224S\130aK\140\254f\178d\192+\2032\210\171\211I1]\182ill\140\134FF\200&\017%1\234\136\011\020i\029\197\018\021\139\021*\149\170T,W\017\150\169P.\147\135\210\172\181\196\204\193(\2130\17900<\210,/\150J\160\208\026\158:0\023C\148;\127\230g\178\019\015=\246!4\254w\"\019\205\162\163\164\211j\139z\132\156\191\129R4\206\184BH\210$\242\135\017O\001\189a\134\026\\|`:L\027\173\246\195\232\140y\018\216;\022\\\146C\228\172\021\234\000\201\129\238\133\216\232P\020\139a\021I\146\\_K\006\006\148I\169]d\204\168\145#\212\129\008\244@\170\003\239}8$\246\240\224\212wi\254\233\240\240L]x\242!\174\198\009\011\237+\185\0185\157\180],/\021\195Os\172\164>\005\"\023\195\176\160b\"\253+&\213j\229\207\162$~\019\0273\223h4\004#T\2160Yc0\178\186!\017\186\150\136\137\205\018;s\232\206\238_\227\165K}E\197\002>I\185z\175#\185\023\134j5\030\"\189\135\231nD\141\201\160u\006\029\172`q\212\031\150\139%\142#{E\193\198\227(\193\157\"<VdM\012\239\210]cE\240YL\204Lj\028\204Lza*&\172\019`}\250\166\2408\163\232\002\025HP\195U \138;\138\192'\178\136\173\220\250\195!\144El\234\253\142\005i\022Vr\158\"\017s\145\228\016\229\243\198_yy=m\213\223a\133~\191\221i-\136d\2323\236\2514s\029\160\226S\169\147\147\235\146/\197\171N\135,Y\187\158\166\157\195$p%\020\140;\212%k<\150A6\154\130\003_\207\136C\200.\017\212\1324\234\129a.D\134qI\028\021\134\146Rq/\022\240\177\133\245 -\006O\166\222\229\193\159\225\029\177\139!\013Y\173\022|\004\020\138.\025\248\211F\232\229\026\024\150\209\252\238{\254\020\241Q\028\197\219\139\181R\017^\025\130\175\182+\167y\178\194\211\165=\127I\180a\212\154xdifv\234\014\223\233\1885b?o,\026\011\141\234\016S\016F?3N\149\216\031\242\230\162\252V\206\217$F\023\018\205\180\236\"\250\243\017G\210\001\008\016\\+eW\226\162\231F\000\214H>\192\128\150)\019\n\161\163n<u^2\028JU\202\165\138e\179\143h<I;\009\236\138\173\177]C0\204T(\196\196\204\176+\135\186\012\025U\008$J\029\227\252\202\227\156O\214 K1m\246\193\248\136\152,\017\012\207aJE\164w\195\1631s\150\165\1311S\210K\228^\248\164\007\230\"K\160\222Ah\225\240\226|\251\228\219\200\1867\194\172f\209~\201\175P\159\136\254`\212\161$\157_\014\239\004\221\209\165\187t4\015\180\201\137\240\172\016#\020\201k\131\\\136B\013\176:B\231\025k\136{\185\002\151\162}\233\157'Q\175\003\202<D\020\205b.WJIR,\237\141\134KEk0tD,3\n\130@\239\020\007\160\029,\222uy\229\189P\006(_\020\166\008\006\168!\232i#\168af8h\006C\n?h\200\140\025\212\003\025\160!L\223\218J\236\224\210\180\178\167\016\204%\144%\024\215\157ox\195b\211\248\183\131\255\127f\230)c\172\004X#d\185\003\245\0319h\173.\220\181\027\021 \189$w\224\253\161\015=\146\182\150\150\030equF/\003a\157\1655v\141Kc0-x\020\200K\004\003\240\250E\001\161\230+\188\243\129H4\173\007f\0191\153}C\229x ISf\130\155\163\213K\216\194K%d\227\152\226B\145b\132\022\006e\140\193\152s\020\025\218\020\022\223\249K\177\161\024\190\146 \179!&f\134\249[X\174\015\016u\155\244\212\187\204%\018I\148\239\187\223\248\198\250\164\171\191\203\011\189\026\239\135\2089!\029\026\197a\014\029\172NNfH\127B\238{\239\221\143\185\200?\138\238\\\128'@\247@\n\242\004\153B\2530w\132>t\178e\129\215J\201`Ko|JV\178\021\248\180I9\\\218\166V\171Ei\150\2384\020o\239\196X^\0171\173^r\234\228I\153\158\158\146\153\217\025\153\007\224s$K\219\210\170/\200\210<\210\230\166i~njC,\204L\211\204\244\132\0288\248\184|\237_\031\145\131\007\014\202\209\195G\228\200\145#\254\200\145\195\243G\015\031\254\204\196\212\228\251\154\243K\211\189*\165\023>\233\193\1652,mXh\228\221o}k\171\1790\249A\241\2523\232\208\251\141\2545\136(Z\226\152\143\222}\247\202_\236U\250K\137 \139o5g\166''\239\159\157\158jNO\158\160\137\227Gej\226\184L\1588\"\019'\014\203\220\204\148x\215\132C\205h\246\228q:u\242\152\1568z@&\143\028\144\169\163\007H\161\241\137C\143\203\137\131\143\201\177\195\143\145\150g\146\193\168\016\239\195\209\131\026lDd8\137\"\154\158\154\128!\028\148cG\015\201\241\195\143\203\252\204\009q\173Ei\206O\202\201c\007d\233\212\009Y\152>\234\023\166\143\175`\254\2281\175\152\157>\230gN\029\243'\167N\208\177\163\135H\255J\244\212\244\132;95u\242\228\228\196G\231g\230~\237\196\137\201\159Z\152|\252\206\222\127\158\020\218x)\149x.\188/\165a\169\028\161\177z\1640y\248\225{\200\243\203\224\n\254\017\025\007|\234\231\017>\145\183|\2303\031;9}b\226\191\028>x\248]\199\142\030\155\15695-\019\147\199{8*S\136//\205\251\229\165Y__\156\147\198\194\028\165\205:\181[\138e\233\180\151\201g8c\149\182D&s,\152+\217g\152\147`Lt\165e|\020\198$\202D-\180\179I\194\128`E M\2086\132|\131\197a]\153\213\017.\145d\139,\025\244\224\230\016\206\002\167\136\2204\210O\026r\147\150\253D\020\249cX=\028\141#~<f\251\223b\230_\242\237\236g\191<\245\248{\254\248\015~\235koz\211\155\026Pb\2083\194\167\204}\169\013K\027\170\141\022\245N\127\240&z\168\217\234\252\148x\255&j\197s\154\249D\0022\1847\188\225u\143,\204\206\253&L`\127\187\211\250*\139\160\179\165a\196/\025\015cg\154a\146\147\134\253q,\011\143`It\000\157\250(\028\208\195\232\224/FV\254\153\012\253\147\018+X\197\000\000\002\211IDAT\019\247\223\137\221\221X\136\191\015\182\244^O\217\253\153i\193h\252\007\145\254\022O\244&o\228M\025\153\223\003\222\000\186\223!\226\255\002#\252\013\242\244\235\"\238\181D\242\171H\255e\241\244\2558\225Wy2\191 \198\254Gc\163\127\143\244\159eO?\237E~\202\179\127\025\187\236\165\169\164\191P_<\246\215\127\244G\191}\228\222\247\190\023\022Nz\137>\158jx\"\012+o3\020\176_\238\252\253\223\153\1548\248/\255\227\237o\223\143N \164\229\217O\\\248\158\247\220q\138\219\245\247Y\182\175\132g\249Mf\254m\"\251k\196\230\151\153\232\213\134\249\231\"\226\159B\231\254\132\235\200K\178,\251\145v;\251\145\212\181_\210N[?\225\189\251i\028L\254\156o4_\213\225\229\215\248e\250uj\204\253\211\031\191\190\184\1760E\1273\147\213\2230\235\234ol\204\210\027[\243\238\247\1287\031O\231\127\255D{\254\015\023&\229\143\023N\210\157\1909\243.\2238\245\222\019\007\229}\173\249\227\255\181=\127\252\174\007>\239\255\230\193\207\186\255v\252\177\007\254\251\228\129\135>\252\251o\144\127\188\227\245\251?\246\135\175\223\127\207[\223\184\255\139\127\248\198\253\019\234\253\161)\213[\014\188>\245\238'\210\176\180\245A\025\240\028\024\208\023dT\202\235|\017dx+\214~\191\255{\191\249Y\238\212\239\160\206\226\031\204\157\164?=\134Nn\204\030\191\235\216\227\015}\232\205o\144\143\254\193\027~\237\159\255\224\205\175\251\226\219\222\180\255\225?z\203\254G\239\248\189\223:\240Go\254\237#w\188q\255\241\183\255\222\254\169;\238(\204\1681\221q\007\213\239\184\227\142\014\209~\255\222\247\238o\191\239M\213\166\226\206;\169\149C\215\154\n\205W(\189\226\238\187\247\167j,\138{\177\193P\168~\020\224'h\164\002A\1845\174\008/O\229\199\019mX\170\011U\140B\227O&T\006Q\003Shg\231\157\220\215\169\185|J\155\1995\212w`?\006\200~\013\129\149\129\130x\158\214\031j\1775\000](s.\225\026\006O\229\151'\195\176\158J\250\208N\205\229\209\248F\216(?O\2110/\163\241\028y\218\153\194\156\246\127\201\240\235\221\176\180S\243\206\215\248e\\$\013\\6\172\139\164\200\203l\214j\224\178a\173\213\199\229\183\139\164\129\203\134u\145\020y\153\205Z\013\\4\195Z\203\246\242\219\215\187\006.\027\214\215\187\005\\\162\246_6\172K\164\216\175w\182\151\013\235\235\221\002.Q\251/\027\214%R\236\215;\219\203\134\245\245n\001\151\168\253\151\013\235\018)\246\127]\182[k\217\255\015\000\000\255\255\139^\1932\000\000\000\006IDAT\003\000\188L@\222\009T^>\000\000\000\000IEND\174B`\130")
+												return B("Neptune_AP_icon.png")
+											end)
+
+											if H then
+												k = if type(O) == "string" then O else k
+											else
+											end
+
+											S = k
+										else
+											S = k
+										end
+
+										local k, B, H = "rbxassetid://223080070", {}, {"Flying Carpet", "Witches Broom", "Witch's Broom", "WitchBroom", "Santa's Sleigh", "SantaSleigh", "Cupid Wings", "Cupid's Wings", "CupidWings", "Waverider", "Flying Bee", "Heart Balloon"}
+
+										for O, O in ipairs(H) do
+											B[O:lower():gsub("[%s']", "")] = true
+										end
+
+										local O, d = setmetatable, {__mode = "k"}
+										local w = O({}, d)
+
+										local function O(d)
+											local flag9, V = false, false
+
+											local function Y(I)
+												if not I then
+													return
+												end
+
+												if I:GetAttribute("AdminCommands") then
+													flag9 = true
+												end
+
+												if I:GetAttribute("HasFlyingCarpet") == true then
+													V = true
+												end
+											end
+
+											Y(d)
+											local I = d.Character
+
+											if I then
+												Y(I)
+												Y(I:FindFirstChild("HumanoidRootPart"))
+												Y(I:FindFirstChild("Humanoid"))
+												Y(I:FindFirstChild("Head"))
+											end
+
+											Y = w[d] or {mount = false, flash = false}
+											w[d] = Y
+											local w, e = ipairs, {I or false, d:FindFirstChildOfClass("Backpack") or false}
+
+											for d, d in w(e) do
+												if d then
+													for w, w in ipairs(d:GetChildren()) do
+														if w:IsA("Tool") then
+															if B[w.Name:lower():gsub("[%s']", "")] then
+																Y.mount = true
+															end
+
+															if w.Name == "Flash Teleport" then
+																Y.flash = true
+															elseif w.Name == "Flash" then
+																Y.flash = true
+															elseif w.Name == "Flash Item" then
+																Y.flash = true
+															end
+														end
+													end
+												end
+											end
+
+											e, I = flag9, V or Y.mount
+											return e, I, Y.flash
+										end
+
+										local function B(d)
+											local w, result = pcall(function()
+												return d.leaderstats.Rebirths.Value
+											end)
+
+											return (w and result) or nil
+										end
+
+										local function d(w)
+											return string.format("%s (@%s)", w.DisplayName, w.Name)
+										end
+
+										local w = {}
+
+										local function fn31(V)
+											if not V then
+												return ""
+											end
+											local Y = V:GetState()
+											if Y == Enum.HumanoidStateType.Jumping then
+												return "jumping"
+											end
+
+											if Y == Enum.HumanoidStateType.Freefall then
+												return "falling"
+											end
+
+											if Y == Enum.HumanoidStateType.Climbing then
+												return "climbing"
+											end
+
+											if Y == Enum.HumanoidStateType.Seated then
+												return "sitting"
+											end
+
+											if Y == Enum.HumanoidStateType.Swimming then
+												return "swimming"
+											end
+
+											if Y == Enum.HumanoidStateType.Dead then
+												return "ragdolled"
+											elseif Y == Enum.HumanoidStateType.PlatformStanding then
+												return "ragdolled"
+											end
+
+											if V.MoveDirection.Magnitude > 0.1 then
+												return "moving"
+											end
+											return "idle"
+										end
+
+										local function V(Y, I, e)
+											if Y.charConnections then
+												for T, T in ipairs(Y.charConnections) do
+													T:Disconnect()
+												end
+											end
+
+											Y.charConnections = {}
+											if not e then
+												return
+											end
+
+											local function T()
+												if I.Character ~= e then
+													return
+												end
+												local I
+
+												for L, L in ipairs(e:GetChildren()) do
+													if L:IsA("Tool") then
+														I = L.Name
+														Y.toolImage.Image = L.TextureId
+														break
+													end
+												end
+
+												Y.toolImage.Visible = (I ~= nil) and (Y.toolImage.Image ~= "")
+
+												if I ~= Y.currentTool then
+													local L = tick()
+
+													if I then
+														Y.lastEvent = "equipped " .. I
+													elseif Y.currentTool then
+														Y.lastEvent = "unequipped " .. Y.currentTool
+													end
+
+													Y.lastEventAt = L
+													Y.currentTool = I
+												end
+											end
+
+											T()
+
+											table.insert(Y.charConnections, LPH_UP5(e.ChildAdded, function(I)
+												if I:IsA("Tool") then
+													T()
+												end
+											end))
+
+											table.insert(Y.charConnections, LPH_UP6(e.ChildRemoved, function(Y)
+												if Y:IsA("Tool") then
+													T()
+												end
+											end))
+										end
+
+										local function Y(I)
+											local e = w[I]
+											if e then
+												return e
+											end
+											local e = Instance.new("Highlight")
+											e.FillColor = Color3.fromRGB(126, 155, 235)
+											e.FillTransparency = 0.62
+											e.OutlineColor = Color3.fromRGB(206, 180, 255)
+											e.OutlineTransparency = 0
+											e.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+											e.Enabled = false
+											e.Parent = W
+											local T = Instance.new("Frame")
+											T.Name = "PLR_ESP"
+											T.Size = UDim2.fromOffset(380, 64)
+											T.AnchorPoint = Vector2.new(0.5, 1)
+											T.BackgroundTransparency = 1
+											T.Visible = false
+											T.Parent = W
+											local W = Instance.new("TextLabel")
+											W.Size = UDim2.fromOffset(380, 20)
+											W.Position = UDim2.new(0, 0, 0, 0)
+											W.BackgroundTransparency = 1
+											W.Font = Enum.Font.ArialBold
+											W.TextSize = 12
+											W.Text = ""
+											W.TextColor3 = Color3.fromRGB(180, 220, 255)
+											W.TextStrokeTransparency = 0.4
+											W.TextXAlignment = Enum.TextXAlignment.Center
+											W.Parent = T
+											local L = Instance.new("UIGradient")
+											L.Rotation = 0
+											L.Parent = W
+											local _ = Instance.new("TextLabel")
+											_.Size = UDim2.fromOffset(220, 32)
+											_.Position = UDim2.fromOffset(310, 28)
+											_.BackgroundTransparency = 1
+											_.Font = Enum.Font.GothamMedium
+											_.TextSize = 12
+											_.TextWrapped = true
+											_.Text = ""
+											_.TextColor3 = Color3.fromRGB(207, 181, 255)
+											_.TextStrokeTransparency = 0.5
+											_.TextXAlignment = Enum.TextXAlignment.Left
+											_.Parent = T
+											local l = Instance.new("TextLabel")
+											l.Size = UDim2.new(1, 0, 0, 58)
+											l.Position = UDim2.new(0, 0, 0, 30)
+											l.BackgroundTransparency = 1
+											l.Font = Enum.Font.GothamMedium
+											l.TextSize = 10
+											l.Text = ""
+											l.TextColor3 = Color3.fromRGB(170, 202, 235)
+											l.RichText = true
+											l.TextStrokeTransparency = 0.4
+											l.TextXAlignment = Enum.TextXAlignment.Center
+											l.TextYAlignment = Enum.TextYAlignment.Top
+											l.Parent = T
+											local X = Instance.new("ImageLabel")
+											X.BackgroundTransparency = 1
+											X.Image = S
+											X.Size = UDim2.fromOffset(32, 32)
+											X.Position = UDim2.fromOffset(36, 24)
+											X.ScaleType = Enum.ScaleType.Fit
+											X.Visible = false
+											X.Parent = T
+											local S = Instance.new("ImageLabel")
+											S.BackgroundTransparency = 1
+											S.Image = k
+											S.Size = UDim2.fromOffset(32, 32)
+											S.Position = UDim2.fromOffset(72, 24)
+											S.ScaleType = Enum.ScaleType.Fit
+											S.Visible = false
+											S.Parent = T
+											local k = S:Clone()
+											k.Image = "rbxassetid://80101424917516"
+											k.Position = UDim2.fromOffset(108, 24)
+											k.Parent = T
+											local i = S:Clone()
+											i.Image = ""
+											i.Position = UDim2.fromOffset(0, 24)
+											i.Parent = T
+											local x = {toolImage = i, flashIcon = k, hl = e, bb = T, lbl = W, grad = L, eqLbl = _, infoLbl = l, apIcon = X, fcIcon = S, chamsFolder = nil, chamsMap = {}, currentTool = nil, lastEvent = nil, lastEventAt = 0, hasAdmin = false, hasCarpet = false, lastAttrCheck = 0, isRagdolled = false}
+											w[I] = x
+
+											if I.Character then
+												V(x, I, I.Character)
+											end
+
+											LPH_UP7(I.CharacterAdded, function(W)
+												V(x, I, W)
+											end)
+
+											return x
+										end
+
+										local function W(k)
+											local S = w[k]
+
+											if S then
+												if S.charConnections then
+													for V, V in ipairs(S.charConnections) do
+														V:Disconnect()
+													end
+												end
+
+												S.hl:Destroy()
+												S.bb:Destroy()
+
+												if S.chamsFolder then
+													pcall(function()
+														S.chamsFolder:Destroy()
+													end)
+												end
+
+												w[k] = nil
+											end
+										end
+
+										LPH_UP8(G.PlayerRemoving, W)
+										local W = false
+
+										LPH_UP9(LPH_UP10, function()
+											local k = D.enabled
+
+											if if k then not k else next(h) == nil then
+												if W then
+													for S, S in pairs(w) do
+														if S.bb.Visible then
+															S.bb.Visible = false
+														end
+													end
+
+													W = false
+												end
+
+												return
+											end
+
+											W = true
+											k = workspace.CurrentCamera
+											if not k then
+												return
+											end
+
+											for W, W in pairs(w) do
+												if (W.active and W.adornee) and W.adornee.Parent then
+													local S, V = k:WorldToViewportPoint(W.adornee.Position + Vector3.new(0, 1.3, 0))
+													W.bb.Visible = V and (S.Z > 0)
+
+													if W.bb.Visible then
+														W.bb.Position = UDim2.fromOffset(math.floor(S.X), math.floor(S.Y))
+													end
+												elseif W.bb.Visible then
+													W.bb.Visible = false
+												end
+											end
+										end)
+
+										local W = {}
+
+										local function k()
+											W = {}
+											local S, V = ipairs, table.pack(G:GetPlayers())
+
+											for I, I in S((function(J)
+												return unpack(J, 1, J.n)
+											end)(V)) do
+												if I ~= u then
+													table.insert(W, I)
+												end
+											end
+										end
+
+										k()
+										H = W
+
+										for b, b in ipairs(H) do
+											task.spawn(Y, b)
+										end
+
+										LPH_UP11(G.PlayerAdded, function(b)
+											if b ~= u then
+												table.insert(W, b)
+											end
+										end)
+
+										LPH_UP12(G.PlayerRemoving, function(b)
+											local u = #W
+
+											for G = u, 1, -1 do
+												if W[G] == b then
+													table.remove(W, G)
+													break
+												end
+											end
+										end)
+
+										local b, u, G = 0, 0
+										local k, S = 0
+
+										S = LPH_UP13(LPH_UP14, function(a)
+											if _isShuttingDown() or (LPH_UP15 ~= _G._FH_GAMMA_GEN) then
+												if S then
+													S:Disconnect()
+												end
+
+												return
+											end
+
+											k += a
+											b += a
+											u += a
+											a = k
+											if a < ((isMobile and 0.18) or 0.1) then
+												return
+											end
+											k = 0
+											a = _sharedFlowSeq
+											local J = a ~= G
+
+											if J then
+												G = a
+											end
+
+											local G, k, S = tick(), b >= 2, u >= 0.1
+
+											if k then
+												b = 0
+											end
+
+											if S then
+												u = 0
+											end
+
+											local b, u = D.enabled, #W
+
+											for H = 1, u, 1 do
+												local u = W[H]
+												H = u.Character
+												local W, V = H and (H:FindFirstChild("Head")), h[u]
+
+												if ((b or V) and H) and W then
+													local b = H:FindFirstChildOfClass("Humanoid")
+
+													if b then
+														if p[b] == nil then
+															p[b] = b.DisplayDistanceType
+														end
+
+														if b.DisplayDistanceType ~= Enum.HumanoidDisplayDistanceType.None then
+															b.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+														end
+													end
+
+													b = Y(u)
+
+													if b.hl.Adornee ~= H then
+														b.hl.Adornee = H
+													end
+
+													local h = (V and V.level) or 0
+
+													if (b.flagKey ~= h) or not b.hl.Enabled then
+														b.flagKey = h
+
+														if V then
+															local p = ((V.level == 2) and Color3.fromRGB(255, 35, 45)) or Color3.fromRGB(255, 95, 70)
+															b.hl.FillColor = p
+															b.hl.OutlineColor = Color3.fromRGB(255, 120, 120)
+															b.hl.FillTransparency = 0.45
+															b.grad.Enabled = false
+															b.lbl.TextColor3 = p
+															b.eqLbl.TextColor3 = Color3.fromRGB(255, 140, 140)
+															b.infoLbl.TextColor3 = p
+														else
+															b.hl.FillColor = Color3.fromRGB(126, 155, 235)
+															b.hl.OutlineColor = Color3.fromRGB(206, 180, 255)
+															b.hl.FillTransparency = 0.62
+															b.grad.Enabled = true
+															b.lbl.TextColor3 = Color3.fromRGB(180, 220, 255)
+															b.eqLbl.TextColor3 = Color3.fromRGB(207, 181, 255)
+															b.infoLbl.TextColor3 = Color3.fromRGB(170, 202, 235)
+														end
+
+														b.hl.Enabled = true
+													end
+
+													b.adornee = W
+													b.active = true
+
+													if k or not b.initialized then
+														b.initialized = true
+														b.hasAdmin, b.hasCarpet, b.hasFlash = O(u)
+														b.flashIcon.Visible = b.hasFlash
+														b.lastAttrCheck = G
+														b.cachedRebirths = B(u)
+														h = d(u)
+
+														if b.lbl.Text ~= h then
+															b.lbl.Text = h
+														end
+
+														if b.cachedRebirths ~= nil then
+															tostring(b.cachedRebirths)
+														end
+
+														local G = b.hasAdmin
+
+														if b.apIcon.Visible ~= G then
+															b.apIcon.Visible = G
+														end
+
+														G = b.hasCarpet
+
+														if b.fcIcon.Visible ~= G then
+															b.fcIcon.Visible = G
+														end
+													end
+
+													if S then
+														local G, p, W = H:FindFirstChildWhichIsA("Humanoid"), {"ragdoll", "ragdolled", "Ragdoll", "Ragdolled", "isRagdolled", "IsRagdolled", "isRagdoll", "IsRagdoll"}, false
+
+														for k, k in ipairs(p) do
+															h = u:GetAttribute(k)
+															h = if h == nil then if H then (H:GetAttribute(k)) else h else h
+															if ((h ~= nil) and (h ~= false)) and (h ~= 0) then
+																W = true
+																break
+															end
+														end
+
+														p = (V and V.text) or ""
+
+														if b.infoLbl.Text ~= p then
+															b.infoLbl.Text = p
+														end
+
+														fn31(G)
+														u:GetAttribute("Stealing")
+
+														if b.cachedRebirths ~= nil then
+															tostring(b.cachedRebirths)
+														end
+
+														G = b.currentTool or ""
+
+														if b.eqLbl.Text ~= G then
+															b.eqLbl.Text = G
+														end
+
+														p = tostring(b.currentTool ~= nil) .. (tostring(b.toolImage.Visible) .. (tostring(b.apIcon.Visible) .. (tostring(b.fcIcon.Visible) .. tostring(b.flashIcon.Visible))))
+
+														if b.layoutKey ~= p then
+															b.layoutKey = p
+															local h, p, W = {}, ipairs, {b.toolImage, b.apIcon, b.fcIcon, b.flashIcon}
+
+															for k, k in p(W) do
+																if k.Visible then
+																	h[#h + 1] = k
+																end
+															end
+
+															W = (#h * 32) + (math.max(0, #h - 1) * 6)
+															G = (380 - (W + ((b.currentTool and 232) or 0))) / 2
+															b.eqLbl.Position = UDim2.fromOffset((G + W) + 12, 28)
+
+															for p, p in ipairs(h) do
+																p.Position = UDim2.fromOffset(G, 28)
+																G += 38
+															end
+														end
+													end
+
+													if J then
+														if a then
+															b.grad.Color = a
+														end
+													end
+												elseif w[u] then
+													local b = w[u]
+
+													if b.hl.Enabled then
+														b.hl.Enabled = false
+													end
+
+													b.active = false
+
+													if b.bb.Visible then
+														b.bb.Visible = false
+													end
+												end
+											end
+										end)
+									end)
+								end)
+
+								return D
+							end
+						end)(v.cleanups, v.cleanups, cloneref, fn22, v.connect, v.connect, v.connect, v.connect, v.connect, spilled3.v30.RenderStepped, v.connect, v.connect, v.connect, spilled3.v30.Heartbeat, v44)()
+
+						instantResetCleanup2()
+
+						_G._FH_REG_FriendPanelESP = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7)
+							return function()
+								local J = {enabled = false}
+
+								J.set = function(a)
+									J.enabled = (a and true) or false
+								end
+
+								task.spawn(function()
+									pcall(function()
+										local a = LPH_UP1 or (function(D)
+											return D
+										end)
+
+										local D = a(game:GetService("Workspace")):WaitForChild("Plots", 15)
+										if not D then
+											return
+										end
+										local a = LPH_UP2
+										local h = D:GetChildren()
+
+										LPH_UP3(D.ChildAdded, function(u)
+											table.insert(h, u)
+										end)
+
+										LPH_UP4(D.ChildRemoved, function(D)
+											for u = #h, 1, -1 do
+												if h[u] == D then
+													table.remove(h, u)
+													break
+												end
+											end
+										end)
+
+										local D, u = "rbxassetid://110783679426495", {}
+
+										local function G(p, W)
+											local k = u[p]
+
+											if k then
+											else
+												local B = Instance.new("BillboardGui")
+												B.Name = "FP_ESP"
+												local S = (isMobile and 22) or 36
+												B.Size = UDim2.new(0, S, 0, S)
+												B.StudsOffset = Vector3.new(0, 2.4, 0)
+												B.AlwaysOnTop = true
+												B.LightInfluence = 0
+												B.MaxDistance = 1 / 0
+												B.Enabled = false
+												B.Parent = a
+												S = Instance.new("TextLabel")
+												S.Size = UDim2.new(1, 0, 1, 0)
+												S.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+												S.BackgroundTransparency = 0
+												S.Font = Enum.Font.GothamBold
+												S.TextSize = (isMobile and 16) or 26
+												S.Text = ""
+												S.TextColor3 = Color3.fromRGB(255, 255, 255)
+												S.TextStrokeTransparency = 0.4
+												S.Parent = B
+												local a = Instance.new("UICorner")
+												a.CornerRadius = UDim.new(1, 0)
+												a.Parent = S
+												a = Instance.new("UIStroke")
+												a.Thickness = 1.5
+												a.Color = Color3.fromRGB(0, 0, 0)
+												a.Parent = S
+												S.Font = Enum.Font.SourceSansBold
+												S.TextSize = (isMobile and 20) or 32
+												k = {bb = B, lbl = S, used = false}
+												u[p] = k
+											end
+
+											k.bb.Adornee = W
+											return k
+										end
+
+										local a = Color3.fromRGB(60, 230, 110)
+										local p, W, k = Color3.fromRGB(240, 60, 60), 0
+
+										k = LPH_UP5(LPH_UP6, function(B)
+											if _isShuttingDown() or (LPH_UP7 ~= _G._FH_GAMMA_GEN) then
+												if k then
+													k:Disconnect()
+												end
+
+												return
+											end
+
+											W += B
+											if W < 0.1 then
+												return
+											end
+											W = 0
+
+											for b, b in pairs(u) do
+												b.used = false
+											end
+
+											if J.enabled then
+												for b, W in ipairs(h) do
+													B = W:FindFirstChild("FriendPanel")
+
+													if B then
+														b = ((B:IsA("BasePart") and B) or B.PrimaryPart) or B:FindFirstChildWhichIsA("BasePart", true)
+
+														if b then
+															local h = B:FindFirstChild("Main")
+															local k = (h and h:FindFirstChild("SurfaceGui")) and h.SurfaceGui:FindFirstChild("ImageLabel")
+															local B, S = k and (k.Image == D), G(W.Name, b)
+															h = (B and "X") or "\226\156\147"
+
+															if S.lbl.Text ~= h then
+																S.lbl.Text = h
+															end
+
+															S.lbl.TextColor3 = (B and p) or a
+															S.lbl.BackgroundColor3 = (B and Color3.fromRGB(30, 0, 0)) or Color3.fromRGB(0, 30, 10)
+															S.bb.Enabled = true
+															S.used = true
+														end
+													end
+												end
+											end
+
+											for b, b in pairs(u) do
+												if not (b.used) then
+													if b.bb.Enabled then
+														b.bb.Enabled = false
+													end
+												end
+											end
+										end)
+									end)
+								end)
+
+								return J
+							end
+						end)(cloneref, fn22, v.connect, v.connect, v.connect, spilled3.v30.Heartbeat, v44)()
+
+						instantResetCleanup2()
+
+						_G._FH_REG_BaseXray = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5)
+							return function()
+								local a, D, h, u, G = {enabled = false}, 0, {}, setmetatable, {__mode = "k"}
+								local p, W, k = u({}, G), 0.5, {"Base", "PlotSign", "FriendPanel", "Cash", "Laser", "Decorations", "Skin", "Unlock", "Purchases"}
+
+								local function u(G, B, S)
+									if not (G:IsA("BasePart")) then
+										return
+									end
+
+									if S ~= D then
+										return
+									end
+
+									if p[G] == nil then
+										p[G] = G.Transparency
+									end
+
+									S = p[G]
+
+									if S < 1 then
+										local H = S + ((1 - S) * B)
+
+										if math.abs(G.Transparency - H) > 0.01 then
+											G.Transparency = H
+										end
+									end
+								end
+
+								local function G()
+									for B, S in pairs(p) do
+										pcall(function()
+											B.Transparency = S
+										end)
+									end
+								end
+
+								local function p(B, S, H)
+									if B then
+										if H ~= D then
+											return
+										end
+									else
+										return
+									end
+
+									u(B, S, H)
+									local O = _FH_GetDesc(B)
+
+									for d, w in ipairs(O) do
+										if H ~= D then
+											return
+										end
+										u(w, S, H)
+
+										if (d % 300) == 0 then
+											task.wait()
+										end
+									end
+
+									O = h
+
+									O[#O + 1] = LPH_UP1(B.DescendantAdded, function(B)
+										if H ~= D then
+											return
+										end
+										u(B, S, H)
+									end)
+								end
+
+								local function u(B, S, H)
+									if B then
+										if H ~= D then
+											return
+										end
+									else
+										return
+									end
+
+									local function O(d)
+										for w, w in ipairs(d:GetChildren()) do
+											if w.Name == "Claim" then
+												p(w, S, H)
+											elseif w.Name == "Base" then
+												p(w:FindFirstChild("Decorations"), S, H)
+											elseif w:IsA("Model") then
+												if w.Name ~= "Decorations" then
+													p(w, S, H)
+												end
+											end
+										end
+									end
+
+									for S, S in ipairs(B:GetChildren()) do
+										O(S)
+									end
+
+									local S = h
+
+									S[#S + 1] = LPH_UP2(B.ChildAdded, function(B)
+										if H ~= D then
+											return
+										end
+										task.wait(0.1)
+										if H ~= D then
+											return
+										end
+										O(B)
+									end)
+								end
+
+								local function B(S, H, O)
+									if S then
+										if O ~= D then
+											return
+										end
+									else
+										return
+									end
+
+									for d, d in ipairs(k) do
+										if O ~= D then
+											return
+										end
+										p(S:FindFirstChild(d), H, O)
+									end
+
+									if O ~= D then
+										return
+									end
+									local d = h
+
+									d[#d + 1] = LPH_UP3(S.ChildAdded, function(d)
+										if O ~= D then
+											return
+										end
+
+										for w, w in ipairs(k) do
+											if d.Name == w then
+												p(d, H, O)
+												break
+											end
+										end
+									end)
+
+									u(S:FindFirstChild("AnimalPodiums"), H, O)
+								end
+
+								local function u(p, k)
+									local S = LPH_UP4 or (function(H)
+										return H
+									end)
+
+									local H = S(game:GetService("Workspace")):WaitForChild("Plots", 15)
+
+									if H then
+										if k ~= D then
+											return
+										end
+									else
+										return
+									end
+
+									local O, d = ipairs, table.pack(H:GetChildren())
+
+									for w, w in O((function(J)
+										return unpack(J, 1, J.n)
+									end)(d)) do
+										if k ~= D then
+											return
+										end
+										B(w, p, k)
+										task.wait()
+									end
+
+									S = h
+
+									S[#S + 1] = LPH_UP5(H.ChildAdded, function(b)
+										if k ~= D then
+											return
+										end
+										task.wait(0.2)
+										B(b, p, k)
+									end)
+								end
+
+								a.set = function(b)
+									a.enabled = (b and true) or false
+									D += 1
+									local J = h
+
+									for p, p in ipairs(J) do
+										pcall(function()
+											p:Disconnect()
+										end)
+									end
+
+									h = {}
+
+									if b then
+										local b = D
+
+										task.spawn(function()
+											pcall(function()
+												u(W, b)
+											end)
+										end)
+									else
+										G()
+										local b = D
+
+										task.delay(0.6, function()
+											if D == b then
+												if not (a.enabled) then
+													G()
+												end
+											end
+										end)
+									end
+								end
+
+								a.setAlpha = function(b)
+									W = math.clamp(b, 0, 1)
+
+									if a.enabled then
+										a.set(true)
+									end
+								end
+
+								return a
+							end
+						end)(v.connect, v.connect, v.connect, cloneref, v.connect)()
+
+						instantResetCleanup2()
+
+						_G._FH_REG_DeliveryESP = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8)
+							return function()
+								local D = {enabled = false}
+
+								local h = LPH_UP1 or (function(J)
+									return J
+								end)
+
+								local J = h(game:GetService("Workspace"))
+								local u, G = h(game:GetService("RunService")), h(game:GetService("Players"))
+								local h, h = G.LocalPlayer, Color3.fromRGB(157, 207, 255)
+								local p, W, k, B = Color3.fromRGB(194, 155, 255), {}, {}
+
+								local function S(H)
+									local O = H:FindFirstChild("PlotSign")
+									H = O and (O:FindFirstChild("SurfaceGui"))
+									local d = H and (H:FindFirstChild("Frame"))
+									H = d and (d:FindFirstChild("TextLabel"))
+
+									if H then
+										if H:IsA("TextLabel") then
+											if H.Text ~= "" then
+												if H.Text ~= "Empty Base" then
+													d = tostring(H.Text):match("^(.-)'s Base")
+
+													if d then
+														if d ~= "" then
+															if not (d:upper():find("YOUR BASE", 1, true)) then
+																return d
+															end
+														end
+													end
+												end
+											end
+										end
+									end
+
+									d, H = ipairs, (O and LPH_UP2(O)) or {}
+
+									for w, label3 in d(H) do
+										if (label3:IsA("TextLabel") or label3:IsA("TextButton")) or label3:IsA("TextBox") then
+											if label3.Text then
+												if label3.Text ~= "" then
+													O = tostring(label3.Text):gsub("<[^>]+>", "")
+													w = O:match("^(.-)'s Base")
+
+													if w then
+														if w ~= "" then
+															if not (O:upper():find("YOUR BASE", 1, true)) then
+																return w
+															end
+														end
+													end
+												end
+											end
+										end
+									end
+
+									return nil
+								end
+
+								local function H(O)
+									local d = W[O]
+									if not d then
+										return
+									end
+									W[O] = nil
+
+									pcall(function()
+										if d.hl then
+											d.hl:Destroy()
+										end
+									end)
+
+									pcall(function()
+										if d.sb then
+											d.sb:Destroy()
+										end
+									end)
+
+									pcall(function()
+										if d.bb then
+											d.bb:Destroy()
+										end
+									end)
+								end
+
+								local function O(d, w)
+									if W[w] then
+										return
+									end
+									local instance3 = w:IsA("BasePart")
+
+									if instance3 then
+									elseif w:IsA("Model") then
+									elseif not (w:IsA("Folder")) then
+										if not (w:IsA("Instance")) then
+											return
+										end
+									end
+
+									local V = (instance3 and w) or nil
+
+									if V then
+									else
+										instance3 = ipairs
+
+										for Y, Y in instance3(LPH_UP2(w)) do
+											if Y:IsA("BasePart") then
+												V = Y
+												break
+											end
+										end
+									end
+
+									if not V then
+										return
+									end
+									local Y, I = math.max(4, (V.Size.Y / 2) + 2), Instance.new("Highlight")
+									I.Name = "FH_DeliveryHL"
+									I.Adornee = w
+									I.FillColor = h
+									I.OutlineColor = p
+									I.FillTransparency = 0.42
+									I.OutlineTransparency = 0
+									I.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+									I.Enabled = D.enabled
+									I.Parent = LPH_UP3
+									instance3 = Instance.new("SelectionBox")
+									instance3.Name = "FH_DeliverySB"
+									instance3.Adornee = w
+									instance3.Color3 = h
+									instance3.LineThickness = 0.04
+									instance3.SurfaceTransparency = 1
+									instance3.SurfaceColor3 = h
+									instance3.Parent = (D.enabled and LPH_UP3) or nil
+									local h = Instance.new("BillboardGui")
+									h.Name = "FH_DeliveryESP"
+									h.Adornee = V
+									h.Size = UDim2.new(0, 210, 0, 20)
+									h.StudsOffset = Vector3.new(0, Y, 0)
+									h.AlwaysOnTop = true
+									h.LightInfluence = 0
+									h.MaxDistance = 1 / 0
+									h.ClipsDescendants = false
+									h.Enabled = D.enabled
+									h.Parent = LPH_UP3
+									Y = Instance.new("TextLabel")
+									Y.BackgroundTransparency = 1
+									Y.Size = UDim2.new(1, 0, 0, 16)
+									Y.Position = UDim2.new(0, 0, 0, 0)
+									Y.Font = Enum.Font.GothamBold
+									Y.TextSize = 13
+									Y.TextColor3 = p
+									Y.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+									Y.TextStrokeTransparency = 0.25
+									Y.Text = "Delivery"
+									Y.Parent = h
+									W[w] = {hl = I, sb = instance3, bb = h, nameLbl = Y, plot = d, owner = nil, active = false}
+								end
+
+								local function h(p)
+									local d = p:FindFirstChild("DeliveryHitbox") or p:FindFirstChild("DeliveryHitbox", true)
+
+									if d then
+										O(p, d)
+									end
+								end
+
+								local function p(d)
+									if k[d] then
+										return
+									end
+									k[d] = true
+									h(d)
+
+									LPH_UP4(d.ChildAdded, function(w)
+										if w.Name == "DeliveryHitbox" then
+											task.defer(O, d, w)
+										end
+									end)
+								end
+
+								local O, d, w = 0, 0
+
+								w = LPH_UP5(u.Heartbeat, function(u)
+									if _isShuttingDown() or (LPH_UP6 ~= _G._FH_GAMMA_GEN) then
+										if w then
+											w:Disconnect()
+										end
+
+										for w in pairs(W) do
+											H(w)
+										end
+
+										return
+									end
+
+									O += u
+									if O < 0.2 then
+										return
+									end
+									O = 0
+									d += 1
+									local O, w = (d % 10) == 0, pairs
+
+									for d, v51 in w(W) do
+										u = d.Parent
+
+										if if u then not d:IsDescendantOf(J) else not u then
+											H(d)
+										elseif D.enabled then
+											if O or not v51.owner then
+												local d, V = S(v51.plot), false
+
+												for S, S in ipairs(G:GetPlayers()) do
+													if (S.DisplayName == d) or (S.Name == d) then
+														V = true
+														break
+													end
+												end
+
+												v51.owner = d
+												v51.active = V
+												v51.nameLbl.Text = "DELIVERY"
+												v51.hl.Enabled, v51.bb.Enabled = D.enabled and V, D.enabled and V
+												v51.sb.Parent = ((D.enabled and V) and LPH_UP3) or nil
+											end
+										end
+									end
+
+									if O and B then
+										u = B
+
+										for G, G in ipairs(u:GetChildren()) do
+											if k[G] then
+												w = false
+
+												for u, u in pairs(W) do
+													if u.plot == G then
+														w = true
+														break
+													end
+												end
+
+												if not w then
+													h(G)
+												end
+											else
+												p(G)
+											end
+										end
+									end
+								end)
+
+								task.spawn(function()
+									pcall(function()
+										B = J:WaitForChild("Plots", 15)
+										if not B then
+											return
+										end
+										local J = B
+
+										for h, h in ipairs(J:GetChildren()) do
+											task.spawn(p, h)
+										end
+
+										LPH_UP7(B.ChildAdded, function(J)
+											task.spawn(p, J)
+										end)
+
+										LPH_UP8(B.ChildRemoved, function(J)
+											k[J] = nil
+
+											for a, h in pairs(W) do
+												if h.plot == J then
+													H(a)
+												end
+											end
+										end)
+									end)
+								end)
+
+								D.set = function(J)
+									D.enabled = (J and true) or false
+									J = pairs
+
+									for a, a in J(W) do
+										if a.hl then
+											a.hl.Enabled = D.enabled and (a.active == true)
+										end
+
+										if a.sb then
+											local J = LPH_UP3
+
+											pcall(function()
+												a.sb.Parent = ((D.enabled and (a.active == true)) and J) or nil
+											end)
+										end
+
+										if a.bb then
+											a.bb.Enabled = D.enabled and (a.active == true)
+										end
+									end
+								end
+
+								return D
+							end
+						end)(cloneref, fn3, fn22, v.connect, v.connect, v44, v.connect, v.connect)()
+
+						instantResetCleanup2()
+						;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9) return function()local J,u= LPH_UP1 ,{};u.RegularSpeed=tonumber( LPH_UP2 ("booster_spd",29.4))or 29.4;u.GiantSpeed=J.getSpeed();local a,G=game:GetService("Players"),game:GetService("RunService");local p=game:GetService("UserInputService");game:GetService("CoreGui");local W=game:GetService("Workspace");game:GetService("HttpService");local k=a.LocalPlayer;local B,S=getgenv and getgenv()or _G,{enabled=false,userEnabled=false};S.speed=tonumber(u.RegularSpeed)or 60;S.regularSpeed=tonumber(u.RegularSpeed)or 60;S.giantMode=false;local H=tonumber(u.RegularSpeed)or 60;local O,d,w,flag9,V,Y,I,e,T,L,_=tonumber(u.GiantSpeed)or 30,40,20,false,false,0,true,false,19;local function l(X)if not X then return nil;end;return X:FindFirstChild("DeliveryHitbox")or X:FindFirstChild("DeliveryHitbox",true);end;local function X(i)local i=false;local x=B.DatShawnDeliveryESP;if type(x)=="table"and type(x.SetEnabled)=="function"then pcall(function()x:SetEnabled(i);end);elseif type(B.DatShawnDeliveryESPSetEnabled)=="function"then pcall(B.DatShawnDeliveryESPSetEnabled,i);else local x=k:FindFirstChild("PlayerGui");local n=x and(x:FindFirstChild("DeliveryESP"));if n then for x,x in ipairs(_FH_GetDesc(n))do if x:IsA("Highlight")and x.Name=="DeliveryHighlight"then x.Enabled=i;elseif x:IsA("SelectionBox")then if x.Name=="DeliverySelection"then x.Parent=i and n or nil;end;end;end;end;end;end;local i,x={"Flying Carpet","Witch's Broom","Santa's Sleigh","Heart Balloon","Cupid's Wings","Waverider","Surf board"},{"Invisibility Cloak","Invisible","Cloak","Ghost","Shadow"};local function n(R)return tostring(R):lower():gsub("['`%-%s]","");end;local R,m={},{};for o,o in ipairs(i)do R[#R+1]=n(o);end;for i,i in ipairs(x)do m[#m+1]=n(i);end;local function i(o,z)for c,c in ipairs(z)do if o:find(c,1,true)then return true;end;end;return false;end;local function o()local z=k.Character;if not z then return false;end;for c,c in ipairs(z:GetChildren())do if i(n(c.Name),R)then return true;end;end;return false;end;local function R()local z=k.Character;if not z then return false;end;for c,c in ipairs(z:GetChildren())do if i(n(c.Name),m)then return true;end;end;return false;end;local function i()local n=k.Character;if not n then return false;end;local m,z=n:FindFirstChildOfClass("Humanoid"),n:FindFirstChild("HumanoidRootPart");if m then if not z then return false;end;else return false;end;if m.FloorMaterial==Enum.Material.Air then n=m:GetState();if n==Enum.HumanoidStateType.Freefall then return z.AssemblyLinearVelocity.Y>5;elseif n==Enum.HumanoidStateType.Flying then return z.AssemblyLinearVelocity.Y>5;elseif n==Enum.HumanoidStateType.Swimming then return z.AssemblyLinearVelocity.Y>5;end;end;return false;end;local n={};n[Enum.KeyCode.W]=true;n[Enum.KeyCode.A]=true;n[Enum.KeyCode.S]=true;n[Enum.KeyCode.D]=true;n[Enum.KeyCode.Up]=true;n[Enum.KeyCode.Left]=true;n[Enum.KeyCode.Down]=true;n[Enum.KeyCode.Right]=true;local function m(z)if not z then return true;end;local c=z:GetState();return z.PlatformStand==true or c==Enum.HumanoidStateType.Physics or c==Enum.HumanoidStateType.Ragdoll;end;local function z()X(S.enabled);end;local c,y=32.5;local C=0;local function f()local s=os.clock();if s-C<0.5 then local Q=y;return Q;end;C,y=s,nil;s=W:FindFirstChild("Plots");if not s then return nil;end;local Q,j=ipairs, table.pack (s:GetChildren());for P,A in Q( (function(J)return  unpack (J,1,J.n);end) (j))do P=A:FindFirstChild("PlotSign");s=P and(P:FindFirstChild("YourBase"));local b=s and s:IsA("BoolValue")and s.Value==true;if b then else if P then local s=b;for Q,j in ipairs(_FH_GetDesc(P))do if j:IsA("TextLabel")or j:IsA("TextButton")or j:IsA("TextBox")then Q=tostring(j.Text or"");if Q:find(k.Name,1,true)or Q:find(k.DisplayName,1,true)then s=true;break;end;end;end;b=s;else end;end;if b then P=l(A);local b=P and(P:IsA("BasePart")and P.CFrame or nil);if b then y=b.Position;local b=y;return b;end;local b=P and(P:FindFirstChildWhichIsA("BasePart",true));if b then y=b.Position;local b=y;return b;end;end;end;return nil;end;local function b()if k:GetAttribute("Stealing")~=true then return false;end;local l=k:GetAttribute("StealingPlayer");if l==nil then return false;end;l=tostring(l);return l~=""and l~=k.Name and l~=tostring(k.UserId)and l~=k.DisplayName;end;local function l(s)local Q=k.Character;local j=Q and(Q:FindFirstChild("HumanoidRootPart"));Q=j and(f());if j then if not Q then return false;end;else return false;end;return Vector3.new(j.Position.X-Q.X,0,j.Position.Z-Q.Z).Magnitude<=c+(s or 0);end;if J.isGiant==nil then J.isGiant=function()local c=(getgenv and getgenv()or _G).NeptuneIsGiant;return c and c()==true or false;end;end;x,a=setmetatable,{__index=function(c,c)if c=="speed"then return J.getSpeed();end;return J[c];end,__newindex=function(c,c,f)if c=="speed"then J.setSpeed(f);else J[c]=f;end;end};local J=x({},a);local function a()if not e then return 16;end;if not(_G._FH_NoDeliverySlow)then if l()then if b()then return T;end;end;end;if J.enabled then if J.isGiant()then return tonumber(J.getSpeed())or 34.8;end;end;if S.giantMode or flag9 then if not V then local T=tonumber(O)or 30;return T;end;end;if V then if Y==2 then return tonumber(w)or 20;end;return tonumber(d)or 40;end;local d=tonumber(H)or 60;return d;end;local d,w,T,x;local c=Vector3.new(0.0,0.0,0.0);local f,s;local Q=false;local function j()if d then pcall(d.Destroy,d);end;if w then pcall(w.Destroy,w);end;if T then pcall(T.Destroy,T);end;d,w,T,x=nil,nil,nil,nil;end;local function P(A)if not A then return;end;local E=A:FindFirstChild("HumanoidRootPart");if not E then return;end;for A,A in ipairs(E:GetChildren())do if A:IsA("BodyVelocity")or A:IsA("BodyPosition")or A:IsA("BodyGyro")or A:IsA("BodyForce")or A:IsA("AlignPosition")or A:IsA("AlignOrientation")or A:IsA("LinearVelocity")or A:IsA("AngularVelocity")or A:IsA("VectorForce")then if A.Name~="NoxhubLinVel"then if A.Name~="NoxhubLinVelAtt0"then if A.Name~="NoxhubLinVelAtt1"then pcall(function()A:Destroy();end);end;end;end;end;end;end;local function A(E)j();if not E then return;end;local Z=E:FindFirstChild("HumanoidRootPart");if Z then else local N,r=pcall(function()return E:WaitForChild("HumanoidRootPart",5);end);Z=if N then r else Z;end;if not Z then return;end;local N=Instance.new("Attachment");N.Name="NoxhubLinVelAtt0";N.Parent=Z;local r=Instance.new("Attachment");r.Name="NoxhubLinVelAtt1";r.Parent=Z;local U=Instance.new("LinearVelocity");U.Name="NoxhubLinVel";U.Attachment0=N;U.Attachment1=r;U.VelocityConstraintMode=Enum.VelocityConstraintMode.Plane;U.PrimaryTangentAxis=Vector3.new(1,0,0);U.SecondaryTangentAxis=Vector3.new(0,0,1);U.RelativeTo=Enum.ActuatorRelativeTo.World;U.MaxForce=1000000;U.PlaneVelocity=Vector2.new(0,0);U.Parent=Z;d,w,T,x=U,N,r,E;end;local function w(T,E)if d then if d.Parent then pcall(function()local Z=d;Z.PlaneVelocity=Vector2.new(T,E);end);end;end;end;local function T()if d then if d.Parent then pcall(function()local E=d;E.PlaneVelocity=Vector2.new(0,0);end);end;end;end;local function E()local Z=k.Character;if not Z then return false;end;if d then if d.Parent then if x==Z then return true;end;end;end;A(Z);Z=d~=nil and d.Parent~=nil;return Z;end;local function d()if Q then return;elseif type(getrawmetatable)~="function"then return;elseif type(setreadonly)~="function"then return;elseif type(newcclosure)~="function"then return;end;local x,Z=pcall(getrawmetatable,game);if x then if Z then if not(pcall(setreadonly,Z,false))then return;end;else return;end;else return;end;local x,N=Z.__index,Z.__newindex;f,s=x,N;Z.__index=newcclosure(function(x,N)if N=="AssemblyLinearVelocity"or N=="Velocity"then if typeof(x)=="Instance"then if x:IsA("BasePart")then if x.Name=="HumanoidRootPart"then if k.Character then local r=k.Character;if x:IsDescendantOf(r)then if _G._FH_VelHookBypass then local r=f;return r(x,N);end;return c;end;end;end;end;end;end;local r=f;return r(x,N);end);Z.__newindex=newcclosure(function(x,N,r)if(N=="AssemblyLinearVelocity"or N=="Velocity")and typeof(x)=="Instance"and x:IsA("BasePart")and x.Name=="HumanoidRootPart"and k.Character and x:IsDescendantOf(k.Character)then if _G._FH_VelHookBypass then local U=s;return U(x,N,r);end;if B.DatShawnInfiniteJumpApplying==true and typeof(r)=="Vector3"then local U=c;pcall(function()local c=f(x,N);if typeof(c)=="Vector3"then U=c;end;end);local c,q,K,t,g=s,Vector3.new,U.X,r.Y,U.Z;return c(x,N,q(K,t,g));end;return;end;local c=s;return c(x,N,r);end);pcall(setreadonly,Z,true);Q=true;end;local function x()if Q then if f then if s then if type(getrawmetatable)~="function"then return;elseif type(setreadonly)~="function"then return;end;else return;end;else return;end;else return;end;local c,Z=pcall(getrawmetatable,game);if c then if Z then if pcall(setreadonly,Z,false)then local c;c,Z.__index=s,f;Z.__newindex=c;pcall(setreadonly,Z,true);end;end;end;Q,f,s=false,nil,nil;end;local c;local f,s,Z,N,r,U,q,K,t,g=Vector3.zero,false,true,0.85,0.035,0.025,1,0,0,false;local function bY()g,K,t,q=false,0,0,1;end;local function JY()local aY=W.CurrentCamera;if not aY then return Vector3.new(1,0,0);end;local W=aY.CFrame.LookVector;W=Vector3.new(W.X,0,W.Z);if W.Magnitude<0.01 then return Vector3.new(1,0,0);end;W=W.Unit;return Vector3.new(-W.Z,0,W.X);end;local function W(aY,DY)if if Z then _G._FH_NoDeliverySlow else not Z then bY();return DY;elseif e then if S.enabled then if l(35)then if b()then if aY.Health<=0 then bY();return DY;end;else bY();return DY;end;else bY();return DY;end;else bY();return DY;end;else bY();return DY;end;if DY.Magnitude<=0.05 then bY();return DY;end;aY=os.clock();if g then if aY>=t then g=false;else local b=DY+JY()*q*N;return b.Magnitude>1 and b.Unit or b;end;end;if aY>=K then g=true;t=aY+r;K=aY+U;q=-q;local b=DY+JY()*q*N;return b.Magnitude>1 and b.Unit or b;end;return DY;end;local function b()if c then c:Disconnect();c=nil;end;pcall(x);j();f,s=Vector3.new(0.0,0.0,0.0),false;bY();end;local function l()if c then c:Disconnect();end;local Z,N=pcall(d);if not Z then warn("[DatShawn Hub / Booster] "..tostring(N));end;c=G.RenderStepped:Connect(function()if not(S.enabled)then return;end;local G=k.Character;if not G then return;end;local k=G:FindFirstChildOfClass("Humanoid");local Z=G:FindFirstChild("HumanoidRootPart");if not k or not Z then return;end;if J.enabled then Z=J.isGiant();if Z~=S.giantMode then S.giantMode=Z;e=S.userEnabled or Z;end;end;if m(k)then f=Vector3.new(0.0,0.0,0.0);j();s=false;return;end;if not e then j();s=false;return;end;if o()or i()then pcall(x);if not s then j();s=true;end;return;end;if not Q then local i,m=pcall(d);if not i then warn("[DatShawn Hub / Booster] "..tostring(m));end;end;if R()then if not s then j();s=true;end;if k.WalkSpeed<16 then k.WalkSpeed=16;end;if k.PlatformStand then k.PlatformStand=false;end;Z=k:GetState();if Z==Enum.HumanoidStateType.Physics or Z==Enum.HumanoidStateType.Ragdoll then pcall(function()k:ChangeState(Enum.HumanoidStateType.Running);end);end;P(G);return;end;if s then s=false;A(G);end;if not(E())then return;end;Z,G=W(k,k.MoveDirection),a();if Z.Magnitude>0 then f=Z;w(Z.X*G,Z.Z*G);elseif I and f.Magnitude>0 then local a=false;for W in pairs(n)do if p:IsKeyDown(W)then a=true;break;end;end;if a then w(f.X*G,f.Z*G);else T();end;else T();end;end);end;local function a()local G=false;if S._suspendKeys then for p in pairs(S._suspendKeys)do G=true;break;end;else end;S.enabled=(S.userEnabled or J.enabled)and not G;S.giantMode=J.enabled and J.isGiant();e=S.userEnabled or S.giantMode;X(S.enabled);if S.enabled then if not c then l();end;else b();end;end;B.DatShawnBoosterRefresh=a;S.set=function(G)S.userEnabled=G==true;pcall(function() LPH_UP3 ("booster_on",S.userEnabled);end);a();end;S.suspend=function(G)S._suspendKeys=S._suspendKeys or{};S._suspendKeys[G or"_"]=true;a();end;S.unsuspend=function(G)if S._suspendKeys then S._suspendKeys[G or"_"]=nil;end;a();end;S.setSpeed=function(G)H=tonumber(G)or H;S.regularSpeed=H;S.speed=S.giantMode and O or H;u.RegularSpeed=H;pcall(function() LPH_UP4 ("booster_spd",H);end);end;S.setEffectiveSpeed=function(u,G)local p=tonumber(u)or H;if G==true then O=p;S.giantMode=true;else H=p;S.giantMode=false;end;S.speed=p;end;S.sync=function(u,G,p,W,k)S.setEffectiveSpeed(G,p);if p==true then J.speed=math.clamp(tonumber(G)or J.speed,10,200);O=J.speed;end;if W~=nil then J.enabled=W==true;end;if k~=nil then S.userEnabled=k==true;else S.userEnabled=u==true and W~=true;end;a();end;S.refreshDeliveryState=function()z();end;S.setSpeedMode=function(u)flag9=u==true;end;S.setLaggerMode=function(u)if u==true then local u=flag9==true;local G=u and 2 or 1;V,Y,flag9=true,G,false;else V,Y,flag9=false,0,false;end;end;S.cleanup=function()b();x();S.enabled=false;S.userEnabled=false;e=false;J.enabled=false;X(false);L,_,y,C=nil,nil,nil,0;end;S.jump=tonumber( LPH_UP5 ("booster_jmp",40))or 40;S.setJump=function(b)b=tonumber(b);if b then S.jump=math.clamp(b,0,200); LPH_UP6 ("booster_jmp",S.jump);end;end; LPH_UP7 =a; LPH_UP8 [# LPH_UP9 +1]=S.cleanup;S.setSpeedMode(false);a();return S;end end)(v46, v43.get, v43.set, v43.set, v43.get, v43.set, v.syncBoost, v.cleanups, v.cleanups)()
+						instantResetCleanup2()
+
+						_G._FH_REG_Minimap = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+							return function()
+								local h = {enabled = false}
+
+								local u = LPH_UP1 or (function(a)
+									return a
+								end)
+
+								local a = u(game:GetService("Players"))
+								local G = u(game:GetService("RunService"))
+								local p = u(game:GetService("UserInputService"))
+								local W = u(game:GetService("HttpService"))
+								local u = a.LocalPlayer
+								local k = p.TouchEnabled and not p.KeyboardEnabled
+								local B, S, H, O = (k and 140) or 190, 4, {60, 110, 200}, 2
+								local d = H[O]
+								local w, n46, V, Y, I, e, T, L, _, l, X, i, x, n = H[O], 1100, "neptune_minimap_pos.json"
+								local R, m, o, z = {}, {}
+
+								local function c(y)
+									local C = Instance.new("UICorner")
+									C.CornerRadius = UDim.new(1, 0)
+									C.Parent = y
+								end
+
+								local function y(C, f)
+									local s = Instance.new("Frame")
+									s.BorderSizePixel = 0
+
+									for Q, j in pairs(f) do
+										s[Q] = j
+									end
+
+									s.Parent = C
+									return s
+								end
+
+								local function C()
+									local f, s = pcall(function()
+										local Q = table.pack(readfile(V))
+
+										return W:JSONDecode((function(J)
+											return unpack(J, 1, J.n)
+										end)(Q))
+									end)
+
+									if f then
+										if type(s) == "table" then
+											if s.x then
+												if s.y then
+													return UDim2.new(s.xs or 0, s.x, s.ys or 0, s.y)
+												end
+											end
+										end
+									end
+
+									return UDim2.new(1, -16, 0, (k and 70) or 90)
+								end
+
+								local function f()
+									if type(writefile) ~= "function" then
+										return
+									end
+									local s = I.Position
+									pcall(writefile, V, W:JSONEncode({xs = s.X.Scale, x = s.X.Offset, ys = s.Y.Scale, y = s.Y.Offset}))
+								end
+
+								local function W(V)
+									local s = (V:FindFirstAncestorOfClass("Model"))
+
+									while s do
+										if s:FindFirstChildOfClass("Humanoid") then
+											return true
+										end
+										s = s.Parent and s.Parent:FindFirstAncestorOfClass("Model")
+									end
+
+									return false
+								end
+
+								local function V()
+									local s, Q = pcall(function()
+										local j, P = workspace.Terrain, Enum.Material.Grass
+										return j:GetMaterialColor(P)
+									end)
+
+									return (s and Q) or Color3.fromRGB(86, 130, 70)
+								end
+
+								local s = {"zone", "region", "area", "hitbox", "barrier", "boundary", "trigger", "detector", "collider", "spawnlocation", "sky", "invis"}
+
+								local function Q(j)
+									local P = j.Name:lower()
+
+									for A, A in ipairs(s) do
+										if P:find(A, 1, true) then
+											return true
+										end
+									end
+
+									if not (j.CanCollide) then
+										if j.Transparency > 0 then
+											return true
+										end
+									end
+
+									return false
+								end
+
+								local s = {}
+
+								local function j()
+									local P = u.Character and u.Character:FindFirstChild("HumanoidRootPart")
+									local A, E, Z, N, r = (P and P.Position) or Vector3.new(0, 0, 0), workspace.CurrentCamera, {}, ipairs, workspace
+
+									for U, q in N(LPH_UP2(r)) do
+										if q:IsA("BasePart") then
+											if q.Transparency < 0.5 then
+												if not (E and (q:IsDescendantOf(E))) then
+													if not (Q(q)) then
+														U = q.Size
+
+														if (U.X * U.Z) >= 6 then
+															if (q.Position - A).Magnitude < 650 then
+																if not (W(q)) then
+																	Z[#Z + 1] = q
+																end
+															end
+														end
+													end
+												end
+											end
+										end
+									end
+
+									if #Z > n46 then
+										table.sort(Z, function(W, Q)
+											return (W.Size.X * W.Size.Z) > (Q.Size.X * Q.Size.Z)
+										end)
+
+										for W = #Z, n46 + 1, -1 do
+											Z[W] = nil
+										end
+									end
+
+									table.sort(Z, function(W, arg)
+										return (W.Position.Y + (W.Size.Y * 0.5)) < (arg.Position.Y + (arg.Size.Y * 0.5))
+									end)
+
+									for W, W in ipairs(R) do
+										W.f:Destroy()
+									end
+
+									table.clear(R)
+									table.clear(s)
+									E = #Z
+
+									for W, part2 in ipairs(Z) do
+										N, r = part2.CFrame, part2.Size
+										local Q, Z, U, q = N.RightVector, r.X, r.Z, N.UpVector
+
+										if math.abs(q.Y) < 0.5 then
+											P = N.LookVector
+
+											if math.abs(P.Y) > 0.5 then
+												Z, U = r.X, r.Y
+											else
+												Q, Z, U = P, r.Z, r.Y
+											end
+										else
+										end
+
+										q = y(L, {Name = "S", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(N.Position.X, N.Position.Z), Size = UDim2.fromOffset(math.max(1, Z), math.max(1, U)), Rotation = math.deg(math.atan2(Q.Z, Q.X)), BackgroundColor3 = part2.Color, ZIndex = 2 + math.floor((W / E) * 40)})
+
+										if part2:IsA("Part") then
+											if part2.Shape == Enum.PartType.Ball then
+												c(q)
+											elseif part2.Shape == Enum.PartType.Cylinder then
+												c(q)
+											end
+										end
+
+										A = {f = q, bottom = part2.Position.Y - (part2.Size.Y * 0.5), top = part2.Position.Y + (part2.Size.Y * 0.5), hidden = false, cf = N, size = r}
+										R[#R + 1] = A
+
+										if (r.X * r.Z) > 300 then
+											if r.Y > 10 then
+												A.big = true
+												s[#s + 1] = A
+											end
+										end
+
+										if (W % 300) == 0 then
+											task.wait()
+										end
+									end
+
+									z = nil
+								end
+
+								local function W(hidden)
+									local Q = hidden.Y
+
+									for P, A in ipairs(s) do
+										P = false
+
+										if A.top > (Q + 4) then
+											if A.bottom < (Q + 4) then
+												local s = A.cf:PointToObjectSpace(hidden)
+												P = (math.abs(s.X) < (A.size.X * 0.5)) and (math.abs(s.Z) < (A.size.Z * 0.5))
+											else
+											end
+										else
+										end
+
+										local s = P or (A.bottom > (Q + 4))
+
+										if s ~= A.hidden then
+											A.hidden = s
+											A.f.Visible = not s
+										end
+									end
+
+									if z then
+										if math.abs(Q - z) < 3 then
+											return
+										end
+									end
+
+									z = Q
+
+									for z, z in ipairs(R) do
+										hidden = z.bottom > (Q + 4)
+
+										if not (z.big) then
+											if hidden ~= z.hidden then
+												z.hidden = hidden
+												z.f.Visible = not hidden
+											end
+										end
+									end
+								end
+
+								local function fn31(R)
+									local z = m[R]
+									if z then
+										return z
+									end
+									local s = Instance.new("ImageLabel")
+									s.Name = "P"
+									s.AnchorPoint = Vector2.new(0.5, 0.5)
+									s.Size = UDim2.fromOffset((k and 16) or 19, (k and 16) or 19)
+									s.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+									s.BorderSizePixel = 0
+									s.Image = "rbxthumb://type=AvatarHeadShot&id=" .. (R.UserId .. "&w=48&h=48")
+									s.ZIndex = 6
+									s.Visible = false
+									s.Parent = l
+									c(s)
+									local Q = Instance.new("UIStroke")
+									Q.Thickness = 1.5
+									Q.Color = Color3.new(1, 1, 1)
+									Q.Parent = s
+									z = {img = s, stroke = Q}
+									m[R] = z
+									return z
+								end
+
+								local function R()
+									Y = Instance.new("ScreenGui")
+									Y.Name = "NeptuneMinimap"
+									Y.ResetOnSpawn = false
+									Y.IgnoreGuiInset = true
+									Y.DisplayOrder = 50
+									local z = Y
+									z.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+									z = Y
+									z.Parent = LPH_UP3 or u:WaitForChild("PlayerGui")
+									z = B + (S * 2)
+									I = y(Y, {Name = "Root", AnchorPoint = Vector2.new(1, 0), Position = C(), Size = UDim2.fromOffset(z, z), BackgroundTransparency = 1, Active = true})
+									c(y(I, {Name = "Shadow", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 3), Size = UDim2.fromOffset(z + 6, z + 6), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.65}))
+									local C = y(I, {Name = "Rim", Size = UDim2.fromOffset(z, z), BackgroundColor3 = Color3.fromRGB(22, 22, 26)})
+									c(C)
+									z = Instance.new("UIStroke")
+									z.Thickness = 1
+									z.Color = Color3.new(1, 1, 1)
+									z.Transparency = 0.75
+									z.Parent = C
+									e = Instance.new("CanvasGroup")
+									e.Name = "Map"
+									z = e
+									z.AnchorPoint = Vector2.new(0.5, 0.5)
+									z = e
+									z.Position = UDim2.fromScale(0.5, 0.5)
+									z = e
+									z.Size = UDim2.fromOffset(B, B)
+									z = e
+									z.BackgroundColor3 = V()
+									e.BorderSizePixel = 0
+									e.ZIndex = 2
+									e.Parent = C
+									c(e)
+									T = y(e, {Name = "Pivot", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1, 1), BackgroundTransparency = 1, ZIndex = 2})
+									_ = Instance.new("UIScale")
+									_.Parent = T
+									L = y(T, {Name = "World", Size = UDim2.fromOffset(0, 0), BackgroundTransparency = 1, ZIndex = 2})
+									z = y(C, {Name = "InnerShade", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(B - 2, B - 2), BackgroundTransparency = 1, ZIndex = 3})
+									c(z)
+									local V = Instance.new("UIStroke")
+									V.Thickness = 3
+									V.Color = Color3.new(0, 0, 0)
+									V.Transparency = 0.65
+									V.Parent = z
+									l = y(C, {Name = "Overlay", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(B, B), BackgroundTransparency = 1, ZIndex = 4})
+									x = Instance.new("ImageLabel")
+									x.Name = "Me"
+									V = x
+									V.AnchorPoint = Vector2.new(0.5, 0.5)
+									V = x
+									V.Position = UDim2.fromScale(0.5, 0.5)
+									z = x
+									z.Size = UDim2.fromOffset((k and 20) or 24, (k and 20) or 24)
+									V = x
+									V.BackgroundColor3 = Color3.fromRGB(40, 40, 46)
+									x.BorderSizePixel = 0
+									z = x
+									z.Image = "rbxthumb://type=AvatarHeadShot&id=" .. (u.UserId .. "&w=48&h=48")
+									x.ZIndex = 8
+									x.Parent = l
+									c(x)
+									z = Instance.new("UIStroke")
+									z.Thickness = 2
+									z.Color = Color3.new(1, 1, 1)
+									z.Parent = x
+									n = y(l, {Name = "Facing", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(6, 6), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 9})
+									c(n)
+									X = Instance.new("TextLabel")
+									X.Name = "North"
+									V = X
+									V.AnchorPoint = Vector2.new(0.5, 0.5)
+									V = X
+									V.Size = UDim2.fromOffset(16, 16)
+									z = X
+									z.BackgroundColor3 = Color3.fromRGB(22, 22, 26)
+									V = X
+									V.Font = Enum.Font.GothamBold
+									X.Text = "N"
+									X.TextSize = 10
+									V = X
+									V.TextColor3 = Color3.new(1, 1, 1)
+									X.ZIndex = 9
+									X.Parent = I
+									c(X)
+									V = Instance.new("UIStroke")
+									V.Thickness = 1
+									V.Color = Color3.new(1, 1, 1)
+									V.Transparency = 0.75
+									V.Parent = X
+									i = Instance.new("TextLabel")
+									i.Name = "Home"
+									V = i
+									V.AnchorPoint = Vector2.new(0.5, 0.5)
+									z = i
+									z.Size = UDim2.fromOffset(16, 16)
+									V = i
+									V.BackgroundColor3 = Color3.fromRGB(22, 22, 26)
+									z = i
+									z.Font = Enum.Font.GothamBold
+									i.Text = "\226\140\130"
+									i.TextSize = 12
+									V = i
+									V.TextColor3 = Color3.fromRGB(110, 220, 140)
+									i.ZIndex = 9
+									i.Visible = false
+									i.Parent = I
+									c(i)
+									local V, e, l, x
+									C.Active = true
+
+									C.InputBegan:Connect(function(z)
+										if (z.UserInputType == Enum.UserInputType.MouseButton1) or (z.UserInputType == Enum.UserInputType.Touch) then
+											V, x = z, false
+											e = z.Position
+											l = I.Position
+										end
+									end)
+
+									p.InputChanged:Connect(function(z)
+										if not V then
+											return
+										end
+
+										if (z.UserInputType == Enum.UserInputType.MouseMovement) or (z == V) then
+											local c = z.Position - e
+
+											if c.Magnitude > 6 then
+												x = true
+											end
+
+											if x then
+												local e = I
+												e.Position = UDim2.new(l.X.Scale, l.X.Offset + c.X, l.Y.Scale, l.Y.Offset + c.Y)
+											end
+										end
+									end)
+
+									p.InputEnded:Connect(function(p)
+										if not V then
+											return
+										end
+
+										if (p == V) or (p.UserInputType == Enum.UserInputType.MouseButton1) then
+											if x then
+												f()
+											else
+												local p = O
+												O = (p % #H) + 1
+												w = H[O]
+											end
+
+											V = nil
+										end
+									end)
+
+									task.spawn(function()
+										pcall(j)
+
+										while true do
+											local p = Y and Y.Parent
+											if not p then
+												break
+											end
+											p = 0
+
+											while true do
+												task.wait(1)
+												p += 1
+												local H = (p >= 30) or not Y
+												if H then
+													break
+												end
+											end
+
+											while true do
+												p = Y and not h.enabled
+												if not p then
+													break
+												end
+												task.wait(1)
+											end
+
+											if Y then
+												pcall(j)
+											end
+										end
+									end)
+								end
+
+								local p
+								local H = 0
+
+								local function O()
+									if (os.clock() - H) < 5 then
+										local V = p
+										return V
+									end
+									H, p = os.clock(), nil
+									local H = workspace:FindFirstChild("Plots")
+									if not H then
+										return nil
+									end
+									local V, I = ipairs, table.pack(H:GetChildren())
+
+									for e, l in V((function(J)
+										return unpack(J, 1, J.n)
+									end)(I)) do
+										H = l:FindFirstChild("PlotSign")
+
+										if H then
+											local V, I = ipairs, table.pack(LPH_UP2(H))
+
+											for J, H in V((function(J)
+												return unpack(J, 1, J.n)
+											end)(I)) do
+												e = H:IsA("TextLabel") and ((H.Text == (u.DisplayName .. "'s Base")) or (H.Text == (u.Name .. "'s Base")))
+
+												if e then
+													J, H = pcall(function()
+														return l:GetPivot()
+													end)
+
+													if J then
+														p = H.Position
+													end
+
+													local b = p
+													return b
+												end
+											end
+										end
+									end
+
+									return nil
+								end
+
+								local b = 0
+
+								local function J(p)
+									b += p
+									if b < 0.03333333333333333 then
+										return
+									end
+									p = b
+									b = 0
+									local b, H = workspace.CurrentCamera, u.Character and u.Character:FindFirstChild("HumanoidRootPart")
+
+									if b then
+										if not H then
+											return
+										end
+									else
+										return
+									end
+
+									local V = d
+									d = V + ((w - V) * math.min(1, p * 8))
+									V = b.CFrame.LookVector
+									b = Vector3.new(V.X, 0, V.Z)
+									b = (if b.Magnitude < 0.001 then Vector3.new(0, 0, -1) else b).Unit
+									p, V = H.Position, B / 2
+									local w = V / d
+									local d = -1.5707963267948966 - math.atan2(b.Z, b.X)
+									local I = math.cos(d)
+									local e = math.sin(d)
+
+									local function l(x, z)
+										return ((x * I) - (z * e)) * w, ((x * e) + (z * I)) * w
+									end
+
+									_.Scale = w
+									b = T
+									b.Rotation = math.deg(d)
+									d = L
+									d.Position = UDim2.fromOffset(-p.X, -p.Z)
+									W(p)
+									local W, w, I = B + (S * 2), l(0, -1)
+									d, b = math.sqrt((w * w) + (I * I)), X
+									b.Position = UDim2.fromOffset((W / 2) + ((w / d) * ((W / 2) - 2)), (W / 2) + ((I / d) * ((W / 2) - 2)))
+									I = H.CFrame.LookVector
+									b, w = l(I.X, I.Z)
+									H = math.sqrt((b * b) + (w * w))
+
+									if H > 0.0001 then
+										I, d = ((k and 10) or 12) + 4, n
+										d.Position = UDim2.fromOffset(V + ((b / H) * I), V + ((w / H) * I))
+									end
+
+									d = O()
+
+									if d then
+										b, H = l(d.X - p.X, d.Z - p.Z)
+										w, I = math.sqrt((b * b) + (H * H)), i
+										I.Visible = w > (V - 6)
+
+										if i.Visible then
+											local k = i
+											k.Position = UDim2.fromOffset((W / 2) + ((b / w) * ((W / 2) - 2)), (W / 2) + ((H / w) * ((W / 2) - 2)))
+										end
+									else
+										i.Visible = false
+									end
+
+									b, H = _G.NeptuneRadarFlags, {}
+
+									for k, B in ipairs(a:GetPlayers()) do
+										if B ~= u then
+											k = B.Character and B.Character:FindFirstChild("HumanoidRootPart")
+
+											if k then
+												H[B] = true
+												I, d = fn31(B), k.Position
+												W, w = l(d.X - p.X, d.Z - p.Z)
+												local a = math.sqrt((W * W) + (w * w))
+												local u = a > (V - 9)
+
+												if u then
+													W, w = (W / a) * (V - 9), (w / a) * (V - 9)
+												else
+												end
+
+												local p, k = b and b[B], B:GetAttribute("Stealing")
+												a = ((p and (((p.level == 2) and Color3.fromRGB(255, 60, 70)) or Color3.fromRGB(255, 140, 80))) or (k and Color3.fromRGB(255, 200, 70))) or Color3.new(1, 1, 1)
+												I.img.Visible = true
+												I.img.Position = UDim2.fromOffset(V + W, V + w)
+												I.stroke.Color = a
+												I.stroke.Thickness = ((p or k) and 2) or 1.5
+												I.img.ImageTransparency = (u and 0.3) or 0
+												I.img.ZIndex = ((p or k) and 7) or 6
+											end
+										end
+									end
+
+									for b, a in pairs(m) do
+										if not (H[b]) then
+											a.img.Visible = false
+
+											if not (b.Parent) then
+												a.img:Destroy()
+												m[b] = nil
+											end
+										end
+									end
+								end
+
+								h.set = function(b)
+									h.enabled = (b and true) or false
+
+									if h.enabled then
+										if not Y then
+											pcall(R)
+										end
+
+										if Y then
+											Y.Enabled = true
+										end
+
+										o = o or LPH_UP4(G.RenderStepped, function(b)
+											pcall(J, b)
+										end)
+									else
+										if o then
+											o:Disconnect()
+											o = nil
+										end
+
+										if Y then
+											Y.Enabled = false
+										end
+									end
+								end
+
+								LPH_UP5[#LPH_UP6 + 1] = function()
+									if o then
+										o:Disconnect()
+										o = nil
+									end
+
+									if Y then
+										Y:Destroy()
+										Y = nil
+									end
+								end
+
+								return h
+							end
+						end)(cloneref, fn3, spilled3.v28, v.connect, v.cleanups, v.cleanups)()
+
+						instantResetCleanup2()
+
+						spilled3.fhRegNeptuneFlex = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9)
+							return function()
+								local h = {auras = false, prompts = false}
+
+								local u = LPH_UP1 or (function(a)
+									return a
+								end)
+
+								local a = u(game:GetService("Players"))
+								local G = u(game:GetService("TweenService"))
+								local p = u(game:GetService("ProximityPromptService"))
+								u(game:GetService("RunService"))
+								local u, W = 230, 50
+								local k, B, S, H, O, d = a.LocalPlayer, "rbxassetid://507770818", "507770818", 0.0137, {[2604544408] = true, [8712976493] = true, [10201736751] = true}, {}
+								local w = Color3.fromRGB(70, 150, 255)
+								Color3.fromRGB(14, 18, 30)
+								local tbl9 = {}
+								tbl9.owner = {color = Color3.fromRGB(255, 200, 60), label = "NEPTUNE OWNER"}
+								tbl9.coowner = {color = Color3.fromRGB(200, 120, 255), label = "NEPTUNE CO-OWNER"}
+								tbl9.member = {color = w, label = "NEPTUNE"}
+								local w, V, Y, I
+								local e, T, L, _, l, X = {}, {}, 0, {}, {}, {}
+
+								local function i()
+									if w then
+										if w.Parent then
+											local x = w
+											return x
+										end
+									end
+
+									w = Instance.new("ScreenGui")
+									w.Name = "\000NeptuneFlex"
+									w.ResetOnSpawn = false
+									local x = k:WaitForChild("PlayerGui")
+
+									pcall(function()
+										if typeof(gethui) == "function" then
+											x = gethui()
+										end
+									end)
+
+									pcall(function()
+										w.Parent = x
+									end)
+
+									if not (w.Parent) then
+										local x = w
+										x.Parent = k:WaitForChild("PlayerGui")
+									end
+
+									local x = w
+									return x
+								end
+
+								local function x(n)
+									if O[n.UserId] then
+										return tbl9.owner
+									end
+
+									if d[n.UserId] then
+										return tbl9.coowner
+									end
+									return tbl9.member
+								end
+
+								local function O(d)
+									local instance3 = d:WaitForChild("Humanoid", 5)
+									local n = instance3 and (instance3:FindFirstChildOfClass("Animator") or instance3:WaitForChild("Animator", 5))
+									if not n then
+										return
+									end
+									local R = Instance.new("Animation")
+									R.AnimationId = B
+
+									instance3, d = pcall(function()
+										return n:LoadAnimation(R)
+									end)
+
+									if instance3 then
+										if not d then
+											return
+										end
+									else
+										return
+									end
+
+									d.Priority = Enum.AnimationPriority.Core
+									d.Looped = true
+									d:Play(0, 0.001, H)
+									V = d
+								end
+
+								local function B()
+									if Y then
+										Y:Disconnect()
+										Y = nil
+									end
+
+									if V then
+										pcall(function()
+											V:Stop(0)
+										end)
+
+										V = nil
+									end
+								end
+
+								local function d(player)
+									local V = player.Character
+									player = V and (V:FindFirstChildOfClass("Humanoid"))
+									V = player and (player:FindFirstChildOfClass("Animator"))
+									if not V then
+										return false
+									end
+
+									for n, n in ipairs(V:GetPlayingAnimationTracks()) do
+										player = n.Animation
+
+										if player then
+											if player.AnimationId:find(S, 1, true) then
+												if math.abs(n.Speed - H) < 0.002 then
+													return true
+												end
+											end
+										end
+									end
+
+									return false
+								end
+
+								local function S(H)
+									for i2, instance3 in ipairs(H) do
+										if instance3:IsA("Highlight") then
+											L -= 1
+										end
+
+										pcall(function()
+											instance3:Destroy()
+										end)
+									end
+								end
+
+								local function H(adornee, V, n)
+									local R = adornee:WaitForChild("HumanoidRootPart", 5)
+									if not R then
+										return
+									end
+									local m, o = adornee:FindFirstChild("Head"), Instance.new("Attachment")
+									o.Name = "\000NeptuneAura"
+									o.Parent = R
+									local z = Instance.new("ParticleEmitter")
+									z.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+									z.Color = ColorSequence.new(V.color, Color3.fromRGB(190, 235, 255))
+									z.LightEmission = 1
+									z.Rate = 14
+									z.Lifetime = NumberRange.new(0.8, 1.6)
+									z.Speed = NumberRange.new(0.5, 1.5)
+									z.SpreadAngle = Vector2.new(360, 360)
+									z.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0)})
+									z.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1)})
+									z.Parent = o
+									z = Instance.new("PointLight")
+									z.Color = V.color
+									z.Brightness = 1.5
+									z.Range = 8
+									z.Parent = R
+									n[#n + 1] = o
+									n[#n + 1] = z
+
+									if L < 20 then
+										o = Instance.new("Highlight")
+										o.FillTransparency = 1
+										o.OutlineColor = V.color
+										o.OutlineTransparency = 0.15
+										o.DepthMode = Enum.HighlightDepthMode.Occluded
+										o.Adornee = adornee
+										o.Parent = adornee
+										L += 1
+										n[#n + 1] = o
+									end
+
+									z = Instance.new("BillboardGui")
+									z.Size = UDim2.fromOffset(170, 26)
+									z.StudsOffset = Vector3.new(0, 2.8, 0)
+									z.AlwaysOnTop = true
+									z.MaxDistance = 150
+									z.Adornee = m or R
+									z.Parent = i()
+									o = Instance.new("TextLabel")
+									o.Size = UDim2.fromScale(1, 1)
+									o.BackgroundTransparency = 1
+									o.Font = Enum.Font.GothamBlack
+									o.TextScaled = true
+									o.Text = V.label
+									o.TextColor3 = V.color
+									o.TextStrokeTransparency = 0.4
+									o.Parent = z
+									n[#n + 1] = z
+								end
+
+								local function fn31(V)
+									local L = e[V]
+									if not L then
+										return
+									end
+									S(L.objs)
+
+									if L.conn then
+										L.conn:Disconnect()
+									end
+
+									e[V] = nil
+								end
+
+								local function V(L)
+									if e[L.UserId] then
+										return
+									end
+									local n = {objs = {}}
+									e[L.UserId] = n
+									local R = x(L)
+
+									local function x(m)
+										S(n.objs)
+										n.objs = {}
+										task.spawn(H, m, R, n.objs)
+									end
+
+									if L.Character then
+										x(L.Character)
+									end
+
+									n.conn = L.CharacterAdded:Connect(x)
+								end
+
+								local function S()
+									local H, L = ipairs, table.pack(a:GetPlayers())
+
+									for x, n in H((function(J)
+										return unpack(J, 1, J.n)
+									end)(L)) do
+										if n == k then
+											V(n)
+										elseif d(n) then
+											x = T
+											x[n.UserId] = 0
+											V(n)
+										else
+											local H, d, V = T, n.UserId, T
+											H[d] = (V[n.UserId] or 0) + 1
+											d = T
+
+											if d[n.UserId] >= 2 then
+												fn31(n.UserId)
+											end
+										end
+									end
+								end
+
+								h.setAuras = function(H)
+									h.auras = (H and true) or false
+
+									if h.auras then
+										if k.Character then
+											task.spawn(O, k.Character)
+										end
+
+										Y = LPH_UP2(k.CharacterAdded, function(H)
+											task.spawn(O, H)
+										end)
+
+										local H = {}
+										I = H
+
+										task.spawn(function()
+											while true do
+												local O = (h.auras and (I == H)) and LPH_UP3
+												if not O then
+													break
+												end
+												pcall(S)
+												task.wait(3)
+											end
+										end)
+									else
+										I = nil
+										B()
+
+										for B in pairs(e) do
+											fn31(B)
+										end
+
+										T = {}
+									end
+								end
+
+								local function B(S, H)
+									if H == Enum.ProximityPromptInputType.Touch then
+										return "TAP"
+									end
+
+									if H == Enum.ProximityPromptInputType.Gamepad then
+										return (S.GamepadKeyCode.Name:gsub("Button", ""))
+									end
+									H = S.KeyboardKeyCode.Name
+									return ((#H <= 3) and H) or H:sub(1, 3)
+								end
+
+								local S, H = {}, {}
+
+								local function O(d)
+									local tbl10 = S[d]
+
+									if tbl10 then
+										if tbl10.bb.Parent then
+											return tbl10
+										end
+									end
+
+									local V = Instance.new("BillboardGui")
+									V.Size = UDim2.fromOffset(u, W)
+									V.StudsOffsetWorldSpace = Vector3.new(0, -0.5, 0)
+									V.AlwaysOnTop = true
+									V.Active = true
+									V.Adornee = d
+									V.Parent = i()
+									local Y = Instance.new("Frame")
+									Y.Size = UDim2.fromScale(1, 1)
+									Y.BackgroundTransparency = 1
+									Y.Parent = V
+									local I = Instance.new("UIListLayout", Y)
+									I.Padding = UDim.new(0, 6)
+									I.SortOrder = Enum.SortOrder.LayoutOrder
+									tbl10 = {bb = V, holder = Y, n = 0}
+									S[d] = tbl10
+									return tbl10
+								end
+
+								local function d(arg)
+									arg.bb.Size = UDim2.fromOffset(u + 8, (math.max(1, arg.n) * (W + 6)) - 6)
+								end
+
+								local function fn32(V, Y)
+									if w then
+										local I = w
+										if V:IsDescendantOf(I) then
+											return false
+										end
+									end
+
+									local I = Y.Parent
+
+									if V.Adornee ~= I then
+										if V.Parent ~= I then
+											return false
+										end
+									end
+
+									I = ipairs
+
+									for e, e in I(LPH_UP4(V)) do
+										if e:IsA("TextLabel") then
+											if e.Text == Y.ActionText then
+												return true
+											end
+										elseif e:IsA("TextButton") then
+											if e.Text == Y.ActionText then
+												return true
+											end
+										end
+									end
+
+									return false
+								end
+
+								local function V(Y)
+									local I = k:FindFirstChildOfClass("PlayerGui")
+
+									for e = 1, 15, 1 do
+										if not (_[Y]) then
+											return
+										end
+										e = {Y.Parent}
+
+										if I then
+											e[#e + 1] = I
+										end
+
+										local I = ipairs
+
+										for T, T in I(e) do
+											local I, e = ipairs, table.pack(LPH_UP4(T))
+
+											for T, T in I((function(J)
+												return unpack(J, 1, J.n)
+											end)(e)) do
+												if T:IsA("BillboardGui") then
+													if T.Enabled then
+														if fn32(T, Y) then
+															T.Enabled = false
+															H[T] = true
+														end
+													end
+												end
+											end
+										end
+
+										task.wait()
+									end
+								end
+
+								local function b(arg)
+									local Y = _[arg]
+									if not Y then
+										return
+									end
+
+									for I, I in ipairs(Y.conns) do
+										I:Disconnect()
+									end
+
+									pcall(function()
+										Y.card:Destroy()
+									end)
+
+									_[arg] = nil
+									local v51 = S[Y.adornee]
+
+									if v51 then
+										v51.n = v51.n - 1
+
+										if v51.n <= 0 then
+											pcall(function()
+												v51.bb:Destroy()
+											end)
+
+											S[Y.adornee] = nil
+										else
+											d(v51)
+										end
+									end
+								end
+
+								local function S(prompt, Y)
+									b(prompt)
+									local I = prompt.Parent
+									local e, T = O(I), {conns = {}, adornee = I}
+									_[prompt] = T
+									e.n = e.n + 1
+									d(e)
+									I = Instance.new("TextButton")
+									I.Size = UDim2.fromOffset(u, W)
+									I.BackgroundTransparency = 1
+									I.AutoButtonColor = false
+									I.Text = ""
+									I.LayoutOrder = string.byte(prompt.KeyboardKeyCode.Name) or 0
+									I.Parent = e.holder
+									T.card = I
+									local u, O, d, L = Instance.new("UIScale", I), 26, W / 2, Instance.new("Frame")
+									L.Size = UDim2.fromOffset(38, 38)
+									L.AnchorPoint = Vector2.new(0.5, 0.5)
+									L.Position = UDim2.fromOffset(O, d)
+									L.BackgroundColor3 = Color3.new(1, 1, 1)
+									L.BorderSizePixel = 0
+									L.ZIndex = 2
+									L.Parent = I
+									Instance.new("UICorner", L).CornerRadius = UDim.new(1, 0)
+									e = Instance.new("UIGradient", L)
+									e.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 225, 255)), ColorSequenceKeypoint.new(0.45, Color3.fromRGB(55, 135, 245)), ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 40, 120))})
+									e.Rotation = 50
+									e = Instance.new("TextLabel")
+									e.Size = UDim2.fromScale(1, 1)
+									e.BackgroundTransparency = 1
+									e.Font = Enum.Font.GothamBlack
+									e.TextSize = 16
+									e.TextColor3 = Color3.new(1, 1, 1)
+									e.TextStrokeTransparency = 0.6
+									e.Text = B(prompt, Y)
+									e.ZIndex = 4
+									e.Parent = L
+									e = Instance.new("Frame")
+									e.Size = UDim2.fromOffset(60, 12)
+									e.AnchorPoint = Vector2.new(0.5, 0.5)
+									e.Position = UDim2.fromOffset(O, d)
+									e.Rotation = -18
+									e.BackgroundTransparency = 1
+									e.ZIndex = 3
+									e.Parent = I
+									Instance.new("UICorner", e).CornerRadius = UDim.new(1, 0)
+									local B = Instance.new("UIStroke", e)
+									B.Thickness = 2
+									B.Color = Color3.fromRGB(160, 220, 255)
+									B.Transparency = 0.45
+									local O = Instance.new("TextLabel")
+									O.Size = UDim2.new(1, -62, 0, 20)
+									O.BackgroundTransparency = 1
+									O.Font = Enum.Font.GothamBlack
+									O.TextSize = 17
+									O.TextColor3 = Color3.new(1, 1, 1)
+									O.TextStrokeTransparency = 0.5
+									O.TextXAlignment = Enum.TextXAlignment.Left
+									O.TextTruncate = Enum.TextTruncate.AtEnd
+									O.Parent = I
+									local d = Instance.new("TextLabel")
+									d.Size = UDim2.new(1, -62, 0, 16)
+									d.Position = UDim2.fromOffset(58, (W / 2) + 2)
+									d.BackgroundTransparency = 1
+									d.Font = Enum.Font.GothamMedium
+									d.TextSize = 13
+									d.TextColor3 = Color3.fromRGB(150, 205, 255)
+									d.TextStrokeTransparency = 0.6
+									d.TextXAlignment = Enum.TextXAlignment.Left
+									d.TextTruncate = Enum.TextTruncate.AtEnd
+									d.Parent = I
+
+									local function Y()
+										local e = prompt.ObjectText ~= ""
+										O.Text = prompt.ActionText
+										O.Position = UDim2.fromOffset(58, (e and ((W / 2) - 18)) or ((W / 2) - 10))
+										d.Text = prompt.ObjectText
+										d.Visible = e
+									end
+
+									Y()
+									T.conns[#T.conns + 1] = prompt:GetPropertyChangedSignal("ActionText"):Connect(Y)
+									T.conns[#T.conns + 1] = prompt:GetPropertyChangedSignal("ObjectText"):Connect(Y)
+									local W
+
+									T.conns[#T.conns + 1] = prompt.PromptButtonHoldBegan:Connect(function()
+										if prompt.HoldDuration <= 0 then
+											return
+										end
+										W = G:Create(B, TweenInfo.new(prompt.HoldDuration, Enum.EasingStyle.Linear), {Transparency = 0, Thickness = 3})
+										W:Play()
+									end)
+
+									T.conns[#T.conns + 1] = prompt.PromptButtonHoldEnded:Connect(function()
+										if W then
+											W:Cancel()
+										end
+
+										B.Transparency = 0.45
+										B.Thickness = 2
+									end)
+
+									T.conns[#T.conns + 1] = I.MouseButton1Down:Connect(function()
+										prompt:InputHoldBegin()
+									end)
+
+									T.conns[#T.conns + 1] = I.MouseButton1Up:Connect(function()
+										prompt:InputHoldEnd()
+									end)
+
+									u.Scale = 0.85
+									G:Create(u, TweenInfo.new(0.12, Enum.EasingStyle.Back), {Scale = 1}):Play()
+									task.spawn(V, prompt)
+								end
+
+								local function u(G)
+									if not (G:IsA("ProximityPrompt")) then
+										return
+									end
+
+									if l[G] == nil then
+										local W = l
+										W[G] = G.Style
+									end
+
+									pcall(function()
+										G.Style = Enum.ProximityPromptStyle.Custom
+									end)
+								end
+
+								h.setPrompts = function(G)
+									h.prompts = (G and true) or false
+									G = X
+
+									for W, W in ipairs(G) do
+										pcall(function()
+											W:Disconnect()
+										end)
+									end
+
+									X = {}
+
+									if h.prompts then
+										local W, B = ipairs, workspace
+
+										for O, O in W(LPH_UP4(B)) do
+											u(O)
+										end
+
+										B = X
+										B[#B + 1] = LPH_UP5(workspace.DescendantAdded, u)
+										B = X
+
+										B[#B + 1] = LPH_UP6(p.PromptShown, function(J, u)
+											if l[J] ~= nil then
+												if J.Style == Enum.ProximityPromptStyle.Custom then
+													pcall(S, J, u)
+												end
+											end
+										end)
+
+										G = X
+										G[#G + 1] = LPH_UP7(p.PromptHidden, b)
+									else
+										for J in pairs(_) do
+											b(J)
+										end
+
+										local b = l
+
+										for J, u in pairs(b) do
+											pcall(function()
+												J.Style = u
+											end)
+										end
+
+										l = {}
+										b = H
+
+										for J in pairs(b) do
+											pcall(function()
+												J.Enabled = true
+											end)
+										end
+
+										H = {}
+									end
+								end
+
+								h.debug = function()
+									for b, J in ipairs(a:GetPlayers()) do
+										if J ~= k then
+											b = J.Character
+											local a = b and (b:FindFirstChildOfClass("Humanoid"))
+											local b = a and (a:FindFirstChildOfClass("Animator"))
+
+											if b then
+												for a, a in ipairs(b:GetPlayingAnimationTracks()) do
+													print(("[NeptuneFlex] %s  %s  speed=%.4f  weight=%.3f"):format(J.Name, (a.Animation and a.Animation.AnimationId) or "?", a.Speed, a.WeightCurrent))
+												end
+											end
+										end
+									end
+								end
+
+								LPH_UP8[#LPH_UP9 + 1] = function()
+									pcall(h.setAuras, false)
+									pcall(h.setPrompts, false)
+
+									if w then
+										pcall(function()
+											w:Destroy()
+										end)
+
+										w = nil
+									end
+								end
+
+								return h
+							end
+						end)(cloneref, v.connect, v.alive, fn3, v.connect, v.connect, v.connect, v.cleanups, v.cleanups)()
+
+						_G._FH_REG_NeptuneFlex = spilled3.fhRegNeptuneFlex
+						_G.NeptuneFlex = spilled3.fhRegNeptuneFlex
+						instantResetCleanup2()
+						part = game
+						str9 = "Players"
+						spilled3.service = game.GetService(part, str9)
+						str9 = game
+						part = game.GetService
+						part = part
+						part = part(str9, "UserInputService")
+						str9 = game.GetService
+						str9 = str9
+						str9 = str9(game, "RunService")
+						spilled.localPlayer8 = spilled3.service.LocalPlayer
+						list5 = {}
+						spilled.w2 = Enum.KeyCode.W
+						spilled.a2 = Enum.KeyCode.A
+						spilled.s2 = Enum.KeyCode.S
+						spilled3.keyCode = Enum.KeyCode
+						spilled3.n46 = bit32.band(n39, 4294967295)
+						spilled3.n47 = bit32.band(spilled3.n46, 65535)
+						spilled3.n48 = bit32.band(spilled3.n47 * 45807 + bit32.lshift(bit32.band(spilled3.n47 * 0 + bit32.rshift(spilled3.n46, 16) * 45807, 65535), 16), 4294967295)
+						n39 = spilled3.n48 % 4294967296 - spilled3.n48 % 4294967296 % 1
+						spilled.d2 = spilled3.keyCode.D
+						spilled3.up = Enum.KeyCode.Up
+						spilled3.down = Enum.KeyCode.Down
+						spilled3.left = Enum.KeyCode.Left
+						spilled3.right = Enum.KeyCode.Right
+						list5[1] = spilled.w2
+						list5[2] = spilled.a2
+						list5[3] = spilled.s2
+						list5[4] = spilled.d2
+						list5[5] = spilled3.up
+						list5[6] = spilled3.down
+						list5[7] = spilled3.left
+						list5[8] = spilled3.right
+						local list6, n49
+						color = "BodyThrust"
+						str6 = "LinearVelocity"
+						parent = "AlignPosition"
+						frame = "VectorForce"
+
+						list6 = {
+							"BodyVelocity",
+							"BodyPosition",
+							"BodyGyro",
+							"BodyForce",
+							color,
+							str6,
+							parent,
+							frame,
+						}
+
+						n49 = 0
+						nearest = 0
+						walkSpeed = 16
+						neptuneDefenseStop = false
+						label2 = bit32.bxor(n45, 5359208)
+
+						neptuneResetCallback = function(humanoid)
+							local focusedTextBox = part:GetFocusedTextBox()
+
+							if label2 + 92859229 ~= 367338378 then
+								if focusedTextBox then
+									return false
+								end
+							else
+								label2 = bit32.bxor(label2, 263513229)
+								if focusedTextBox then
+									return false
+								end
+							end
+
+							for _, v51 in ipairs(list5) do
+								if part:IsKeyDown(v51) then
+									return true
+								end
+							end
+
+							if neptuneDefenseStop then
+								return true
+							end
+							return humanoid.MoveDirection.Magnitude > 0.1
+						end
+
+						v.connect(part.TouchMoved, function()
+							neptuneDefenseStop = true
+						end)
+
+						v.connect(part.TouchEnded, function()
+							neptuneDefenseStop = false
+						end)
+
+						spilled3.n50 = bit32.bxor(num, 278472156)
+						label2 = bit32.bxor(label2, spilled3.n50)
+
+						local function fn31(instance3, humanoid, part2)
+							if part2.Anchored then
+								part2.Anchored = false
+							end
+
+							for _, child in ipairs(instance3:GetChildren()) do
+								if child:IsA("BasePart") and child.Anchored then
+									child.Anchored = false
+								end
+							end
+
+							local list7 = list6
+
+							for _, v51 in ipairs(list6) do
+								for _, child in ipairs(part2:GetChildren()) do
+									if child.ClassName == v51 and child.Name:sub(1, 6) ~= "Carpet" and child.Name:sub(1, 6) ~= "Flight" then
+										pcall(function()
+											child:Destroy()
+										end)
+									end
+								end
+							end
+
+							if humanoid.PlatformStand then
+								humanoid.PlatformStand = false
+							end
+
+							local sit = humanoid.Sit
+
+							if list7 then
+								if sit and not humanoid.SeatPart then
+									humanoid.Sit = false
+								end
+
+								if humanoid.WalkSpeed <= 0 then
+									humanoid.WalkSpeed = walkSpeed
+								end
+
+								local state = humanoid:GetState()
+
+								if state ~= Enum.HumanoidStateType.Physics then
+									if state == Enum.HumanoidStateType.PlatformStanding then
+										humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+									end
+								else
+									humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+
+									pcall(function()
+										error("devirt: symbolic index into a concrete VM table (key MISSING[6]) (at 82:6)")
+									end)
+
+									return
+								end
+
+								pcall(function()
+									error("devirt: symbolic index into a concrete VM table (key MISSING[6]) (at 82:6)")
+								end)
+
+								return
+							end
+
+							while true do
+								local v51, v52, instance4 = L_0()
+
+								if v51 then
+									if instance4.ClassName == s7 and instance4.Name:sub(1, 6) ~= "Carpet" and instance4.Name:sub(1, 6) ~= "Flight" then
+										pcall(function()
+											instance4:Destroy()
+										end)
+									end
+								else
+									break
+								end
+							end
+
+							error("devirt: index nil @0,388034 - 0,388038 (at 95:76)")
+						end
+
+						v.connect(str9.Heartbeat, function(arg)
+							local character = spilled.localPlayer8.Character
+
+							if character then
+								local humanoid = character:FindFirstChildOfClass("Humanoid")
+								local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+
+								if humanoid then
+									if humanoidRootPart then
+										if not (humanoid.Health <= 0) then
+											if humanoid.WalkSpeed > 0 then
+												walkSpeed = humanoid.WalkSpeed
+											end
+
+											if humanoid.SeatPart then
+												n49 = 0
+												return
+											end
+
+											if _G._NeptuneCarpetActive then
+												n49 = 0
+												return
+											end
+
+											if _G._NeptuneSemiMoving then
+												n49 = 0
+												return
+											end
+
+											if humanoidRootPart:FindFirstChild("FlightHold") then
+												n49 = 0
+												return
+											end
+
+											if humanoidRootPart:FindFirstChild("FlightPower") then
+												n49 = 0
+												return
+											end
+
+											if humanoidRootPart:FindFirstChild("FlightSpin") then
+												n49 = 0
+												return
+											end
+
+											if luraph_runtime3(character) then
+												n49 = 0
+												return
+											end
+
+											for _, child in ipairs(character:GetChildren()) do
+												if child:IsA("Tool") then
+													local str10 = child.Name:lower()
+													if str10:find("carpet", 1, true) then
+														n49 = 0
+														return
+													end
+
+													if str10:find("broom", 1, true) then
+														n49 = 0
+														return
+													end
+
+													if str10:find("sleigh", 1, true) then
+														n49 = 0
+														return
+													end
+
+													if str10:find("wings", 1, true) then
+														n49 = 0
+														return
+													end
+
+													if str10:find("waverider", 1, true) then
+														n49 = 0
+														return
+													end
+
+													if str10:find("surf", 1, true) then
+														n49 = 0
+														return
+													end
+
+													if str10:find("balloon", 1, true) then
+														n49 = 0
+														return
+													end
+
+													if str10:find("bee", 1, true) then
+														n49 = 0
+														return
+													end
+												end
+											end
+
+											local assemblyLinearVelocity = humanoidRootPart.AssemblyLinearVelocity
+											local magnitude = Vector3.new(assemblyLinearVelocity.X, 0, assemblyLinearVelocity.Z).Magnitude
+
+											if neptuneResetCallback(humanoid) then
+												if not (magnitude < 1) then
+													n49 = 0
+												else
+													n49 += arg
+												end
+											else
+												n49 = 0
+											end
+
+											local now2 = os.clock()
+
+											if n49 > 1.2 and now2 - nearest > 2 then
+												nearest = now2
+												n49 = 0
+												pcall(fn31, character, humanoid, humanoidRootPart)
+												return
+											end
+
+											return
+										end
+
+										n49 = 0
+										return
+									end
+
+									n49 = 0
+									return
+								end
+							end
+
+							n49 = 0
+						end)
+
+						instantResetCleanup2()
+
+						ghDefenseFire = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7)
+							return function()
+								local a = LPH_UP1 or (function(J)
+									return J
+								end)
+
+								local J = a(game:GetService("Players"))
+								local D, h, u, G, p, W = a(game:GetService("Workspace")), false, {}, false, {}, {}
+
+								local function a(k)
+									if not (k:IsA("Model")) then
+										return nil
+									end
+									local B = k:FindFirstChildOfClass("Humanoid")
+									if not B then
+										return nil
+									end
+
+									for k, k in ipairs(J:GetPlayers()) do
+										if k.Character then
+											if k.Character:FindFirstChildOfClass("Humanoid") then
+												if k.Character:FindFirstChildOfClass("Humanoid").DisplayName == B.DisplayName then
+													return k
+												end
+											end
+										end
+									end
+
+									return nil
+								end
+
+								local function k(B)
+									local S = W[B]
+
+									if S then
+										pcall(function()
+											S:Destroy()
+										end)
+
+										W[B] = nil
+									end
+
+									local S = B:FindFirstChild("Head")
+
+									if p[B] then
+										pcall(function()
+											p[B]:Destroy()
+										end)
+
+										p[B] = nil
+									end
+
+									local H, O = a(B), Instance.new("Highlight")
+									O.Name = "CloneHighlight"
+									O.FillColor = Color3.fromRGB(255, 0, 0)
+									O.OutlineColor = Color3.fromRGB(0, 0, 0)
+									O.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+									O.FillTransparency = 0.4
+									O.OutlineTransparency = 0
+									O.Adornee = B
+									O.Parent = LPH_UP2
+									W[B] = O
+
+									if S then
+										O = B:FindFirstChildOfClass("Humanoid")
+										local a, d = (O and O.DisplayName) or "", ""
+
+										if H then
+											d = H.Name
+											a = if a == "" then H.DisplayName else a
+										else
+										end
+
+										local H = ((d ~= "") and d) or (((a ~= "") and a) or "?")
+										local a, O = string.format("sab %s's clone", H), Instance.new("BillboardGui")
+										O.Name = "CloneLabel"
+										O.Size = UDim2.new(0, 240, 0, 40)
+										O.StudsOffset = Vector3.new(0, 3, 0)
+										O.AlwaysOnTop = true
+										O.LightInfluence = 0
+										O.MaxDistance = 0
+										O.ClipsDescendants = false
+										O.Adornee = S
+										O.Parent = LPH_UP2
+										H = Instance.new("TextLabel")
+										H.Size = UDim2.new(1, 0, 1, 0)
+										H.BackgroundTransparency = 1
+										H.Text = a
+										H.TextColor3 = Color3.fromRGB(255, 255, 255)
+										H.TextSize = 15
+										H.Font = Enum.Font.GothamBold
+										H.TextStrokeTransparency = 0
+										H.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+										H.Parent = O
+										p[B] = O
+									end
+								end
+
+								local function a()
+									for B, S in pairs(p) do
+										pcall(function()
+											S:Destroy()
+										end)
+
+										p[B] = nil
+									end
+
+									for p, B in pairs(W) do
+										pcall(function()
+											B:Destroy()
+										end)
+
+										W[p] = nil
+									end
+								end
+
+								local function p()
+									if not h then
+										return
+									end
+
+									for B, B in ipairs(D:GetChildren()) do
+										if B:IsA("Model") then
+											if B.Name:find("_Clone") then
+												if not (W[B]) then
+													pcall(k, B)
+												end
+											end
+										end
+									end
+								end
+
+								task.spawn(function()
+									local B = false
+
+									while true do
+										local S = LPH_UP3
+										if not (S and task.wait(0.5)) then
+											break
+										end
+
+										if _isShuttingDown() then
+											break
+										elseif LPH_UP4 ~= _G._FH_GAMMA_GEN then
+											break
+										end
+
+										if h then
+											S = J.LocalPlayer
+
+											if S then
+												local J, H = S.Name .. "_Clone", false
+
+												for S, S in ipairs(D:GetChildren()) do
+													if S:IsA("Model") and (S.Name == J) then
+														H = true
+														break
+													end
+												end
+
+												if B then
+													if not H then
+														G = true
+
+														task.delay(30, function()
+															G = false
+														end)
+
+														p()
+													end
+												end
+
+												B = H
+											else
+											end
+										else
+											B = false
+										end
+									end
+								end)
+
+								local function J()
+									a()
+									local G = u
+
+									G.added = LPH_UP5(D.ChildAdded, function(G)
+										if h then
+											if G:IsA("Model") then
+												if G.Name:find("_Clone") then
+													task.wait(0.1)
+													k(G)
+												end
+											end
+										end
+									end)
+
+									local G, p = 0, u
+
+									p.hb = LPH_UP6(LPH_UP7, function(p)
+										if _isShuttingDown() or (LPH_UP4 ~= _G._FH_GAMMA_GEN) then
+											if u.hb then
+												u.hb:Disconnect()
+											end
+
+											return
+										end
+
+										if not h then
+											return
+										end
+										G += p
+										if G < 0.5 then
+											return
+										end
+										G = 0
+
+										for b, b in ipairs(D:GetChildren()) do
+											if b:IsA("Model") then
+												if b.Name:find("_Clone") then
+													if not (W[b]) then
+														k(b)
+													end
+												end
+											end
+										end
+									end)
+								end
+
+								local function b()
+									local D = u
+
+									for G, G in pairs(D) do
+										if G then
+											G:Disconnect()
+										end
+									end
+
+									u = {}
+									a()
+								end
+
+								local a = {set = function(D)
+									h = D
+
+									if D then
+										J()
+									else
+										b()
+									end
+								end}
+
+								return a
+							end
+						end)(cloneref, fn22, v.alive, v44, v.connect, v.connect, spilled3.v30.Heartbeat)()
+
+						_G._FH_REG_CloneESP = ghDefenseFire
+						instantResetCleanup2()
+
+						fhRegMineESP = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5)
+							return function()
+								local J, a, D, h, u = {}, "ToolsAdds", {}, false, {}
+
+								local function G(p)
+									local W = p:match("SubspaceTripmine(.+)")
+									if not W then
+										return "Unknown"
+									end
+									p = LPH_UP1(W)
+									local k = (p and p.DisplayName) or W
+									return string.format("%s (@%s)", k, W)
+								end
+
+								local p = Color3.fromRGB(255, 80, 80)
+
+								local function W()
+									return p
+								end
+
+								local function p(k)
+									local B, S, H = G(k.Name), W(), Instance.new("SelectionBox")
+									H.Name = "ESP_Hitbox"
+									H.Adornee = k
+									H.Color3 = S
+									H.LineThickness = 0.06
+									H.SurfaceColor3 = Color3.fromRGB(0, 0, 0)
+									H.SurfaceTransparency = 1
+									H.Parent = LPH_UP2
+									local G = Instance.new("BillboardGui")
+									G.Name = "ESP_Label"
+									G.Adornee = k
+									G.Size = UDim2.new(0, 260, 0, 50)
+									G.StudsOffset = Vector3.new(0, 2.5, 0)
+									G.AlwaysOnTop = true
+									G.Parent = LPH_UP2
+									local W = Instance.new("TextLabel")
+									W.Size = UDim2.new(1, 0, 1, 0)
+									W.BackgroundTransparency = 1
+									W.Text = B .. "'s Mine"
+									W.TextColor3 = S
+									W.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+									W.TextStrokeTransparency = 0
+									W.Font = Enum.Font.GothamBold
+									W.TextSize = 15
+									W.Parent = G
+									return {selectionBox = H, billboardGui = G, mine = k, textLabel = W}
+								end
+
+								local function G()
+									for W, W in pairs(D) do
+										if W.selectionBox then
+											if W.selectionBox.Parent then
+												W.selectionBox:Destroy()
+											end
+										end
+
+										if W.billboardGui then
+											if W.billboardGui.Parent then
+												W.billboardGui:Destroy()
+											end
+										end
+									end
+
+									table.clear(D)
+								end
+
+								local function W(k)
+									return k:IsA("BasePart") and (k.Name:match("^SubspaceTripmine") ~= nil)
+								end
+
+								local function k(B)
+									if not h then
+										return
+									end
+
+									if not (W(B)) then
+										return
+									end
+
+									if D[B] then
+										return
+									end
+									D[B] = p(B)
+								end
+
+								local function p(W)
+									local B = D[W]
+									if not B then
+										return
+									end
+
+									if B.selectionBox then
+										if B.selectionBox.Parent then
+											B.selectionBox:Destroy()
+										end
+									end
+
+									if B.billboardGui then
+										if B.billboardGui.Parent then
+											B.billboardGui:Destroy()
+										end
+									end
+
+									D[W] = nil
+								end
+
+								local function D()
+									local W = u
+
+									for B, B in ipairs(W) do
+										pcall(function()
+											B:Disconnect()
+										end)
+									end
+
+									u = {}
+								end
+
+								local function W(B)
+									table.insert(u, LPH_UP3(B.ChildAdded, function(S)
+										if h then
+											k(S)
+										end
+									end))
+
+									table.insert(u, LPH_UP4(B.ChildRemoved, function(S)
+										p(S)
+									end))
+
+									for p, p in ipairs(B:GetChildren()) do
+										k(p)
+									end
+								end
+
+								local function p()
+									if h then
+										return
+									end
+									h = true
+									local k = workspace:FindFirstChild(a)
+
+									if k then
+										W(k)
+									end
+
+									table.insert(u, LPH_UP5(workspace.ChildAdded, function(b)
+										if h then
+											if b.Name == a then
+												W(b)
+											end
+										end
+									end))
+								end
+
+								local function b()
+									if not h then
+										return
+									end
+									h = false
+									D()
+									G()
+								end
+
+								J.set = function(a)
+									if a then
+										p()
+									else
+										b()
+									end
+								end
+
+								return J
+							end
+						end)(instance.FindFirstChild, fn22, v.connect, v.connect, v.connect)()
+
+						_G._FH_REG_MineESP = fhRegMineESP
+						instantResetCleanup2()
+
+						_G._M.AntiBee = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7)
+							return function()
+								local a = LPH_UP1 or (function(J)
+									return J
+								end)
+
+								local J, D = a(game:GetService("Players")), a(game:GetService("Lighting"))
+								local a, h = J.LocalPlayer, {enabled = false, connections = {}, controls = nil, originalMoveFunction = nil, baseFov = nil, baseMinZoom = nil, baseMaxZoom = nil}
+								h.baseCameraOffset = Vector3.new(0, 0, 0)
+								local J = {"Inverse", "inverse", "Inverted", "inverted", "InverseControls", "FlipControls", "ReverseControls", "IsInverted", "isInverted", "ControlsInverted", "InvertMovement", "FlipMovement", "Reversed", "reversed", "Confused", "confused", "Confusion", "Dizzy", "dizzy", "Drunk", "drunk", "Negative", "negative"}
+
+								local function u(G)
+									local p = tostring(G or ""):lower()
+									return (((p:find("inverse", 1, true) or p:find("invert", 1, true)) or p:find("flipcontrol", 1, true)) or p:find("reversecontrol", 1, true)) or p:find("confus", 1, true)
+								end
+
+								local function G(p)
+									local W = tostring(p or ""):lower()
+									return ((W:find("bee", 1, true) or W:find("hive", 1, true)) or W:find("honey", 1, true)) or W:find("buzz", 1, true)
+								end
+
+								local function p()
+									for W, W in ipairs(h.connections) do
+										if typeof(W) == "RBXScriptConnection" then
+											W:Disconnect()
+										end
+									end
+
+									table.clear(h.connections)
+								end
+
+								local function W(k)
+									if not k or not k.Parent then
+										return
+									end
+									local B, S = pcall(k.GetAttributes, k)
+
+									if B then
+										if S then
+											if next(S) == nil then
+												return
+											end
+										else
+											return
+										end
+									else
+										return
+									end
+
+									for B, B in ipairs(J) do
+										if S[B] ~= nil then
+											pcall(function()
+												k:SetAttribute(B, nil)
+											end)
+										end
+									end
+								end
+
+								local function J(k)
+									if h.enabled then
+										if not k then
+											return
+										end
+									else
+										return
+									end
+
+									W(k)
+
+									if u(k.Name) and (k:IsA("LocalScript") or k:IsA("Script")) then
+										pcall(function()
+											k.Disabled = true
+										end)
+
+										pcall(function()
+											k:Destroy()
+										end)
+									end
+								end
+
+								local function k(B)
+									if h.enabled then
+										if not B then
+											return
+										end
+									else
+										return
+									end
+
+									local S = G(B.Name)
+
+									if B:IsA("Sound") then
+										if S then
+											pcall(function()
+												B:Stop()
+												B.Volume = 0
+												B.Playing = false
+											end)
+
+											return
+										end
+									end
+
+									if S and (B:IsA("ScreenGui") or B:IsA("GuiObject")) then
+										pcall(function()
+											if B:IsA("ScreenGui") then
+												B.Enabled = false
+											else
+												B.Visible = false
+											end
+										end)
+
+										return
+									end
+
+									if S and (((B:IsA("BlurEffect") or B:IsA("ColorCorrectionEffect")) or B:IsA("BloomEffect")) or B:IsA("DepthOfFieldEffect")) then
+										pcall(function()
+											B:Destroy()
+										end)
+									end
+								end
+
+								local function B(S)
+									if not S then
+										return
+									end
+									local H = S.Name:lower()
+									local O, d, w = (((((H == "blue") or (H == "discoeffect")) or (H == "beeblur")) or u(H)) or G(H)) or H:find("yellow", 1, true), S:IsA("ColorCorrectionEffect") and ((S.Saturation <= -0.9) or (S.Contrast <= -0.9)), ((S:IsA("ColorCorrectionEffect") and (S.TintColor.R >= 0.8)) and (S.TintColor.G >= 0.65)) and (S.TintColor.B <= 0.55)
+
+									if (O or d) or w then
+										pcall(function()
+											S:Destroy()
+										end)
+									end
+								end
+
+								local function u()
+									local G = h.controls
+
+									if G then
+									else
+										G = _FH_GetControls()
+										h.controls = G
+
+										if G then
+											if not (h.originalMoveFunction) then
+												h.originalMoveFunction = G.moveFunction
+											end
+										end
+									end
+
+									if G then
+										if h.originalMoveFunction then
+											if G.moveFunction ~= h.originalMoveFunction then
+												G.moveFunction = h.originalMoveFunction
+											end
+										end
+									end
+								end
+
+								local function G()
+									W(a)
+									local S = a and a.Character
+									W(S)
+
+									if S then
+										W(S:FindFirstChild("HumanoidRootPart"))
+										local H = S:FindFirstChildOfClass("Humanoid")
+										W(H)
+
+										if H then
+											if h.baseCameraOffset then
+												if H.CameraOffset ~= h.baseCameraOffset then
+													H.CameraOffset = h.baseCameraOffset
+												end
+											end
+										end
+									end
+
+									u()
+									S = workspace.CurrentCamera
+
+									if S then
+										if h.baseFov then
+											if math.abs(S.FieldOfView - h.baseFov) > 0.05 then
+												S.FieldOfView = h.baseFov
+											end
+										end
+									end
+
+									if h.baseMinZoom then
+										if a.CameraMinZoomDistance ~= h.baseMinZoom then
+											a.CameraMinZoomDistance = h.baseMinZoom
+										end
+									end
+
+									if h.baseMaxZoom then
+										if a.CameraMaxZoomDistance ~= h.baseMaxZoom then
+											a.CameraMaxZoomDistance = h.baseMaxZoom
+										end
+									end
+
+									S = h.beeRef
+
+									if if S then not h.beeRef.Parent else not S then
+										h.beeRef = (a and a:FindFirstChild("PlayerScripts")) and a.PlayerScripts:FindFirstChild("Bee", true)
+									end
+
+									S = h.beeRef
+
+									if S then
+										local u = h.buzzRef
+
+										if if u then not h.buzzRef.Parent else not u then
+											h.buzzRef = S:FindFirstChild("Buzzing")
+										end
+
+										u = h.buzzRef
+
+										if u then
+											if u:IsA("Sound") then
+												if u.Playing then
+													u:Stop()
+													u.Volume = 0
+												end
+											end
+										end
+									end
+								end
+
+								local function u(W)
+									if not W then
+										return
+									end
+
+									table.insert(h.connections, LPH_UP2(W.DescendantAdded, function(S)
+										J(S)
+										k(S)
+									end))
+
+									task.spawn(function()
+										local S, H = ipairs, (os.clock())
+
+										for O, O in S(LPH_UP3(W)) do
+											J(O)
+											k(O)
+
+											if (os.clock() - H) > 0.003 then
+												task.wait()
+												H = os.clock()
+											else
+											end
+										end
+									end)
+								end
+
+								local function J(W)
+									W = W == true
+									if W == h.enabled then
+										return
+									end
+									h.enabled = W
+
+									if not W then
+										if h.controls then
+											if h.originalMoveFunction then
+												pcall(function()
+													h.controls.moveFunction = h.originalMoveFunction
+												end)
+											end
+										end
+
+										p()
+										return
+									end
+
+									local p = workspace.CurrentCamera
+									h.baseFov = (p and p.FieldOfView) or 70
+									h.baseMinZoom = a.CameraMinZoomDistance
+									h.baseMaxZoom = a.CameraMaxZoomDistance
+									p = a.Character
+									local W = p and (p:FindFirstChildOfClass("Humanoid"))
+									h.baseCameraOffset = (W and W.CameraOffset) or Vector3.new(0, 0, 0)
+									p = ipairs
+
+									for W, W in p(LPH_UP3(D)) do
+										B(W)
+									end
+
+									table.insert(h.connections, LPH_UP4(D.DescendantAdded, B))
+									u(a)
+									u(a.Character)
+									u(a:FindFirstChild("PlayerScripts"))
+									u(a:FindFirstChildOfClass("PlayerGui"))
+
+									table.insert(h.connections, LPH_UP5(a.CharacterAdded, function(a)
+										task.wait(0.05)
+
+										if h.enabled then
+											u(a)
+											G()
+										end
+									end))
+
+									local a = 0
+
+									table.insert(h.connections, LPH_UP6(LPH_UP7, function(b)
+										if not (h.enabled) then
+											return
+										end
+										a += b
+										if a < 0.1 then
+											return
+										end
+										a = 0
+										G()
+									end))
+
+									G()
+								end
+
+								return {set = function(b)
+									J(b)
+								end}
+							end
+						end)(cloneref, v.connect, fn3, v.connect, v.connect, v.connect, spilled3.v30.Heartbeat)()
+
+						spilled3.n30 = n45 - 458487460
+
+						if not (function(LPH_UP1) return function()local b= LPH_UP1  or function(J)return J;end;local J,a=b(game:GetService("Players")),b(game:GetService("Workspace"));b=J.LocalPlayer;if not b then return false;end;J=b.Character;local D=J and(J:FindFirstChild("HumanoidRootPart"));if not D then return false;end;J=a:FindFirstChild("Plots");if not J then return false;end;local h,u=b.Name:lower(),b.DisplayName:lower();for G,p in ipairs(J:GetChildren())do b=p:FindFirstChild("PlotSign");if b then a=b:FindFirstChildWhichIsA("TextLabel",true);if a then G=a.Text:lower();if not(G:find(h,1,true))then if not(G:find(u,1,true))then local b=p:FindFirstChild("StealHitbox",true);if b then local J,a=b.CFrame,b.Size;local b,h,u,G=a.X*0.5,a.Z*0.5,a.Y*0.5+8,J:PointToObjectSpace(D.Position);if math.abs(G.X)<=b then if math.abs(G.Z)<=h then if math.abs(G.Y)<=u then return true;end;end;end;end;end;end;end;end;end;return false;end end)(cloneref) then
+							neptuneDefenseStop = {}
+							label2 = { __mode = "k" }
+							walkSpeed = setmetatable(neptuneDefenseStop, label2)
+						end
+						;(function(LPH_UP1) return function(b,a)if not b then return{};end;a=a or 0.4;local D,h=os.clock(),_FH_DescCache[b];if h then if D-h.t<=a then return h.list;end;end;h= LPH_UP1 (b);_FH_DescCache[b]={list=h,t=D};return h;end end)(fn3)
+						instantResetCleanup2()
+
+						n41 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9, LPH_UP10)
+							return function()
+								local a = {enabled = false, progress = 0, timeLeft = nil, name = "", hasTarget = false, status = "", mode = "nearest", holding = false, prioritySig = nil}
+								local D, h = game:GetService("Players"), game:GetService("Workspace")
+								local u = game:GetService("RunService")
+								local G = game:GetService("ReplicatedStorage")
+								local p = D.LocalPlayer
+								local W = G:FindFirstChild("Packages") and G.Packages:FindFirstChild("Net")
+
+								if not W then
+									pcall(function()
+										W = G:WaitForChild("Packages", 10):WaitForChild("Net", 10)
+									end)
+								end
+
+								local G, k, B, S = 0.55, 2.8, 0.3, 0.1
+								a.FIRE_TIME = G
+								a.WINDOW_END = k
+								if not W then
+									return a
+								end
+
+								local function H(O)
+									if not O then
+										return false
+									end
+									local d = O:FindFirstChild("PlotSign")
+									if not d then
+										return false
+									end
+									O = d:FindFirstChild("YourBase")
+
+									if O then
+										if O:IsA("BillboardGui") then
+											if O.Enabled then
+												return true
+											end
+										end
+									end
+
+									for w, child in ipairs(d:GetChildren()) do
+										if child:IsA("SurfaceGui") or child:IsA("BillboardGui") then
+											w = child:FindFirstChild("Frame")
+											O = w and (w:FindFirstChild("TextLabel"))
+
+											if O then
+												if O:IsA("TextLabel") then
+													local d = O.Text
+
+													if d == (p.DisplayName .. "'s Base") then
+														return true
+													elseif d == (p.Name .. "'s Base") then
+														return true
+													end
+												end
+											end
+										end
+									end
+
+									return false
+								end
+
+								local function O(d)
+									if d then
+										if d.Parent then
+											if not (d.Enabled) then
+												return false
+											end
+										else
+											return false
+										end
+									else
+										return false
+									end
+
+									local w, actionText = d:GetAttribute("State"), d.ActionText
+									return (((w == "Steal") or (w == "Grab")) or (actionText == "Steal")) or (actionText == "Grab")
+								end
+
+								local function d(w)
+									local parent3 = w and w.Parent
+
+									if parent3 then
+										if parent3:IsA("Attachment") then
+											return parent3.WorldPosition
+										end
+									end
+
+									if parent3 then
+										if parent3:IsA("BasePart") then
+											return parent3.Position
+										end
+									end
+
+									return nil
+								end
+
+								local function w(num5)
+									local V = h:FindFirstChild("Plots")
+									if not V then
+										return nil
+									end
+									local Y, I
+
+									for e, T in ipairs(V:GetChildren()) do
+										if T:IsA("Model") then
+											if H(T) then
+											else
+												e = T:FindFirstChild("AnimalPodiums")
+
+												if e then
+													local H, V = Y, I
+
+													for L, _ in ipairs(e:GetChildren()) do
+														if _:IsA("Model") then
+															L = (_:FindFirstChild("Base") or _):FindFirstChild("Spawn")
+															local e = L and (L:FindFirstChild("PromptAttachment"))
+
+															if e then
+																for L, l in ipairs(e:GetChildren()) do
+																	if l:IsA("ProximityPrompt") and O(l) then
+																		L = d(l)
+
+																		if L then
+																			local e = (L - num5).Magnitude
+
+																			if if H then e < H else not H then
+																				V = {prompt = l, plotName = T.Name, slot = tonumber(_.Name) or _.Name, pos = L, range = l.MaxActivationDistance}
+																				H = e
+																			else
+																			end
+																		else
+																		end
+
+																		break
+																	end
+																end
+															else
+															end
+														else
+														end
+													end
+
+													Y, I = H, V
+												else
+												end
+											end
+										else
+										end
+									end
+
+									return I
+								end
+
+								local H, flag9, V = false, false
+
+								do
+									local Y = bit32.band
+									local I = bit32.bxor
+									local e = bit32.bnot
+									local T = bit32.rrotate
+									local L = bit32.rshift
+									local _ = string.byte
+									local l = string.char
+									local X = string.rep
+									local i = string.sub
+									local x = string.pack
+									local n = string.format
+									local R = table.concat
+									local m, o = table.create, {1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221, 3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580, 3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986, 2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895, 666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037, 2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344, 430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779, 1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298}
+
+									local function z(c, y, C, f)
+										local s = m(64, 0)
+
+										for Q = C, f, 64 do
+											for C = 1, 16, 1 do
+												local f = Q + ((C - 1) * 4)
+												local j, P, A, E = _(y, f, f + 3)
+												s[C] = (((j * 16777216) + (P * 65536)) + (A * 256)) + E
+											end
+
+											for y = 17, 64, 1 do
+												local C, f = s[y - 15], s[y - 2]
+												s[y] = (((s[y - 16] + I(T(C, 7), T(C, 18), L(C, 3))) + s[y - 7]) + I(T(f, 17), T(f, 19), L(f, 10))) % 4294967296
+											end
+
+											local L, y, C, f, j, P, A, E = table.unpack(c, 1, 8)
+
+											for Z = 1, 64, 1 do
+												local N, r = ((((E + I(T(j, 6), T(j, 11), T(j, 25))) + I(Y(j, P), Y(e(j), A))) + o[Z]) + s[Z]) % 4294967296, (I(T(L, 2), T(L, 13), T(L, 22)) + I(Y(L, y), Y(L, C), Y(y, C))) % 4294967296
+												E, j, A, L, f, P, y, C = A, (f + N) % 4294967296, P, (N + r) % 4294967296, C, j, L, y
+											end
+
+											Q = {L, y, C, f, j, P, A, E}
+
+											for I = 1, 8, 1 do
+												c[I] = (c[I] + Q[I]) % 4294967296
+											end
+										end
+									end
+
+									local function I(e)
+										local T, L = {1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225}, #e
+										local o = L % 64
+
+										if L >= 64 then
+											z(T, e, 1, L - o)
+										end
+
+										local c = Y(o + 32, 4294967232)
+										local Y = (((o == 0) and "") or i(e, -o)) .. ("\128" .. (X("\000", ((c - o) - 9) % 64) .. x(">I4I4", math.floor(L / 536870912), (L * 8) % 4294967296)))
+										z(T, Y, 1, #Y)
+										e = m(8)
+
+										for Y = 1, 8, 1 do
+											e[Y] = n("%08x", T[Y])
+										end
+
+										return R(e)
+									end
+
+									D = ((game.JobId ~= "") and game.JobId) or "00000000-0000-0000-0000-000000000000"
+									local Y = #D
+									local e = m(Y)
+
+									for T = 1, Y, 1 do
+										e[T] = _(D, T) % 95
+									end
+
+									local function T(L)
+										local X, i = m(#L), 0
+
+										for x = 1, #L, 1 do
+											local n = _(L, x)
+
+											if n == 47 then
+												X[x] = l(n)
+											else
+												X[x] = l(32 + (((n - 32) + e[(i % Y) + 1]) % 95))
+												i += 1
+											end
+										end
+
+										return R(X)
+									end
+
+									local Y = "36bc48de-ccc6-4666-af4b-7d3bd46d6aa7" .. D
+
+									V = function(D)
+										local e, L = W
+
+										if e then
+											local _ = W
+											L = _:FindFirstChild("RE/" .. I(T(D) .. Y))
+										else
+											L = e
+										end
+
+										if L then
+											if L:IsA("RemoteEvent") then
+												return L
+											end
+										end
+
+										L = _G.NeptuneNet
+
+										if L then
+											local W, Y = pcall(L.get, D, "RE")
+
+											if W then
+												if Y then
+													return Y
+												end
+											end
+										end
+
+										return nil
+									end
+								end
+
+								local D, W, Y = V("StealService/StealingSuccess"), V("StealService/StealingFailure"), V("SetInputEnabled")
+
+								if D then
+									D.OnClientEvent:Connect(function()
+										H = true
+									end)
+								end
+
+								if W then
+									W.OnClientEvent:Connect(function()
+										H = false
+									end)
+								end
+
+								if Y then
+									Y.OnClientEvent:Connect(function(D)
+										flag9 = not D
+
+										if D then
+											H = false
+										end
+									end)
+								end
+
+								local function D()
+									if p:GetAttribute("Stealing") == true then
+										return true
+									elseif p:GetAttribute("IsStealing") == true then
+										return true
+									end
+
+									local W = flag9
+									return W
+								end
+
+								local W, H = 1
+								local fireServer, V = Instance.new("RemoteEvent").FireServer, "^%x+%-%x+%-%x+%-%x+%-%x+$"
+								local Y = (debug and debug.getconstants) or getconstants
+								local I = (debug and debug.getupvalues) or getupvalues
+
+								local function e()
+									if H then
+										if H.rem.Parent then
+											local T = H
+											return T
+										end
+									end
+
+									H = nil
+
+									if getconnections then
+										if Y then
+											if not I then
+												return nil
+											end
+										else
+											return nil
+										end
+									else
+										return nil
+									end
+
+									local T, L = h:FindFirstChild("Plots"), ipairs
+									local _ = (T and T:GetChildren()) or {}
+
+									for l, X in L(_) do
+										T, l = X:FindFirstChild("AnimalPodiums"), ipairs
+										X = (T and T:GetChildren()) or {}
+
+										for T, L in l(X) do
+											T = L:FindFirstChild("Base") and L.Base:FindFirstChild("Spawn")
+											local _, l = T and (T:FindFirstChild("PromptAttachment")), ipairs
+											T = (_ and _:GetChildren()) or {}
+
+											for X, i in l(T) do
+												if i:IsA("ProximityPrompt") then
+													X, L = pcall(getconnections, i.PromptButtonHoldBegan)
+
+													if X and (type(L) == "table") then
+														for T, l in ipairs(L) do
+															_ = l.Function
+															l, T = pcall(Y, _)
+															local Y, L = pcall(I, _)
+
+															if ((l and Y) and (type(T) == "table")) and (type(L) == "table") then
+																local Y, I, _ = {}, false
+
+																for l, X in pairs(T) do
+																	if X == "FireServer" then
+																		I = true
+																	else
+																		if (type(X) == "string") and X:match(V) then
+																			Y[#Y + 1] = {l, X}
+																		else
+																			_ = if type(X) == "number" then if X > 1 then if X == math.floor(X) then X else _ else _ else _
+																		end
+																	end
+																end
+
+																local V
+
+																for T, T in pairs(L) do
+																	V = if typeof(T) == "Instance" then if T:IsA("RemoteEvent") then T else V else V
+																end
+
+																if I then
+																	if #Y == 2 then
+																		if _ then
+																			if V then
+																				table.sort(Y, function(I, T)
+																					return I[1] < T[1]
+																				end)
+
+																				H = {rem = V, first = Y[1][2], second = Y[2][2], offset = _}
+																				local V = H
+																				return V
+																			end
+																		end
+																	end
+																end
+															end
+														end
+													end
+												end
+											end
+										end
+									end
+
+									return nil
+								end
+
+								local function H(V)
+									local Y = {}
+									if not getconnections then
+										return Y
+									end
+									local I, T = pcall(getconnections, V.Triggered)
+
+									if I and (type(T) == "table") then
+										for I, L in ipairs(T) do
+											V = L.Function
+											L, I = pcall(debug.info, V, "s")
+
+											if type(V) == "function" then
+												if L then
+													if type(I) == "string" then
+														if I:find("AnimalPrompt", 1, true) then
+															Y[#Y + 1] = V
+														end
+													end
+												end
+											end
+										end
+									end
+
+									return Y
+								end
+
+								local function V()
+									local Y = e()
+									if not Y then
+										return false
+									end
+									local I = (h:GetServerTimeNow() + Y.offset) - W
+
+									pcall(function()
+										fireServer(Y.rem, I, Y.first)
+									end)
+
+									return true
+								end
+
+								local function fn32(Y)
+									local I = e()
+
+									if not I or not Y then
+										return
+									elseif not (Y.prompt) then
+										return
+									end
+
+									local e = (h:GetServerTimeNow() + I.offset) - W
+
+									pcall(function()
+										I.rem:FireServer(e, I.second)
+									end)
+
+									for W, W in ipairs(H(Y.prompt)) do
+										task.spawn(W)
+									end
+								end
+
+								local function W()
+									local H = a.prioritySig and a.prioritySig()
+									if not H then
+										return nil
+									end
+									local Y, I = tostring(H):match("^(.-)::([^:]*)")
+									if not Y then
+										return nil
+									end
+									H = h:FindFirstChild("Plots")
+									local h = H and (H:FindFirstChild(Y))
+									H = h and (h:FindFirstChild("AnimalPodiums"))
+									Y = H and (H:FindFirstChild(I))
+									if not Y then
+										return nil
+									end
+									H = (Y:FindFirstChild("Base") or Y):FindFirstChild("Spawn")
+									I = H and (H:FindFirstChild("PromptAttachment"))
+									if not I then
+										return nil
+									end
+
+									for H, e in ipairs(I:GetChildren()) do
+										if e:IsA("ProximityPrompt") then
+											if O(e) then
+												H = d(e)
+												if H then
+													return {prompt = e, plotName = h.Name, slot = tonumber(Y.Name) or Y.Name, pos = H, range = e.MaxActivationDistance}
+												end
+											end
+										end
+									end
+
+									return nil
+								end
+
+								local h = 0
+
+								local function H(O)
+									local Y, I, e, T = -1 / 0, -1 / 0, -1 / 0, {}
+
+									local function L(_)
+										local l, X = pcall(function()
+											return p:GetNetworkPing()
+										end)
+
+										X = (((l and (type(X) == "number")) and (X > 0)) and X) or 0.08
+										l = _ - math.clamp(X + 0.2, 0.2, 0.6)
+
+										for _ = #T, 1, -1 do
+											if T[_][1] <= l then
+												return T[_][2]
+											end
+										end
+									end
+
+									local _, l
+
+									while true do
+										local X = a.enabled and (h == O)
+										if not X then
+											break
+										end
+										local i, x = os.clock(), p.Character
+										X = x and (x:FindFirstChild("HumanoidRootPart"))
+
+										if D() then
+											a.progress = 0
+											a.timeLeft = nil
+											a.status = "Holding"
+											a.holding = true
+											a.hasTarget = false
+
+											while true do
+												u.Heartbeat:Wait()
+												x = D()
+												local D = (if x then not a.enabled else not x) or (h ~= O)
+												if D then
+													break
+												end
+											end
+
+											Y, I = -1 / 0, -1 / 0
+											a.progress = 0
+											a.status = ""
+											a.holding = false
+											_, l = nil, nil
+										else
+											if X then
+												if ((i - e) >= S) or not l then
+													l, e = if a.mode == "priority" then W() else w(X.Position), i
+												else
+												end
+
+												T[#T + 1] = {i, X.Position}
+
+												while (#T > 2) and ((i - T[1][1]) > 1) do
+													table.remove(T, 1)
+												end
+
+												local D, p = i - Y, false
+
+												if l then
+													local W = d(l.prompt)
+
+													if W then
+														l.pos = W
+													end
+
+													W = (X.Position - l.pos).Magnitude
+													p = (l.range ~= nil) and (W <= l.range)
+												else
+												end
+
+												if p then
+													if l then
+														if LPH_UP1 then
+															if LPH_UP2 then
+																if LPH_UP3 then
+																	if not (LPH_UP4 and LPH_UP5()) then
+																		if not (LPH_UP6 and LPH_UP7()) then
+																			if (i - (a._lastPotionAt or 0)) >= 3 then
+																				a._lastPotionAt = i
+
+																				task.spawn(function()
+																					pcall(LPH_UP8)
+																				end)
+																			end
+																		end
+																	end
+																end
+															end
+														end
+													end
+												end
+
+												if (Y == (-1 / 0)) or (D >= k) then
+													if p then
+														if l then
+															if Y ~= (-1 / 0) then
+																if (i - I) >= B then
+																	fn32(l)
+																	I = i
+																else
+																end
+															else
+															end
+														else
+														end
+													else
+													end
+
+													if V() then
+														Y, D = i, 0
+													else
+													end
+												else
+													if p then
+													else
+														if D >= (k - 0.6) then
+															if V() then
+																local b = 0
+																Y, D = i, b
+															else
+															end
+														else
+														end
+													end
+												end
+
+												_ = if p then if _ == nil then i else _ else nil
+												a.progress = math.clamp(D / G, 0, 1)
+												a.timeLeft = ((D < G) and (G - D)) or math.max(0, k - D)
+												local b = I
+
+												if l then
+													local W = L(i)
+													local S = (W and l.range) and ((W - l.pos).Magnitude <= l.range)
+
+													if p then
+														if S then
+															if D >= G then
+																if D < k then
+																	if (i - b) >= B then
+																		fn32(l)
+																		I = i
+																	else
+																		I = b
+																	end
+																else
+																	I = b
+																end
+															else
+																I = b
+															end
+														else
+															I = b
+														end
+													else
+														I = b
+													end
+
+													a.hasTarget = true
+													a.name = tostring(l.prompt.ObjectText or "Brainrot")
+													a.status = (p and (((D >= G) and "Grabbing") or "Charging")) or "Ready"
+
+													if p then
+														u.Heartbeat:Wait()
+													else
+														task.wait(0.05)
+													end
+
+													continue
+												end
+
+												a.hasTarget = false
+												I = b
+											else
+											end
+										end
+
+										task.wait(0.05)
+									end
+
+									a.progress = 0
+									a.timeLeft = nil
+									a.hasTarget = false
+									a.holding = false
+								end
+
+								a.set = function(b)
+									b = b == true
+									if b == a.enabled then
+										return
+									end
+									a.enabled = b
+									h += 1
+
+									if b then
+										task.spawn(H, h)
+									else
+										a.progress = 0
+										a.timeLeft = nil
+										a.hasTarget = false
+									end
+								end
+
+								LPH_UP9[#LPH_UP10 + 1] = function()
+									a.set(false)
+								end
+
+								return a
+							end
+						end)(v47, v47.enabled, v47.forceActivate, v47.isGiant, v47.isGiant, v47.isActivating, v47.isActivating, v47.forceActivate, v.cleanups, v.cleanups)()
+
+						instantResetCleanup2()
+
+						fhAutoGrab = (function(LPH_UPT) local LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9, LPH_UP10, LPH_UP11, LPH_UP12, LPH_UP13, LPH_UP14, LPH_UP15, LPH_UP16, LPH_UP17, LPH_UP18, LPH_UP19, LPH_UP20, LPH_UP21, LPH_UP22, LPH_UP23, LPH_UP24, LPH_UP25, LPH_UP26, LPH_UP27, LPH_UP28, LPH_UP29, LPH_UP30, LPH_UP31, LPH_UP32, LPH_UP33, LPH_UP34, LPH_UP35, LPH_UP36, LPH_UP37, LPH_UP38, LPH_UP39, LPH_UP40, LPH_UP41, LPH_UP42, LPH_UP43, LPH_UP44, LPH_UP45, LPH_UP46, LPH_UP47, LPH_UP48, LPH_UP49, LPH_UP50, LPH_UP51, LPH_UP52, LPH_UP53, LPH_UP54, LPH_UP55 = LPH_UPT[1], LPH_UPT[2], LPH_UPT[3], LPH_UPT[4], LPH_UPT[5], LPH_UPT[6], LPH_UPT[7], LPH_UPT[8], LPH_UPT[9], LPH_UPT[10], LPH_UPT[11], LPH_UPT[12], LPH_UPT[13], LPH_UPT[14], LPH_UPT[15], LPH_UPT[16], LPH_UPT[17], LPH_UPT[18], LPH_UPT[19], LPH_UPT[20], LPH_UPT[21], LPH_UPT[22], LPH_UPT[23], LPH_UPT[24], LPH_UPT[25], LPH_UPT[26], LPH_UPT[27], LPH_UPT[28], LPH_UPT[29], LPH_UPT[30], LPH_UPT[31], LPH_UPT[32], LPH_UPT[33], LPH_UPT[34], LPH_UPT[35], LPH_UPT[36], LPH_UPT[37], LPH_UPT[38], LPH_UPT[39], LPH_UPT[40], LPH_UPT[41], LPH_UPT[42], LPH_UPT[43], LPH_UPT[44], LPH_UPT[45], LPH_UPT[46], LPH_UPT[47], LPH_UPT[48], LPH_UPT[49], LPH_UPT[50], LPH_UPT[51], LPH_UPT[52], LPH_UPT[53], LPH_UPT[54], LPH_UPT[55] return function()local D={nearest=false,best=false,priorityGrab=false,fast=false,fastGrab=false,_oneShot=false,progress=0,hasTarget=false,priority={},currentTargetSig=nil};local h= LPH_UP1 ("priority_set",nil);if type(h)=="table"then for u,G in pairs(h)do if G then D.priority[u]=true;end;end;end;D.setFast=function(h)D.fast=h and true or false;end;D.setFastGrab=function(h)D.fastGrab=h and true or false;if not(D.fastGrab)then D._fastHoldStart=nil;end;end;D.setNearest=function(h)D.nearest=h and true or false;end;D.setBest=function(h)D.best=h and true or false;end;D.setPriorityGrab=function(h)D.priorityGrab=h and true or false;end;D.togglePriority=function(h)if D.priority[h]then D.priority[h]=nil;else D.priority[h]=true;end;pcall(function() LPH_UP2 ("priority_set",D.priority);end);return D.priority[h]==true;end;D.isPriority=function(h)return D.priority[h]==true;end;D.hasPriority=function()return next(D.priority)~=nil;end;D.animalList={};task.spawn(function()local h,u=pcall(function()local G= LPH_UP3 or function(p)return p;end;local p,W=G(game:GetService("Players")),G(game:GetService("Workspace"));local G=p.LocalPlayer or p.PlayerAdded:Wait();local function p(k)if k then if not(k:IsA("Model"))then return false;end;else return false;end;local B=k:FindFirstChild("PlotSign");return B and B:FindFirstChild("YourBase")and B.YourBase.Enabled;end;local function k(B)if B then if B==""then return true;elseif#B<3 then return true;end;else return true;end;if B=="Model"then return true;end;if B:match("^%d+$")then return true;end;if B:match("^%d+%.%d")then return true;end;if not(B:match("%a"))then return true;end;if B:lower():find("podium")then return true;end;if B:match("^%x%x%x%x%x%x%x%x%-%x+%-%x+%-%x+%-%x+$")then return true;end;if#B>20 then if B:match("^[%x%-]+$")then return true;end;end;return false;end;local B={};local function S()local H,O={},0;local d=W:FindFirstChild("Plots");if not d then return H;end;local w,v51=ipairs, table.pack (d:GetChildren());for d,d in w( (function(J)return  unpack (J,1,J.n);end) (v51))do if not(p(d))then pcall(function()local p=d:FindFirstChild("AnimalPodiums");if not p then return;end;local w,v52=ipairs, table.pack (p:GetChildren());for p,p in w( (function(J)return  unpack (J,1,J.n);end) (v52))do O+=1;if O%1==0 then task.wait();end;if p:IsA("Model")or p:IsA("Folder")then pcall(function()local b=p:FindFirstChild("Base");local O=b and(b:FindFirstChild("Spawn"));if not O then return;end;local w;for i,V in ipairs(_FH_GetDesc(O))do if V:IsA("ProximityPrompt")then if V.ObjectText then if V.ObjectText~=""then i=if w then if V.ActionText=="Steal"then V else w else V;if V.ActionText=="Steal"then w=i;break;end;w=i;else end;else end;else end;end;if w then else local proximityPrompt=O:FindFirstChildOfClass("ProximityPrompt");w=if proximityPrompt then if proximityPrompt.ObjectText then if proximityPrompt.ObjectText~=""then proximityPrompt else w else w else w;end;if not w then return;end;local objectText=w.ObjectText or"";if k(objectText)then return;end;local k,V=w.Parent;if k and(k:IsA("Attachment"))then V=k.WorldPosition;else if k and(k:IsA("BasePart"))then V=k.Position;else if O:IsA("BasePart")then V=O.Position;else local Y=O:FindFirstChildWhichIsA("BasePart",true)or b:FindFirstChildWhichIsA("BasePart",true);V=Y and Y.Position or nil;end;end;end;if not V then return;end;local Y=tonumber(p.Name:match("%d+"));O=Y or p.Name;b=tostring(d.Name or"").."::"..tostring(O or 0).."::"..tostring(objectText or"");local I,e=B[b];if I and I.model and I.model.Parent and os.clock()-I.t<6 then e=I.model;else local T=string.lower(objectText);local function L(_)for l,X in ipairs(_FH_GetDesc(_))do if X:IsA("Model")then if X~=p then l=string.lower(X.Name);if X.Name==objectText then return X;elseif l==T then return X;elseif l:find(T,1,true)then return X;elseif T:find(l,1,true)then return X;end;end;end;end;return nil;end;if V then local T,_=1/0;k=(os.clock());for l,X in ipairs(d:GetChildren())do if X:IsA("Model")then l=X.PrimaryPart or X:FindFirstChildWhichIsA("BasePart",true);if l then local i=(l.Position-V).Magnitude;if i<T then T,_=i,X;else end;else end;else end;if os.clock()-k>8.0E-4 then task.wait();k=os.clock();else end;end;e=_;else e=(L(d));end;if e then B[b]={model=e,t=os.clock()};end;end;local b,B,T=0;pcall(function()local L,_=_G._FH_FetchPlotData or _G._FH_PlotData,_G._FH_AnimalsShared;if L then local l=L(d.Name);local L=l and l.AnimalList;if typeof(L)=="table"then local X,i=_G._FH_ResolveEntry;if X then i=X(L,p.Name,objectText);else i=L[tostring(p.Name)];i=if typeof(i)~="table"then if Y then L[Y]or L[tostring(Y)]else i else i;if typeof(i)~="table"then l=tostring(objectText or""):lower();for p,p in next,L,nil do if typeof(p)=="table"then if p.Index~=nil then if tostring(p.Index):lower()==l then i=p;break;end;end;end;end;else end;end;if typeof(i)=="table"then if i.Index then B=i.Mutation;T=i.Traits;if _ then b=_:GetGeneration(i.Index,i.Mutation,i.Traits,nil)or 0;end;end;end;end;end;end);I,k=table.insert,{plotName=d.Name,pod=O};k.sig,k.pos,k.prompt,k.genValue,k.displayName,k.modelName,k.modelInst,k.mutation,k.traits,k.plot=tostring(d.Name or"").."::"..tostring(O or 0).."::"..tostring(objectText or""),V,w,b,objectText,objectText,e,B,T,d;I(H,k);end);end;end;end);end;end;return H;end;local b={};(getgenv and getgenv()or _G).NeptuneBrainrotScan=function()local p=b;return p;end;local p=false;task.spawn(function()while  LPH_UP4  do local k=D.nearest or D.best or D.priorityGrab or D.fastGrab or D._oneShot or _G._FH_GammaNeedList==true or _G._FH_ESPNeedList==true;if k then if not p then p=true;task.spawn(function()pcall(function()local k=S();b=k;local B;if next(D.priority)==nil then B=_FH_SavedPriorityName~=nil;else local S,H=next(D.priority),false;for O,O in ipairs(k)do if O.sig==S then H=true;break;end;end;B=if H then not H else _FH_SavedPriorityName~=nil;end;if B then for B in pairs(D.priority)do D.priority[B]=nil;end;local B,S=tostring(_FH_SavedPriorityName):lower(),ipairs;for H,O in S(k)do H=tostring(O.displayName or O.modelName or""):lower();if H==B then D.priority[O.sig]=true; LPH_UP5 ("priority_set",D.priority);break;end;end;end;local a={};for B,B in ipairs(k)do a[#a+1]={name=B.displayName,modelName=B.modelName,modelInst=B.modelInst,mutation=B.mutation,traits=B.traits,genValue=B.genValue,plotName=B.plotName,pod=B.pod,plot=B.plot};end;D.animalList=a;end);p=false;end);end;local a=D.nearest or D.best or D.priorityGrab or D.fastGrab or D._oneShot;task.wait(a and 0.3 or 0.75);else task.wait(0.25);end;end;end);local function a()local p=G.Character and G.Character:FindFirstChild("HumanoidRootPart");if not p then return nil;end;local k,B=1/0,b;local S;for H,O in ipairs(B)do H=(O.pos-p.Position).Magnitude;if H<k then k,S=H,O;else end;end;return S;end;local function p()local k=b;return k[1];end;local function k()local B=next(D.priority);if not B then return nil;end;local S=b;for H,H in ipairs(S)do if H.sig==B then return H;end;end;return nil;end;local function B()local S= LPH_UP6  and not  LPH_UP7  and(D.nearest or D.best or D.priorityGrab or D.fastGrab or D._oneShot);return S;end;local S,H=setmetatable,{__mode="k"};local O=S({},H);local function S(H)if O[H]then return O[H].hold,O[H].trigger,O[H].holdEnd;end;local d,w,list7={},{},{};if type(getconnections)~="function"then return d,w,list7;end;local function V(Y,I)local e,T=pcall(getconnections,Y);if e and type(T)=="table"then for Y,Y in ipairs(T)do if type(Y.Function)=="function"then table.insert(I,Y.Function);end;end;end;end;V(H.PromptButtonHoldBegan,d);V(H.Triggered,w);V(H.PromptButtonHoldEnded,list7);if#d>0 or#w>0 or#list7>0 then O[H]={hold=d,trigger=w,holdEnd=list7};end;return d,w,list7;end;local function H()local O,d=G:GetAttribute("RagdollEndTime"),G.Character;local w=d and(d:GetAttribute("RagdollEndTime"));O,w=type(O)=="number"and O==O and O or 0,type(w)=="number"and w==w and w or 0;return math.max(O,w);end;local function O()local d=H();return type(d)=="number"and math.max(0,d-W:GetServerTimeNow())or 0;end;D.ragdollRemaining=O;local W,d,w=1.3,0.15,2.6;D.waitUntil=0;local tbl9,V,Y={},setmetatable,{__mode="k"};local I=V({},Y); LPH_UP8 [# LPH_UP9 +1]=function()D.nearest=false;D.best=false;D.priorityGrab=false;D.fastGrab=false;D.fast=false;D._oneShot=false;D.hasTarget=false;D.progress=0;D.waitUntil=0;for V,Y in pairs(I)do pcall(function()V.MaxActivationDistance=Y.distance;V.RequiresLineOfSight=Y.lineOfSight;end);end;table.clear(I);end;local V=0;local function Y(e)if  LPH_UP10 then if  LPH_UP11  then if not LPH_UP12 then return false;end;else return false;end;else return false;end;if e then if not(e.Parent)then return false;end;else return false;end;if e.ActionText~="Steal"then return false;end;if os.clock()<V then return false;end;if  LPH_UP13  then if  LPH_UP14 ()then return false;end;end;if not(D.nearest)then if not(D.priorityGrab)then if not(isInEnemyPlot())then return false;end;end;end;if  LPH_UP15  then if  LPH_UP16 ()then return false;end;end;local T=G.Character;local L,_=T and(T:FindFirstChild("HumanoidRootPart")),e.Parent;T=_:IsA("Attachment")and _.WorldPosition or _:IsA("BasePart")and _.Position;if L then if T then if(L.Position-T).Magnitude>10 then return false;end;else return false;end;else return false;end;V=os.clock()+0.25;return true;end;local V={};local function e(T,L)if T then if not(T.Parent)then return false;end;else return false;end;if not(T.Enabled)then return false;end;if type(fireproximityprompt)~="function"then return false;end;L=os.clock();if V[T]then if L-V[T]<0.08 then return false;end;end;V[T]=L;D.hasTarget=true;D.progress=1;if Y(T)then task.spawn(function()pcall( LPH_UP17 );end);end;for V=1,25,1 do if not(T.Parent)then break;end;pcall(fireproximityprompt,T,0);end;D.progress=0;D.hasTarget=false;return true;end;local function V(T,L)local _=not T;if _ or not T.Parent then return false;end;while B()and O()>W do D.progress=0;D.waitUntil=0;if not(T.Parent)then return false;end;if L then local l=D.priorityGrab and k()or a();if l then if l.sig~=L then return false;end;else return false;end;end; LPH_UP18 ();end;if B()then if not(T.Parent)then return false;end;else return false;end;if D.fast then if O()>0 then  LPH_UP19 ();return false;end;end;if D.fast then return e(T,T.Parent and T.Parent.Parent and T.Parent.Parent.Parent or T);end;if D.fastGrab then if tbl9[T]then return false;end;tbl9[T]=true;local e,l,X=S(T);if#e==0 then if#l==0 then tbl9[T]=nil;if type(fireproximityprompt)=="function"then pcall(fireproximityprompt,T);end;return false;end;end;local i=T.MaxActivationDistance;if not(I[T])then I[T]={distance=i,lineOfSight=T.RequiresLineOfSight};end;pcall(function()T.MaxActivationDistance=9000000000;end);pcall(function()T.RequiresLineOfSight=false;end);local x=ipairs;for n,n in x(e)do task.spawn(function()if  LPH_UP20  then if not LPH_UP21 then n();end;end;end);end;e=H();D._fastHoldStart=tick();D.progress=0.5;while tick()-D._fastHoldStart<W do if O()>0 and H()>e+0.05 then for n,n in ipairs(X)do pcall(n);end;pcall(function()T.MaxActivationDistance=i;end);tbl9[T]=nil;D._fastHoldStart=nil;D.progress=0;D.waitUntil=0;return false;end;if D.fastGrab then if not(T.Parent)then break;end;else break;end;if tick()-D._fastHoldStart>=W-d then if Y(T)then task.spawn(function()pcall( LPH_UP22 );end);end;end; LPH_UP23 ();end;e=D.fastGrab;if(if e then _ else not e)or not T.Parent then pcall(function()T.MaxActivationDistance=i;end);tbl9[T]=nil;D._fastHoldStart=nil;D.progress=0;return false;end;while true do e=D.fastGrab and  LPH_UP24  and T.Parent;if not(e and O()>0)then break;end; LPH_UP25 ();end;if  LPH_UP26  then tbl9[T]=nil;return false;elseif D.fastGrab then if  LPH_UP27  then if not(T.Parent)then tbl9[T]=nil;return false;end;else tbl9[T]=nil;return false;end;else tbl9[T]=nil;return false;end;D.progress=1;if Y(T)then task.spawn(function()pcall( LPH_UP28 );end);end;e=false;if#l>0 then x=ipairs;for n,n in x(l)do task.spawn(function()if  LPH_UP29  then if not LPH_UP30 then n();end;end;end);end;e=true;else if type(fireproximityprompt)=="function"then pcall(fireproximityprompt,T);e=true;else end;end;x=ipairs;for l,l in x(X)do task.spawn(function()if  LPH_UP31  then if not LPH_UP32 then l();end;end;end);end;pcall(function()T.MaxActivationDistance=i;end);tbl9[T]=nil;D._fastHoldStart=nil;D.progress=0;D.waitUntil=0;return e;end;if tbl9[T]then return false;end;tbl9[T]=true;local e,l,X=S(T);if#e==0 then if#l==0 then tbl9[T]=nil;if type(fireproximityprompt)=="function"then pcall(fireproximityprompt,T);end;return false;end;end;local i=T.MaxActivationDistance;if not(I[T])then I[T]={distance=i,lineOfSight=T.RequiresLineOfSight};end;pcall(function()T.MaxActivationDistance=9000000000;end);pcall(function()T.RequiresLineOfSight=false;end);_=ipairs;for x,x in _(e)do task.spawn(function()if  LPH_UP33  then if not LPH_UP34 then x();end;end;end);end;local x,n=tick(),H();local function R()local m=H();if O()<=0 then return false;elseif m<=n+0.05 then return false;end;for H,H in ipairs(X or{})do pcall(H);end;pcall(function()T.MaxActivationDistance=i;end);tbl9[T]=nil;D.progress=0;D.waitUntil=0;return true;end;while tick()-x<W do if R()then return false;end;if not(B())then break;end;if L then _=nil;if D.priorityGrab then e=k();_=e and e.sig;else local H=a();_=H and H.sig;end;if _~=L then pcall(function()T.MaxActivationDistance=i;end);tbl9[T]=nil;D.progress=0;return false;end;end;if D.nearest or D.priorityGrab then if tick()-x>=W-d then if Y(T)then task.spawn(function()pcall( LPH_UP35 );end);end;end;end;D.progress=math.clamp((tick()-x)/W,0,1); LPH_UP36 ();end;D.progress=1;local function H()local d=G.Character and G.Character:FindFirstChild("HumanoidRootPart");if d then if not(T.Parent)then return 1/0;end;else return 1/0;end;local X=T.Parent;local n=X:IsA("Attachment")and X.WorldPosition or X:IsA("BasePart")and X.Position or nil;if not n then return 1/0;end;return(d.Position-n).Magnitude;end;_=H()<=10;D.waitUntil=x+w;e=false;while B()do if R()then return false;end;if tick()-x>w then break;end;if not(T.Parent)then break;end;if L then local d;if D.priorityGrab then local w=k();d=w and w.sig;else local w=a();d=w and w.sig;end;if d~=L then pcall(function()T.MaxActivationDistance=i;end);tbl9[T]=nil;D.waitUntil=0;D.progress=0;return false;end;end;if H()<=10 and O()<=0 then if not _ then if not(D.fast)then if not(D.fastGrab)then task.wait(0.3);end;end;end;if D.nearest or D.priorityGrab then if Y(T)then task.spawn(function()pcall( LPH_UP37 );end);end;end;if R()then return false;end;if B()then if T.Parent then if O()<=0 then if#l>0 then local H=ipairs;for O,O in H(l)do task.spawn(function()if  LPH_UP38  then if not LPH_UP39 then O();end;end;end);end;e=true;else end;else end;else end;else end;break;end; LPH_UP40 ();end;D.waitUntil=0;if T and T.Parent then pcall(function()T.MaxActivationDistance=i;end);end;tbl9[T]=nil;D.progress=0;return e;end;function D.findBySig(H)local O=b;for b,b in ipairs(O)do if b.sig==H then return b;end;end;return nil;end;function D.posOfSig(b)local H=D.findBySig(b);return H and H.pos or nil;end;function D.stealSigOnce(b)local H=D.findBySig(b);if H then if H.prompt then if not(H.prompt.Parent)then return false;end;else return false;end;else return false;end;local O=H.prompt;if tbl9[O]then return false;end;tbl9[O]=true;local d=O.MaxActivationDistance;if not(I[O])then I[O]={distance=d,lineOfSight=O.RequiresLineOfSight};end;pcall(function()O.MaxActivationDistance=9000000000;end);pcall(function()O.RequiresLineOfSight=false;end);b,H=S(O);if BackpackLock then if BackpackLock.suspend then pcall(function()BackpackLock.suspend(W+8);end);end;end;local S=ipairs;for w,w in S(b)do task.spawn(function()if  LPH_UP41  then if not LPH_UP42 then w();end;end;end);end;task.wait(W);if not LPH_UP43 then return false;end;local function w()local Y=G.Character;local I=Y and(Y:FindFirstChild("HumanoidRootPart"));if I then if not(O.Parent)then return 1/0;end;else return 1/0;end;Y=O.Parent;local e=Y:IsA("Attachment")and Y.WorldPosition or Y:IsA("BasePart")and Y.Position or nil;if not e then return 1/0;end;return(I.Position-e).Magnitude;end;b,S=os.clock(),false;while true do local Y= LPH_UP44 ;if not(Y and os.clock()-b<8)then break;end;if not(O.Parent)then break;end;if w()<=12 then if#H>0 then Y=ipairs;for b,b in Y(H)do task.spawn(function()if  LPH_UP45  then if not LPH_UP46 then b();end;end;end);end;elseif type(fireproximityprompt)=="function"then pcall(fireproximityprompt,O);end;S=true;break;end;task.wait();end;if O and O.Parent then pcall(function()O.MaxActivationDistance=d;end);end;tbl9[O]=nil;return S;end;D.MIN_HOLD=W;local function b()while B()do local S=if D.priorityGrab then(k())else if D.best then(p())else(a());local a,p=S and S.prompt,G.Character and G.Character:FindFirstChild("HumanoidRootPart");if a and a.Parent and p then local G=a.Parent;local k=G:IsA("Attachment")and G.WorldPosition or G:IsA("BasePart")and G.Position or S.pos;if k then G=(p.Position-k).Magnitude;end;D.hasTarget=true;D.targetName=S.displayName or"Brainrot";D.targetGen=S.genValue or 0;D.targetModel=S.modelName;D.targetInst=S.modelInst;D.targetPlot=S.plot;D.targetMut=S.mutation;D.targetTraits=S.traits;D.targetPodium=a and a:FindFirstAncestorWhichIsA("Model")or S.modelInst;D.targetPrompt=a;D.currentTargetSig=S.sig;k=(D.nearest or D.fastGrab or D.priorityGrab)and D.currentTargetSig or nil;_G._FH_AutoGrabBusy=true;if  LPH_UP47 then if  LPH_UP48  then pcall( LPH_UP49 ,true);end;end;if BackpackLock then if BackpackLock.suspend then pcall(BackpackLock.suspend,W+3);end;end;local G,p=pcall(V,a,k);if  LPH_UP47 then if  LPH_UP50  then pcall( LPH_UP51 ,false);end;end;_G._FH_AutoGrabBusy=false;if not G then D.lastError=tostring(p);warn("[Neptune autograb] "..D.lastError);task.wait(0.2);end;if D.fast then  LPH_UP52 ();end;else D.hasTarget=false;D.progress=0;D.currentTargetSig=nil;D.targetPodium=nil;D.targetPrompt=nil;task.wait(0.05);end;end;D.progress=0;D.hasTarget=false;D.currentTargetSig=nil;D.targetPodium=nil;D.targetPrompt=nil;D.waitUntil=0;D._fastHoldStart=nil;_G._FH_AutoGrabBusy=false;if  LPH_UP47 then if  LPH_UP53  then pcall( LPH_UP54 ,false);end;end;end;while  LPH_UP55  do if B()then b();end;task.wait(0.2);end;end);if not h then D.lastError=tostring(u);warn("[Neptune autograb] "..D.lastError);end;end);_G._FH_AutoGrab=D;return D;end end)({
+							v43.get,
+							v43.set,
+							cloneref,
+							v.alive,
+							v43.set,
+							v.alive,
+							v.semiAutomationPaused,
+							v.cleanups,
+							v.cleanups,
+							v47,
+							v47.activate,
+							v47.enabled,
+							v47.isGiant,
+							v47.isGiant,
+							v47.isActivating,
+							v47.isActivating,
+							v47.activate,
+							spilled3.v30.Heartbeat.Wait,
+							spilled3.v30.Heartbeat.Wait,
+							v.alive,
+							v.semiAutomationPaused,
+							v47.activate,
+							spilled3.v30.RenderStepped.Wait,
+							v.alive,
+							spilled3.v30.Heartbeat.Wait,
+							v.semiAutomationPaused,
+							v.alive,
+							v47.activate,
+							v.alive,
+							v.semiAutomationPaused,
+							v.alive,
+							v.semiAutomationPaused,
+							v.alive,
+							v.semiAutomationPaused,
+							v47.activate,
+							spilled3.v30.RenderStepped.Wait,
+							v47.activate,
+							v.alive,
+							v.semiAutomationPaused,
+							spilled3.v30.RenderStepped.Wait,
+							v.alive,
+							v.semiAutomationPaused,
+							v.alive,
+							v.alive,
+							v.alive,
+							v.semiAutomationPaused,
+							v45,
+							v45.setGrabSuspended,
+							v45.setGrabSuspended,
+							v45.setGrabSuspended,
+							v45.setGrabSuspended,
+							spilled3.v30.Heartbeat.Wait,
+							v45.setGrabSuspended,
+							v45.setGrabSuspended,
+							v.alive,
+						})()
+
+						_G._FH_AutoGrab = fhAutoGrab
+						instantResetCleanup2()
+						instantResetCleanup3 = { nearest = "setNearest", best = "setBest" }
+						frame3 = n39 + 27343081 == 10680576
+
+						if not frame3 then
+							
+							instantResetCleanup3.priorityGrab = "setPriorityGrab"
+							instantResetCleanup3.fast = "setFast"
+							instantResetCleanup3.fastGrab = "setFastGrab"
+							spilled.n = n39 // n44
+
+							v.pauseSemiAutomation = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9, LPH_UP10, LPH_UP11, LPH_UP12, LPH_UP13)
+								return function()
+									if LPH_UP1 then
+										return nil
+									end
+									local b = {grab = {}, potion = LPH_UP2 == true, oneShot = LPH_UP3}
+									LPH_UP4 = true
+									local J = pairs
+
+									for u, G in J(LPH_UP5) do
+										b.grab[u] = LPH_UP6[u]
+										LPH_UP6[G](false)
+									end
+
+									LPH_UP7 = false
+									LPH_UP8 = 0
+									LPH_UP9 = 0
+									LPH_UP10 = false
+									LPH_UP11(false)
+
+									if LPH_UP12 then
+										LPH_UP13()
+									end
+
+									return b
+								end
+							end)(v.semiAutomationPaused, v47.enabled, fhAutoGrab._oneShot, v.semiAutomationPaused, instantResetCleanup3, fhAutoGrab, fhAutoGrab._oneShot, fhAutoGrab.progress, fhAutoGrab.waitUntil, fhAutoGrab.hasTarget, v47.set, v47.clearSession, v47.clearSession)
+
+							v.restoreSemiAutomation = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+								return function(b)
+									if b then
+										if not LPH_UP1 then
+											return
+										end
+									else
+										return
+									end
+
+									local u = pairs
+
+									for G, p in u(LPH_UP2) do
+										LPH_UP3[p](b.grab[G])
+									end
+
+									LPH_UP4 = b.oneShot
+									LPH_UP5(b.potion)
+									LPH_UP6 = false
+								end
+							end)(v.alive, instantResetCleanup3, fhAutoGrab, fhAutoGrab._oneShot, v47.set, v.semiAutomationPaused)
+
+							spilled3.new2 = Instance.new
+							spilled3.n52 = n44 + spilled3.n30
+							spilled3.n53 = spilled3.n52 % 4294967296 - spilled3.n52 % 4294967296 % 1
+							frame3 = spilled3.new2("Frame")
+							frame3.Name = "AutoGrabBar"
+							frame3.Size = UDim2.new(0, 218, 0, 44)
+							frame3.Position = UDim2.new(0.5, -109, 0, 72)
+							frame3.BackgroundColor3 = label.BgDeep
+							frame3.BackgroundTransparency = 0.06
+							frame3.BorderSizePixel = 0
+							frame3.Active = true
+							spilled.n51 = spilled3.n53 + 95602988
+							frame3.Visible = false
+							frame3.ZIndex = 60
+							frame3.Parent = spilled3.parent2
+							spilled3.new2(frame3)
+							fn28(frame3, 14)
+							instantResetCleanup3 = instantResetCleanup2(frame3, label.Accent, 1.5, 0.5)
+							if v43.get("panelpos:AutoGrabBar", nil) then
+								break
+							end
+							color = Color3.new(0.84313726425170898, 0.19607843458652496, 0.19607843458652496)
+							str6 = Color3.new(0.92156863212585449, 0.60784316062927246, 0.098039217293262482)
+							parent = Color3.new(0.11764705926179886, 0.7450980544090271, 0.31372550129890442)
+							walkSpeed = Instance.new("Frame")
+							walkSpeed.Size = UDim2.new(0, 62, 0, 16)
+							walkSpeed.Position = UDim2.new(0, 8, 0, 6)
+							walkSpeed.BackgroundColor3 = label.Accent
+							walkSpeed.BorderSizePixel = 0
+							walkSpeed.ZIndex = 61
+							walkSpeed.Parent = frame3
+							fn28(walkSpeed, 9)
+							nearest = instantResetCleanup(walkSpeed, "NEAREST", 8, label.White, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
+							nearest.Size = UDim2.new(1, 0, 1, 0)
+							nearest.Position = UDim2.new(0, 0, 0, 0)
+							nearest.TextYAlignment = Enum.TextYAlignment.Center
+							nearest.ZIndex = 62
+							neptuneDefenseStop = instantResetCleanup(frame3, "", 12, label.Text, Enum.Font.GothamMedium, Enum.TextXAlignment.Left)
+							neptuneDefenseStop.Size = UDim2.new(1, -82, 0, 16)
+							neptuneDefenseStop.Position = UDim2.new(0, 78, 0, 6)
+							neptuneDefenseStop.TextTruncate = Enum.TextTruncate.AtEnd
+							neptuneDefenseStop.TextYAlignment = Enum.TextYAlignment.Center
+							neptuneDefenseStop.ZIndex = 61
+							label2 = instantResetCleanup(frame3, "", 11, label.TextMute, Enum.Font.GothamBold, Enum.TextXAlignment.Right)
+							label2.Size = UDim2.new(0, 54, 0, 16)
+							label2.Position = UDim2.new(1, -60, 0, 6)
+							label2.TextYAlignment = Enum.TextYAlignment.Center
+							label2.ZIndex = 62
+							frame2 = Instance.new("Frame")
+							spilled3.n54 = bit32.lshift(spilled3.n30 // 5, 5)
+							frame2.Size = UDim2.new(1, -16, 0, 12)
+							frame2.Position = UDim2.new(0, 8, 1, -18)
+							frame2.BackgroundColor3 = label.Soft
+							n44 = spilled.n51 + 177951660
+							frame2.BackgroundTransparency = 0.25
+							frame2.BorderSizePixel = 0
+							frame2.ClipsDescendants = true
+							frame2.ZIndex = 61
+							frame2.Parent = frame3
+							fn28(frame2, 8)
+							frame = Instance.new("Frame")
+							frame.Size = UDim2.new(0, 0, 1, 0)
+							frame.BackgroundColor3 = color
+							frame.BorderSizePixel = 0
+							frame.ZIndex = 62
+							frame.Parent = frame2
+							fn28(frame, 8)
+							neptuneResetCallback = Instance.new
+							n39 = bit32.band(spilled.n, spilled3.n54)
+							uiGradient = neptuneResetCallback("UIGradient")
+							uiGradient.Rotation = 90
+							colorSequence = ColorSequence.new
+							tbl8 = {}
+							v49 = ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1))
+							v50 = ColorSequenceKeypoint.new(0.55, Color3.new(0.88235294818878174, 0.88235294818878174, 0.88235294818878174))
+							new = ColorSequenceKeypoint.new
+							tbl8[1] = v49
+							tbl8[2] = v50
+							spilled3.values = table.pack(new(1, Color3.new(0.66666668653488159, 0.66666668653488159, 0.66666668653488159)))
+							table.move(spilled3.values, 1, spilled3.values.n, 3, tbl8)
+							uiGradient.Color = colorSequence(tbl8)
+							uiGradient.Parent = frame
+							frame4 = Instance.new("Frame")
+							frame4.Size = UDim2.new(1, 0, 0.44999998807907104, 0)
+							frame4.BackgroundColor3 = Color3.new(1, 1, 1)
+							frame4.BackgroundTransparency = 0.8
+							frame4.BorderSizePixel = 0
+							frame4.ZIndex = 62
+							frame4.Parent = frame
+							fn28(frame4, 8)
+							uiGradient2 = Instance.new("UIGradient")
+							uiGradient2.Rotation = 90
+							uiGradient2.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(0.58823531866073608, 0.58823531866073608, 0.62745100259780884))
+							uiGradient2.Parent = frame3
+							instantResetCleanup2(frame2, Color3.new(0, 0, 0), 1, 0.6)
+							neptuneResetCallback = instantResetCleanup(frame2, "0%", 9, label.White, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
+							neptuneResetCallback.Size = UDim2.new(1, 0, 1, 0)
+							spilled3.n30 = n39
+							neptuneResetCallback.Position = UDim2.new(0, 0, 0, 0)
+							neptuneResetCallback.TextYAlignment = Enum.TextYAlignment.Center
+						end
+					end
+
+					neptuneResetCallback.TextStrokeColor3 = Color3.new(0, 0, 0)
+					neptuneResetCallback.TextStrokeTransparency = 0.42
+					neptuneResetCallback.ZIndex = 63
+					tbl6.register(frame3)
+					frame3.Active = true
+					flag7 = nil
+					position = nil
+					LPH_UP = nil
+					flag8 = nil
+					spilled3.connect9 = v.connect
+					part = frame3.InputBegan
+
+					str9 = (function(LPH_UP1, LPH_UP2)
+						return function(b)
+							if guiLocked then
+								return
+							elseif LPH_UP1 then
+								return
+							end
+
+							if (b.UserInputType == Enum.UserInputType.MouseButton1) or (b.UserInputType == Enum.UserInputType.Touch) then
+								flag7 = true
+								position = b.Position
+								LPH_UP, flag8 = LPH_UP2, false
+							end
+						end
+					end)(false, frame3.Position)
+
+					spilled3.connect9(part, str9)
+					spilled3.connect10 = v.connect
+					part = spilled3.v31.InputEnded
+
+					str9 = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+						return function(b)
+							if (b.UserInputType == Enum.UserInputType.MouseButton1) or (b.UserInputType == Enum.UserInputType.Touch) then
+								if flag7 then
+									flag7 = false
+									local b = LPH_UP1(LPH_UP2)
+									LPH_UP3("panelpos:AutoGrabBar", {b.X.Scale, b.X.Offset, b.Y.Scale, b.Y.Offset})
+								end
+							end
+						end
+					end)(tbl6.homeOf, frame3, v43.set)
+
+					spilled3.connect10(part, str9)
+					spilled3.connect11 = v.connect
+					part = spilled3.v31.InputChanged
+
+					str9 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4)
+						return function(b)
+							if guiLocked then
+								flag7 = false
+								return
+							end
+							local W = flag7 and ((b.UserInputType == Enum.UserInputType.MouseMovement) or (b.UserInputType == Enum.UserInputType.Touch))
+
+							if W then
+								local J = b.Position - position
+
+								if not flag8 then
+									if J.Magnitude < 8 then
+										return
+									end
+									flag8 = true
+								end
+
+								local b, a = LPH_UP1, LPH_UP2
+								local D, h = ((LPH_UP.X.Scale * b.X) + LPH_UP.X.Offset) + J.X, ((LPH_UP.Y.Scale * b.Y) + LPH_UP.Y.Offset) + J.Y
+								math.clamp(D, 0, math.max(0, b.X - a.X))
+								math.clamp(h, 0, math.max(0, b.Y - a.Y))
+								LPH_UP3(LPH_UP4, UDim2.new(0, D, 0, h))
+							end
+						end
+					end)(spilled3.parent2.AbsoluteSize, frame3.AbsoluteSize, tbl6.place, frame3)
+
+					spilled3.connect11(part, str9)
+					spilled3.n45 = n39 * num
+					part = 0
+					str9 = 0
+					
+					spilled3.connect12 = v.connect
+					spilled3.heartbeat5 = spilled3.v30.Heartbeat
+
+					spilled3.v51 = (function(LPH_UPT) local LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9, LPH_UP10, LPH_UP11, LPH_UP12, LPH_UP13, LPH_UP14, LPH_UP15, LPH_UP16, LPH_UP17, LPH_UP18, LPH_UP19, LPH_UP20, LPH_UP21, LPH_UP22, LPH_UP23, LPH_UP24, LPH_UP25, LPH_UP26, LPH_UP27, LPH_UP28, LPH_UP29, LPH_UP30, LPH_UP31, LPH_UP32, LPH_UP33, LPH_UP34, LPH_UP35, LPH_UP36, LPH_UP37, LPH_UP38, LPH_UP39, LPH_UP40, LPH_UP41, LPH_UP42, LPH_UP43, LPH_UP44, LPH_UP45, LPH_UP46, LPH_UP47, LPH_UP48, LPH_UP49, LPH_UP50, LPH_UP51, LPH_UP52, LPH_UP53, LPH_UP54, LPH_UP55, LPH_UP56, LPH_UP57, LPH_UP58, LPH_UP59, LPH_UP60, LPH_UP61, LPH_UP62, LPH_UP63, LPH_UP64, LPH_UP65, LPH_UP66, LPH_UP67, LPH_UP68, LPH_UP69, LPH_UP70, LPH_UP71, LPH_UP72, LPH_UP73, LPH_UP74, LPH_UP75, LPH_UP76, LPH_UP77, LPH_UP78, LPH_UP79, LPH_UP80, LPH_UP81, LPH_UP82, LPH_UP83, LPH_UP84, LPH_UP85, LPH_UP86, LPH_UP87, LPH_UP88, LPH_UP89, LPH_UP90, LPH_UP91, LPH_UP92, LPH_UP93, LPH_UP94, LPH_UP95, LPH_UP96, LPH_UP97, LPH_UP98, LPH_UP99, LPH_UP100, LPH_UP101, LPH_UP102, LPH_UP103, LPH_UP104, LPH_UP105, LPH_UP106, LPH_UP107, LPH_UP108, LPH_UP109, LPH_UP110, LPH_UP111, LPH_UP112, LPH_UP113, LPH_UP114, LPH_UP115, LPH_UP116, LPH_UP117, LPH_UP118, LPH_UP119, LPH_UP120, LPH_UP121, LPH_UP122, LPH_UP123 = LPH_UPT[1], LPH_UPT[2], LPH_UPT[3], LPH_UPT[4], LPH_UPT[5], LPH_UPT[6], LPH_UPT[7], LPH_UPT[8], LPH_UPT[9], LPH_UPT[10], LPH_UPT[11], LPH_UPT[12], LPH_UPT[13], LPH_UPT[14], LPH_UPT[15], LPH_UPT[16], LPH_UPT[17], LPH_UPT[18], LPH_UPT[19], LPH_UPT[20], LPH_UPT[21], LPH_UPT[22], LPH_UPT[23], LPH_UPT[24], LPH_UPT[25], LPH_UPT[26], LPH_UPT[27], LPH_UPT[28], LPH_UPT[29], LPH_UPT[30], LPH_UPT[31], LPH_UPT[32], LPH_UPT[33], LPH_UPT[34], LPH_UPT[35], LPH_UPT[36], LPH_UPT[37], LPH_UPT[38], LPH_UPT[39], LPH_UPT[40], LPH_UPT[41], LPH_UPT[42], LPH_UPT[43], LPH_UPT[44], LPH_UPT[45], LPH_UPT[46], LPH_UPT[47], LPH_UPT[48], LPH_UPT[49], LPH_UPT[50], LPH_UPT[51], LPH_UPT[52], LPH_UPT[53], LPH_UPT[54], LPH_UPT[55], LPH_UPT[56], LPH_UPT[57], LPH_UPT[58], LPH_UPT[59], LPH_UPT[60], LPH_UPT[61], LPH_UPT[62], LPH_UPT[63], LPH_UPT[64], LPH_UPT[65], LPH_UPT[66], LPH_UPT[67], LPH_UPT[68], LPH_UPT[69], LPH_UPT[70], LPH_UPT[71], LPH_UPT[72], LPH_UPT[73], LPH_UPT[74], LPH_UPT[75], LPH_UPT[76], LPH_UPT[77], LPH_UPT[78], LPH_UPT[79], LPH_UPT[80], LPH_UPT[81], LPH_UPT[82], LPH_UPT[83], LPH_UPT[84], LPH_UPT[85], LPH_UPT[86], LPH_UPT[87], LPH_UPT[88], LPH_UPT[89], LPH_UPT[90], LPH_UPT[91], LPH_UPT[92], LPH_UPT[93], LPH_UPT[94], LPH_UPT[95], LPH_UPT[96], LPH_UPT[97], LPH_UPT[98], LPH_UPT[99], LPH_UPT[100], LPH_UPT[101], LPH_UPT[102], LPH_UPT[103], LPH_UPT[104], LPH_UPT[105], LPH_UPT[106], LPH_UPT[107], LPH_UPT[108], LPH_UPT[109], LPH_UPT[110], LPH_UPT[111], LPH_UPT[112], LPH_UPT[113], LPH_UPT[114], LPH_UPT[115], LPH_UPT[116], LPH_UPT[117], LPH_UPT[118], LPH_UPT[119], LPH_UPT[120], LPH_UPT[121], LPH_UPT[122], LPH_UPT[123] return function(b)if  LPH_UP1 ~=_G._FH_GAMMA_GEN then  spilled.connection3 :Disconnect();return;end;local J=NeptuneSemiTP and NeptuneSemiTP.barInfo and NeptuneSemiTP.barInfo();if J then if not LPH_UP2 then  LPH_UP3 =true;end; LPH_UP4 ="SEMI TP";local a=math.clamp(J.progress or 0,0,1); part +=(a- part )*math.clamp(b*18,0,1);if a==0 then  part =0;end; LPH_UP5 =UDim2.new( part ,0,1,0);local T=a>=1; LPH_UP6 =T and  LPH_UP7  or  LPH_UP8 ; LPH_UP9 =T and  LPH_UP7  or  LPH_UP10 ; LPH_UP11 =T and 0.2 or 0.45; LPH_UP12 =T and  LPH_UP7  or  LPH_UP13 ; LPH_UP14 =string.format("%d%%",math.floor( part *100+0.5)); LPH_UP15 =T and  LPH_UP7  or  LPH_UP16 ; LPH_UP17 =type(J.timeLeft)=="number"and string.format("%.2fs",J.timeLeft)or""; LPH_UP18 =J.text or""; LPH_UP19 = LPH_UP20 ;return;end;local a,T= LPH_UP21 , LPH_UP22  or  LPH_UP23  or  LPH_UP24  or  LPH_UP25 ;if  LPH_UP26 ~=T then  LPH_UP27 =T;end;if not T then return;end;if a then  LPH_UP28 = LPH_UP29 =="priority"and"FAST PRI"or"FAST NEAR";T=math.clamp( LPH_UP30  or 0,0,1); part +=(T- part )*math.clamp(b*18,0,1);if T==0 then  part =0;end; LPH_UP31 =UDim2.new( part ,0,1,0);J=T>=1; LPH_UP32 =J and  LPH_UP7  or  LPH_UP8 ; LPH_UP33 =J and  LPH_UP7  or  LPH_UP34 ; LPH_UP35 =J and 0.2 or 0.45; LPH_UP36 =J and  LPH_UP7  or  LPH_UP37 ; LPH_UP38 =string.format("%d%%",math.floor( part *100+0.5)); LPH_UP39 =J and  LPH_UP7  or  LPH_UP40 ; LPH_UP41 =type( LPH_UP42 )=="number"and string.format("%.2fs", LPH_UP43 )or"";if  LPH_UP44  and not  LPH_UP45  then  LPH_UP46 = LPH_UP47  or""; LPH_UP48 = LPH_UP49 ;else  LPH_UP50 ="Searching..."; LPH_UP51 = LPH_UP52 ;end;return;end;if  LPH_UP53 ("Stealing")==true then if( LPH_UP54  or 0)<=tick()then  part =0; LPH_UP55 =UDim2.new(0,0,1,0); LPH_UP56 ="0%"; LPH_UP57 ="Searching..."; LPH_UP58 = LPH_UP59 ; LPH_UP60 ="";return;end;end;if  LPH_UP61  then  LPH_UP62 ="NEAREST";elseif  LPH_UP63  then  LPH_UP64 ="PRIORITY";else  LPH_UP65 ="FAST";end;a= LPH_UP66  or 0;if a<=tick()then T=math.clamp( LPH_UP67  or 0,0,1); part +=(T- part )*math.clamp(b*14,0,1);end; str9 +=b;J= str9 ;if J<(isMobile and 0.06666666666666667 or 0.03333333333333333)then return;end; str9 =0;J= LPH_UP68  and  LPH_UP69 ()or 0;if J>0 then  LPH_UP70 =UDim2.new(math.clamp( LPH_UP71  or 0,0,1),0,1,0); LPH_UP72 ="Ragdoll recovery"; LPH_UP73 =string.format("%.2fs",J); LPH_UP74 =string.format("%d%%",math.floor(( LPH_UP75  or 0)*100));return;end;if a>tick()then J=math.max(0,a-tick()); part =1; LPH_UP76 =UDim2.new(1,0,1,0); LPH_UP77 = LPH_UP7 ; LPH_UP78 = LPH_UP7 ; LPH_UP79 =0.15; LPH_UP80 = LPH_UP7 ; LPH_UP81 ="Stealing Now!"; LPH_UP82 = LPH_UP7 ; LPH_UP83 =string.format("%.1fs",J); LPH_UP84 = LPH_UP7 ; LPH_UP85 ="";return;end; LPH_UP86 = LPH_UP87 ; LPH_UP88 = LPH_UP89  and 0.5 or 0.1; LPH_UP90 = LPH_UP91 ;T=math.clamp( part ,0,1); LPH_UP92 =UDim2.new(T,0,1,0);if T<0.5 then b=T*2; LPH_UP93 =Color3.new( LPH_UP94 +( LPH_UP95 - LPH_UP96 )*b, LPH_UP97 +( LPH_UP98 - LPH_UP99 )*b, LPH_UP100 +( LPH_UP101 - LPH_UP102 )*b);else J=(T-0.5)*2; LPH_UP103 =Color3.new( LPH_UP104 +( LPH_UP105 - LPH_UP106 )*J, LPH_UP107 +( LPH_UP108 - LPH_UP109 )*J, LPH_UP110 +( LPH_UP111 - LPH_UP112 )*J);end; LPH_UP113 =string.format("%d%%",math.floor(T*100+0.5));if  LPH_UP114  then  LPH_UP115 = LPH_UP116  or""; LPH_UP117 = LPH_UP118 ; LPH_UP119 ="";else  LPH_UP120 ="Searching..."; LPH_UP121 = LPH_UP122 ; LPH_UP123 ="";end;end end)({
+						v44,
+						frame3.Visible,
+						frame3.Visible,
+						nearest.Text,
+						frame.Size,
+						frame.BackgroundColor3,
+						parent,
+						str6,
+						instantResetCleanup3.Color,
+						label.Accent,
+						instantResetCleanup3.Transparency,
+						walkSpeed.BackgroundColor3,
+						label.Accent,
+						neptuneResetCallback.Text,
+						label2.TextColor3,
+						label.Text,
+						label2.Text,
+						neptuneDefenseStop.Text,
+						neptuneDefenseStop.TextColor3,
+						label.Text,
+						n41.enabled,
+						fhAutoGrab.nearest,
+						fhAutoGrab.priorityGrab,
+						fhAutoGrab.fastGrab,
+						n41.enabled,
+						frame3.Visible,
+						frame3.Visible,
+						nearest.Text,
+						n41.mode,
+						n41.progress,
+						frame.Size,
+						frame.BackgroundColor3,
+						instantResetCleanup3.Color,
+						label.Accent,
+						instantResetCleanup3.Transparency,
+						walkSpeed.BackgroundColor3,
+						label.Accent,
+						neptuneResetCallback.Text,
+						label2.TextColor3,
+						label.Text,
+						label2.Text,
+						n41.timeLeft,
+						n41.timeLeft,
+						n41.hasTarget,
+						n41.holding,
+						neptuneDefenseStop.Text,
+						n41.name,
+						neptuneDefenseStop.TextColor3,
+						label.Text,
+						neptuneDefenseStop.Text,
+						neptuneDefenseStop.TextColor3,
+						label.TextMute,
+						instance.LocalPlayer.GetAttribute,
+						fhAutoGrab.waitUntil,
+						frame.Size,
+						neptuneResetCallback.Text,
+						neptuneDefenseStop.Text,
+						neptuneDefenseStop.TextColor3,
+						label.TextMute,
+						label2.Text,
+						fhAutoGrab.nearest,
+						nearest.Text,
+						fhAutoGrab.priorityGrab,
+						nearest.Text,
+						nearest.Text,
+						fhAutoGrab.waitUntil,
+						fhAutoGrab.progress,
+						fhAutoGrab.ragdollRemaining,
+						fhAutoGrab.ragdollRemaining,
+						frame.Size,
+						fhAutoGrab.progress,
+						neptuneDefenseStop.Text,
+						label2.Text,
+						neptuneResetCallback.Text,
+						fhAutoGrab.progress,
+						frame.Size,
+						frame.BackgroundColor3,
+						instantResetCleanup3.Color,
+						instantResetCleanup3.Transparency,
+						walkSpeed.BackgroundColor3,
+						neptuneDefenseStop.Text,
+						neptuneDefenseStop.TextColor3,
+						label2.Text,
+						label2.TextColor3,
+						neptuneResetCallback.Text,
+						instantResetCleanup3.Color,
+						label.Accent,
+						instantResetCleanup3.Transparency,
+						false,
+						walkSpeed.BackgroundColor3,
+						label.Accent,
+						frame.Size,
+						frame.BackgroundColor3,
+						color.R,
+						str6.R,
+						color.R,
+						color.G,
+						str6.G,
+						color.G,
+						color.B,
+						str6.B,
+						color.B,
+						frame.BackgroundColor3,
+						str6.R,
+						parent.R,
+						str6.R,
+						str6.G,
+						parent.G,
+						str6.G,
+						str6.B,
+						parent.B,
+						str6.B,
+						neptuneResetCallback.Text,
+						fhAutoGrab.hasTarget,
+						neptuneDefenseStop.Text,
+						fhAutoGrab.targetName,
+						neptuneDefenseStop.TextColor3,
+						label.Text,
+						label2.Text,
+						neptuneDefenseStop.Text,
+						neptuneDefenseStop.TextColor3,
+						label.TextMute,
+						label2.Text,
+					})
+
+					spilled.connection3 = spilled3.connect12(spilled3.heartbeat5, spilled3.v51)
+
+					if _G.__AntiRagdollToggleCleanup then
+						pcall(_G.__AntiRagdollToggleCleanup)
+					end
+
+					fn24()
+
+					instantResetCleanup2()
+					;(function()local b=getgenv and getgenv()or _G;if b.NeptuneStretchStop then pcall(b.NeptuneStretchStop);end;local J=game:GetService("RunService");J:UnbindFromRenderStep("FH_Stretch");J:UnbindFromRenderStep("FH_StretchClean");local a,D,h,u,G,p,W,k={enabled=false};local function B(S)if not p then return false;end;local H=type(isreadonly)=="function"and isreadonly(p)or table.isfrozen and table.isfrozen(p);local O=H or false;local H,d=if O then if type(setreadonly)=="function"then pcall(setreadonly,p,false)else false else false,pcall(function()p.BuildComputeParams=S;end);if H then pcall(setreadonly,p,true);end;return d;end;local S=CFrame.new(0,0,0,1,0,0,0,0.7,0,0,0,1);local function H(O)return CFrame.lookAt(O.Position,O.Position+O.LookVector.Unit,O.UpVector.Unit);end;local function O()local d=workspace.CurrentCamera;if d==D then if u then if d.CFrame==u then d.CFrame=h;end;end;end;u=nil;end;local function d()O();J:UnbindFromRenderStep("FH_StretchClean");J:UnbindFromRenderStep("FH_Stretch");if D then if G then D.FieldOfView=G;end;end;if p then if p.BuildComputeParams==k then B(W);end;end;p,W,k=nil,nil,nil;a.enabled=false;end;b.NeptuneStretchStop=d;a.set=function(w)w=w==true;if w==a.enabled then return;end;if not w then d();return;end;a.enabled=true;local d=game:GetService("ReplicatedStorage"):FindFirstChild("Shared");d=d and(d:FindFirstChild("FlashShared"));if d then local w,result=pcall(require,d);if w then if type(result)=="table"then if type(result.BuildComputeParams)=="function"then p=result;W=result.BuildComputeParams;function k(d,w,...)w=if typeof(w)=="CFrame"then H(w)else w;local W2=W;return W2(d,w,...);end;if not(B(k))then p,W,k=nil,nil,nil;end;end;end;end;end;J:BindToRenderStep("FH_StretchClean",Enum.RenderPriority.Camera.Value-2,O);J:BindToRenderStep("FH_Stretch",Enum.RenderPriority.Last.Value-2,function()if a.enabled then if _G.AVI_INSTA_RESET_IN_PROGRESS then return;end;else return;end;local J=workspace.CurrentCamera;if not J then return;end;if J~=D then D=J;G=J.FieldOfView;end;local D=game:GetService("Players").LocalPlayer.Character;if k then elseif D then if D:FindFirstChild("Flash Teleport")then return;end;end;h=H(J.CFrame);u=h*S;J.CFrame=u;J.FieldOfView=100;end);end;b.NeptuneStretchSet=a.set;b.NeptuneStretchState=function()return a.enabled;end;return a;end)()
+					n40 = n44 + 148690302
+
+					instantResetCleanup2()
+					;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5) return function()local a={enabled=false};local D=game:GetService("Lighting");local h=game:GetService("Players");local u,G,p=game:GetService("RunService"),setmetatable,{__mode="k"};local W,k,B=G({},p),setmetatable,{__mode="k"};local G,p,S=k({},B),0;local k={ParticleEmitter=true,Trail=true,Beam=true,Fire=true,Smoke=true,Sparkles=true,PointLight=true,SpotLight=true,SurfaceLight=true};local function B(H,O,d)local w,result=pcall(function()return H[O];end);if w then if result==d then return;end;else return;end;w=W[H];if w then else w={};W[H]=w;end;local V=w[O];if V then else V={original=result};w[O]=V;end;if pcall(function()H[O]=d;end)then V.applied=d;end;end;local function H(O,d)local w=W[O];local w2=w and w[d];if not w2 then return;end;pcall(function()if O[d]==w2.applied then O[d]=w2.original;end;end);w[d]=nil;end;local function O()for d,w in pairs(W)do for k2 in pairs(w)do H(d,k2);end;end;table.clear(W);end;local function W(H)local d=H;while d and d~=workspace do if d:IsA("Model")then if h:GetPlayerFromCharacter(d)then return true;end;H=h:FindFirstChild(d.Name);if H then if H:IsA("Player")then return true;end;end;end;d=d.Parent;end;return false;end;local function h(H)if G[H]then return;end;for d,d in ipairs(H:GetPlayingAnimationTracks())do pcall(function()d:Stop(0);end);end;G[H]=H.AnimationPlayed:Connect(function(H)if a.enabled then pcall(function()H:Stop(0);end);end;end);end;local function H()for d,d in pairs(G)do pcall(function()d:Disconnect();end);end;table.clear(G);end;local function G(d)if a.enabled then if not(d.Parent)then return;end;else return;end;if d:FindFirstAncestorWhichIsA("LayerCollector")then return;end;local w=d.ClassName;if k[w]then B(d,"Enabled",false);return;end;if w=="Decal"then B(d,"Transparency",1);return;elseif w=="Texture"then B(d,"Transparency",1);return;end;w=W(d);if d:IsA("Animator")then if not w then h(d);end;return;end;if w then return;end;if d:IsA("MeshPart")then B(d,"TextureID","");end;if d:IsA("BasePart")then B(d,"Material",Enum.Material.SmoothPlastic);B(d,"Reflectance",0);B(d,"CastShadow",false);end;end;local function h()B(D,"GlobalShadows",false);B(D,"EnvironmentDiffuseScale",0);B(D,"EnvironmentSpecularScale",0);B(D,"FogEnd",1000000000);for W,W in ipairs(D:GetChildren())do if W:IsA("PostEffect")then B(W,"Enabled",false);elseif W:IsA("Atmosphere")then B(W,"Density",0);B(W,"Haze",0);B(W,"Glare",0);end;end;local D=workspace:FindFirstChildOfClass("Terrain");if D then B(D,"Decoration",false);B(D,"WaterWaveSize",0);B(D,"WaterWaveSpeed",0);B(D,"WaterReflectance",0);end;local D,W=pcall(function()return settings().Rendering.QualityLevel;end);if D then S=W;end;pcall(function()settings().Rendering.QualityLevel=Enum.QualityLevel.Level01;end);end;a.set=function(D)D=D==true;if a.enabled==D then return;end;p+=1;a.enabled=D;if not D then H();O();if S then pcall(function()settings().Rendering.QualityLevel=S;end);S=nil;end;return;end;pcall(function()if _G.NeptuneUnlockFps then _G.NeptuneUnlockFps();elseif type(setfpscap)=="function"then setfpscap(999);end;end);h();local D=p;task.spawn(function()local h,W,k= LPH_UP1 (workspace),os.clock,ipairs;local b=W();for W,W in k(h)do if  LPH_UP2  then if a.enabled then if D~=p then return;end;else return;end;else return;end;G(W);if os.clock()-b>0.002 then u.Heartbeat:Wait();b=os.clock();else end;end;end);end; LPH_UP3 (workspace.DescendantAdded,G); LPH_UP4 [# LPH_UP5 +1]=function()p+=1;a.enabled=false;H();O();end;return a;end end)(fn3, v.alive, v.connect, v.cleanups, v.cleanups)()
+
+					instantResetCleanup2()
+					;(function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5) return function()local J,a={enabled=false},"Trading Plaza Isnt Available In Your Current Region, Please try again later";local D,h,u,G,p,W,k,B=Color3.fromRGB(255,0,0),{},{},{},{},{},setmetatable,{__mode="k"};local S=k({},B);local function k()local B=W;for H,H in ipairs(B)do pcall(function()H:Disconnect();end);end;W={};end;local function B(H)if not(J.enabled)then return;end;if H:IsA("TextLabel")then if h[H]==nil then local O=h;O[H]=H.Text;O=u;O[H]=H.TextColor3;end;S[H]=true;pcall(function()H.Text=a;H.TextColor3=D;end);S[H]=nil;local O=W;O[#O+1]= LPH_UP1 (H:GetPropertyChangedSignal("Text"),function()if J.enabled then if not(S[H])then if H.Text~=a then S[H]=true;pcall(function()H.Text=a;H.TextColor3=D;end);S[H]=nil;end;end;end;end);elseif H:IsA("UIGradient")then if G[H]==nil then local a=G;a[H]=H.Enabled;end;pcall(function()H.Enabled=false;end);local a=W;a[#a+1]= LPH_UP2 (H:GetPropertyChangedSignal("Enabled"),function()if J.enabled then if H.Enabled then H.Enabled=false;end;end;end);elseif H:IsA("ProximityPrompt")then if p[H]==nil then local a=p;a[H]=H.Enabled;end;pcall(function()H.Enabled=false;end);local a=W;a[#a+1]= LPH_UP3 (H:GetPropertyChangedSignal("Enabled"),function()if J.enabled then if H.Enabled then H.Enabled=false;end;end;end);end;end;local function a(D)for S,S in ipairs(_deepChildren(D))do B(S);end;local S=W;S[#S+1]= LPH_UP4 (D.DescendantAdded,function(D)if J.enabled then task.defer(B,D);end;end);end;J.set=function(D)J.enabled=D;if D then local D=workspace:FindFirstChild("TradePlazaPortal");if D then a(D);else local D=W;D[#D+1]= LPH_UP5 (workspace.ChildAdded,function(b)if J.enabled then if b.Name=="TradePlazaPortal"then task.defer(a,b);end;end;end);end;else k();local b=h;for a,D in pairs(b)do if a.Parent then pcall(function()a.Text=D;end);end;end;b=u;for a,D in pairs(b)do if a.Parent then pcall(function()a.TextColor3=D;end);end;end;b=p;for a,D in pairs(b)do if a.Parent then pcall(function()a.Enabled=D;end);end;end;b=G;for a,D in pairs(b)do if a.Parent then pcall(function()a.Enabled=D;end);end;end;h,u,G,p={},{},{},{};end;end;return J;end end)(v.connect, v.connect, v.connect, v.connect, v.connect)()
+
+					_G._FH_AntiBodySwap = (function(LPH_UP1)
+						return function()
+							local J = game:GetService("Players")
+							local D, h, u = game:GetService("RunService"), J.LocalPlayer, {enabled = false}
+
+							u.set = function(G)
+								u.enabled = (G and true) or false
+							end
+
+							local G, p, W, k = {}, 0, 1.2, 12
+
+							local function B()
+								local S = h.Character
+								if not S then
+									return
+								end
+								local H = S:FindFirstChildOfClass("Humanoid")
+								if not H then
+									return
+								end
+								local O = h:FindFirstChild("Backpack")
+								local d = (O and O:FindFirstChild("Body Swap Potion")) or S:FindFirstChild("Body Swap Potion")
+								if not d then
+									return
+								end
+
+								pcall(function()
+									H:UnequipTools()
+								end)
+
+								task.wait(0.05)
+
+								pcall(function()
+									d.Parent = S
+								end)
+
+								pcall(function()
+									H:EquipTool(d)
+								end)
+
+								task.wait(0.08)
+
+								pcall(function()
+									d:Activate()
+
+									if getconnections then
+										for S, S in ipairs(getconnections(d.Activated) or {}) do
+											pcall(function()
+												S:Fire()
+											end)
+										end
+
+										for S, S in ipairs(getconnections(d.MouseButton1Click) or {}) do
+											pcall(function()
+												S:Fire()
+											end)
+										end
+									end
+
+									d.Activated:Fire()
+								end)
+							end
+
+							local function S()
+								if not (u.enabled) then
+									return
+								end
+								local H = tick()
+								if (H - p) < W then
+									return
+								end
+								local W = h.Character
+								local O = W and (W:FindFirstChild("HumanoidRootPart"))
+								if not O then
+									return
+								end
+								local d, w, v52 = O.Position, ipairs, table.pack(J:GetPlayers())
+
+								for J, V in w((function(J)
+									return unpack(J, 1, J.n)
+								end)(v52)) do
+									if V == h then
+										continue
+									end
+									J = V.Character
+									if not J then
+										G[V] = nil
+										continue
+									end
+									W = J:FindFirstChild("HumanoidRootPart")
+									if not W then
+										G[V] = nil
+										continue
+									end
+									O = J:FindFirstChildOfClass("Tool")
+
+									if O then
+										if not (O.Name:lower():find("body swap")) then
+											G[V] = W.Position
+											continue
+										end
+									else
+										G[V] = W.Position
+										continue
+									end
+
+									local b, J, O = W.Position, G[V], G[h]
+
+									if J then
+										if O then
+											local W, w, n, Y = (d - O).Magnitude ^ 2, (b - J).Magnitude ^ 2, k ^ 2, 81
+
+											if W > n then
+												if w > n then
+													if ((d - J).Magnitude ^ 2) < Y then
+														if ((b - O).Magnitude ^ 2) < Y then
+															p = H
+															task.spawn(B)
+															break
+														end
+													end
+												end
+											end
+										end
+									end
+
+									G[V] = b
+								end
+
+								G[h] = d
+							end
+
+							LPH_UP1(D.Heartbeat, S)
+							return u
+						end
+					end)(v.connect)()
+
+					n39 = spilled3.n45 * num
+					spilled3.label3 = instantResetCleanup(reToolsCooldown.scroll, "Going over speed 185 can cause lag backs.", 9, Color3.new(1, 0.82352942228317261, 0.15686275064945221), Enum.Font.GothamBold, Enum.TextXAlignment.Center)
+					spilled3.label3.Size = UDim2.new(1, -8, 0, 22)
+					spilled3.label3.TextWrapped = true
+					spilled3.num5 = tonumber(v43.get("slider:Carpet Speed Value", 175))
+					local visible
+
+					if spilled3.num5 then
+						visible = spilled3.num5 > 185
+					else
+						visible = false
+					end
+
+					spilled3.label3.Visible = visible
+					instantResetCleanup2()
+					frame2 = Instance.new("Frame")
+					frame2.Size = UDim2.new(1, -12, 0, 30)
+					frame2.BackgroundTransparency = 1
+					fn29 = typeof(reToolsCooldown.scroll)
+					fn30 = num + 3699485 == 67420853
+
+					if fn30 then
+						if fn29 == "Instance" then
+							frame2.Parent = reToolsCooldown.scroll
+						end
+
+						frame2.ZIndex = 51
+						spilled3.label4 = instantResetCleanup(frame2, "Custom Speed (10-200)", 10, label.TextDim, Enum.Font.Gotham)
+						spilled3.label4.Size = UDim2.new(0.5, -6, 1, 0)
+						spilled3.label4.Position = UDim2.new(0, 8, 0, 0)
+						spilled3.label4.TextXAlignment = Enum.TextXAlignment.Left
+						spilled3.label4.ZIndex = 52
+						spilled3.textBox = Instance.new("TextBox")
+						spilled3.textBox.Size = UDim2.new(0.5, -14, 0, 22)
+						spilled3.textBox.Position = UDim2.new(0.5, 6, 0.5, -11)
+						spilled3.textBox.BackgroundColor3 = label.Side
+						spilled3.textBox.TextColor3 = label.Text
+						spilled3.textBox.PlaceholderText = "e.g. 75"
+						spilled3.textBox.PlaceholderColor3 = label.TextMute
+						spilled3.textBox.Text = ""
+						spilled3.textBox.Font = Enum.Font.Gotham
+						spilled3.textBox.TextSize = 10
+						spilled3.textBox.BorderSizePixel = 0
+						spilled3.textBox.ClearTextOnFocus = false
+						spilled3.textBox.ZIndex = 53
+						spilled3.textBox.Parent = frame2
+						fn28(spilled3.textBox, 6)
+						instantResetCleanup2(spilled3.textBox, label.Line, 1, 0.4)
+
+						spilled3.v52 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4)
+							return function()
+								local b = LPH_UP1("[^%-%d%.]", "")
+								if tonumber(b) == nil then
+									LPH_UP2 = ""
+									return
+								end
+								local D = math.clamp(math.floor((tonumber(b) + 0.05) * 10) / 10, 10, 200)
+								LPH_UP3 = tostring(D)
+								LPH_UP4(D)
+							end
+						end)(spilled3.textBox.Text.gsub, spilled3.textBox.Text, spilled3.textBox.Text, v46.setSpeed)
+
+						spilled3.connect13 = v.connect
+						spilled3.focusLost = spilled3.textBox.FocusLost
+						spilled3.v53 = (function(LPH_UP1, LPH_UP2) return function(b)if  LPH_UP1 ==""then return;end; LPH_UP2 ();end end)(spilled3.textBox.Text, spilled3.v52)
+						spilled3.connect13(spilled3.focusLost, spilled3.v53)
+						spilled3.connect14 = v.connect
+						spilled3.inputChanged = spilled3.textBox.InputChanged
+
+						spilled3.v54 = (function(LPH_UP1, LPH_UP2, LPH_UP3)
+							return function(b)
+								if b.UserInputType == Enum.UserInputType.MouseButton1 then
+									return
+								elseif b.UserInputType == Enum.UserInputType.MouseButton2 then
+									return
+								end
+
+								b = LPH_UP1("[^%-%d%.]", "")
+
+								if b ~= LPH_UP2 then
+									LPH_UP3 = b
+								end
+							end
+						end)(spilled3.textBox.Text.gsub, spilled3.textBox.Text, spilled3.textBox.Text)
+
+						spilled3.connect14(spilled3.inputChanged, spilled3.v54)
+						
+						instantResetCleanup2()
+
+						if not AntiGummyBear and not instantResetCleanup3 and _G._M then
+							error("devirt: symbolic value stored into the instruction arrays (at 42:2042)")
+						end
+
+						do
+							spilled3.spawn3 = task.spawn
+							spilled3.callback3 = (function(LPH_UP1) return function()task.wait(0.5);pcall(function() LPH_UP1 (true);end);end end)(fhRegAntiDie.set)
+							spilled3.spawn3(spilled3.callback3)
+						end
+						;(function(LPH_UPT) local LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7, LPH_UP8, LPH_UP9, LPH_UP10, LPH_UP11, LPH_UP12, LPH_UP13, LPH_UP14, LPH_UP15, LPH_UP16, LPH_UP17, LPH_UP18, LPH_UP19, LPH_UP20, LPH_UP21, LPH_UP22, LPH_UP23, LPH_UP24, LPH_UP25, LPH_UP26, LPH_UP27, LPH_UP28, LPH_UP29, LPH_UP30, LPH_UP31, LPH_UP32, LPH_UP33, LPH_UP34, LPH_UP35, LPH_UP36, LPH_UP37, LPH_UP38, LPH_UP39, LPH_UP40, LPH_UP41, LPH_UP42, LPH_UP43, LPH_UP44, LPH_UP45, LPH_UP46, LPH_UP47, LPH_UP48, LPH_UP49, LPH_UP50, LPH_UP51, LPH_UP52 = LPH_UPT[1], LPH_UPT[2], LPH_UPT[3], LPH_UPT[4], LPH_UPT[5], LPH_UPT[6], LPH_UPT[7], LPH_UPT[8], LPH_UPT[9], LPH_UPT[10], LPH_UPT[11], LPH_UPT[12], LPH_UPT[13], LPH_UPT[14], LPH_UPT[15], LPH_UPT[16], LPH_UPT[17], LPH_UPT[18], LPH_UPT[19], LPH_UPT[20], LPH_UPT[21], LPH_UPT[22], LPH_UPT[23], LPH_UPT[24], LPH_UPT[25], LPH_UPT[26], LPH_UPT[27], LPH_UPT[28], LPH_UPT[29], LPH_UPT[30], LPH_UPT[31], LPH_UPT[32], LPH_UPT[33], LPH_UPT[34], LPH_UPT[35], LPH_UPT[36], LPH_UPT[37], LPH_UPT[38], LPH_UPT[39], LPH_UPT[40], LPH_UPT[41], LPH_UPT[42], LPH_UPT[43], LPH_UPT[44], LPH_UPT[45], LPH_UPT[46], LPH_UPT[47], LPH_UPT[48], LPH_UPT[49], LPH_UPT[50], LPH_UPT[51], LPH_UPT[52] return function(u)local G=game:GetService("Players");local p=game:GetService("UserInputService");local W=game:GetService("TweenService");local k,B=Color3.fromRGB,{};B.bg=k(25,25,25);B.hdr=k(7,8,11);B.row=k(23,26,36);B.soft=k(17,19,27);B.hover=k(33,37,50);B.text=k(210,225,255);B.title=k(230,235,255);B.mute=k(140,140,160);B.slate=k(57,64,89);B.sel=k(153,153,153);B.white=k(255,255,255);B.btn=k(11,13,18);B.close=k(14,16,22);B.track=k(25,32,70);B.fill=k(40,45,62);local S=ColorSequence.new({ColorSequenceKeypoint.new(0,B.slate),ColorSequenceKeypoint.new(1,B.white)});local H=Font.new("rbxasset://fonts/families/GothamSSm.json",Enum.FontWeight.Bold,Enum.FontStyle.Normal);local O,d=Font.new("rbxasset://fonts/families/GothamSSm.json",Enum.FontWeight.Heavy,Enum.FontStyle.Normal),Enum.UserInputType.MouseButton1;local w=Enum.UserInputType.Touch;local mouseMovement,V=Enum.UserInputType.MouseMovement,{preset="Neptune",rows={},sliders={},open=true,syncing=false,order=0};local function Y(I,e,T)local L=Instance.new(I);if e then for I,_ in pairs(e)do L[I]=_;end;end;if T then L.Parent=T;end;return L;end;local function I(e,T)return Y("UICorner",{CornerRadius=T},e);end;local function e(T,L)local _=Y("UIStroke",{Color=B.white,ApplyStrokeMode=Enum.ApplyStrokeMode.Border},T);Y("UIGradient",{Color=S,Rotation=L or 205.421},_);return _;end;local function S()V.order=V.order+1;return V.order;end;local T,L=ipairs,{"NeptuneFunHub","NeptuneFunHub_Actions","NeptuneFunHub_Banner","NeptuneFunHub_Panels"};for _,l in T(L)do _= LPH_UP1 :FindFirstChild(l);if _ then _:Destroy();end;end;local function _(l,X,i)local x,n,R;l.Active=true;l.InputBegan:Connect(function(m)if m.UserInputType~=d then if m.UserInputType~=w then return;end;end;local o,z;o,z,x=m.Position,X.Position,true;n,R=o,z;m.Changed:Connect(function()if m.UserInputState==Enum.UserInputState.End then x=false;if i then local m=X.Position; LPH_UP2 (i,{m.X.Scale,m.X.Offset,m.Y.Scale,m.Y.Offset});end;end;end);end); LPH_UP3 (p.InputChanged,function(m)local o=x and(m.UserInputType==mouseMovement or m.UserInputType==w);if o then local x=m.Position-n;X.Position=UDim2.new(R.X.Scale,R.X.Offset+x.X,R.Y.Scale,R.Y.Offset+x.Y);end;end);if i then l= LPH_UP4 (i,nil);if type(l)=="table"then if#l==4 then X.Position=UDim2.new(l[1],l[2],l[3],l[4]);end;end;end;end;local l={};local function X(i)local x= LPH_UP5 ("funhub:key:"..i,"");return type(x)=="string"and x~=""and x or nil;end;local function i(x,n,R)local m=X(n);x.RichText=true;if R then x.Text=n.." <font color=\"rgb(140,140,160)\">("..R..")</font>";elseif m then x.Text=n.." <font color=\"rgb(140,140,160)\">("..m..")</font>";else x.Text=n;end;end;local function x(n,R,m,o)l[m]=o;i(R,m);local function o()i(R,m,"...");local z;local function c(y)if y.UserInputType~=Enum.UserInputType.Keyboard then return;end;z:Disconnect(); LPH_UP6 ("funhub:key:"..m,y.KeyCode==Enum.KeyCode.Backspace and""or y.KeyCode.Name);i(R,m);end;z=p.InputBegan:Connect(c);end;n.MouseButton2Click:Connect(o);end;local n=Y("ScreenGui",{Name="NeptuneFunHub",ResetOnSpawn=false,IgnoreGuiInset=false,DisplayOrder=1000,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,Enabled=false}, LPH_UP1 );T=Y("Frame",{Size=UDim2.new(0,350,0,400),Position=UDim2.new(0.5,0,0.5,0),AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=B.bg,BackgroundTransparency=0.3,BorderSizePixel=0},n);I(T,UDim.new(0,14));e(T);local R=Y("UIScale",{Scale=1},T);L=Y("Frame",{Size=UDim2.new(1,0,0,42),BackgroundTransparency=1},T);Y("TextLabel",{Size=UDim2.new(1,-20,1,0),Position=UDim2.new(0,10,0,0),BackgroundTransparency=1,Text="FUNHUB V5.3",TextColor3=B.title,TextSize=18,FontFace=O,TextXAlignment=Enum.TextXAlignment.Left},L);O=Y("Frame",{Size=UDim2.new(0,56,0,22),Position=UDim2.new(1,-10,0.5,0),AnchorPoint=Vector2.new(1,0.5),BackgroundTransparency=1},L);Y("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,6)},O);local m,o=ipairs,{B.slate,B.white};for z,c in m(o)do z=Y("Frame",{Size=UDim2.new(0,22,0,22),BackgroundColor3=c,BorderSizePixel=0},O);I(z,UDim.new(1,0));e(z);end;_(L,T,"funhub:winpos");local z=Y("Frame",{Size=UDim2.new(1,-24,0,36),Position=UDim2.new(0,12,0,48),BackgroundTransparency=1},T);Y("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,Padding=UDim.new(0,7),SortOrder=Enum.SortOrder.LayoutOrder},z);local c,y,C=Y("Frame",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1},T),{},{};local function f(s)for Q,j in ipairs(C)do j.Visible=Q==s;end;for Q,j in ipairs(y)do j.BackgroundColor3=Q==s and B.sel or B.row;end; LPH_UP7 ("funhub:tab",s);end;local function s(Q)local j=#y+1;local P=Y("TextButton",{Size=UDim2.new(0,59,1,0),BackgroundColor3=B.row,BorderSizePixel=0,Text=Q,TextColor3=B.text,TextSize=14,FontFace=H,AutoButtonColor=false,LayoutOrder=j},z);I(P,UDim.new(0,12));Q=Y("ScrollingFrame",{Size=UDim2.new(1,-24,1,-96),Position=UDim2.new(0,12,0,84),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=4,ScrollBarImageTransparency=0.2,ScrollBarImageColor3=B.mute,Visible=false},c);Y("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder},Q);y[j]=P;C[j]=Q;local function z()f(j);end;P.MouseButton1Click:Connect(z);return Q;end;local function z(c,C)local Q=Y("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,LayoutOrder=S()},c);Y("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder,Padding=UDim.new(0,2)},Q);c=Y("TextLabel",{Size=UDim2.new(1,-12,0,22),BackgroundTransparency=1,Text=C,TextColor3=B.white,TextSize=15,FontFace=H,TextXAlignment=Enum.TextXAlignment.Left,LayoutOrder=0},Q);Y("UIPadding",{PaddingTop=UDim.new(0,6),PaddingLeft=UDim.new(0,6)},c);C=Y("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,LayoutOrder=1},Q);c=Y("Frame",{Size=UDim2.new(1,-4,0,0),Position=UDim2.new(0,2,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=B.bg,BackgroundTransparency=0.35,BorderSizePixel=0},C);I(c,UDim.new(0,10));e(c);Y("UIPadding",{PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,6),PaddingLeft=UDim.new(0,-2)},c);C=Y("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1},c);Y("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder,Padding=UDim.new(0,4)},C);return C;end;local c=TweenInfo.new(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out);local function C(Q)local j=Q and 0.4 or 0.3;return Color3.new(B.slate.R*j,B.slate.G*j,B.slate.B*j);end;local function Q(j,P,A)local E=Y("Frame",{Size=UDim2.new(1,0,0,26),BackgroundTransparency=1,LayoutOrder=S()},j);Y("UIPadding",{PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,6)},E);j=Y("Frame",{Size=UDim2.new(1,-8,1,0),BackgroundColor3=k(15,20,40),BackgroundTransparency=1,BorderSizePixel=0},E);I(j,UDim.new(0,10));local E,Z=Y("TextLabel",{Size=UDim2.new(1,-70,1,0),Position=UDim2.new(0,14,0,0),BackgroundTransparency=1,Text=P,TextColor3=B.text,TextSize=16,FontFace=H,TextXAlignment=Enum.TextXAlignment.Left,RichText=true},j),Y("Frame",{Size=UDim2.new(0,42,0,22),Position=UDim2.new(1,-56,0.5,-11),BackgroundColor3=C(false),BorderSizePixel=0},j);I(Z,UDim.new(1,0));local N=Y("Frame",{Size=UDim2.new(0,18,0,18),Position=UDim2.new(0,2,0.5,-9),BackgroundColor3=B.text,BorderSizePixel=0},Z);I(N,UDim.new(1,0));local r,U=Y("TextButton",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Text="",AutoButtonColor=false},j),{on=nil};U.paint=function()local j=false;if A.get then local q,K=pcall(A.get);j=q and K==true;else end;if j==U.on then return;end;local q=U.on==nil;U.on=j;local K,t=C(j),j and UDim2.new(1,-20,0.5,-9)or UDim2.new(0,2,0.5,-9);if q then Z.BackgroundColor3=K;N.Position=t;else W:Create(Z,c,{BackgroundColor3=K}):Play();W:Create(N,c,{Position=t}):Play();end;end;local function j()pcall(A.fire);task.delay(0.05,U.paint);task.delay(0.35,U.paint);end;r.MouseButton1Click:Connect(j);x(r,E,P,j);V.rows[#V.rows+1]=U;U.paint();return U;end;local function j(P,A,E,Z,N,r)local U=Y("Frame",{Size=UDim2.new(1,0,0,46),BackgroundTransparency=1,LayoutOrder=S()},P);Y("UIPadding",{PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,6)},U);P=Y("Frame",{Size=UDim2.new(1,-8,1,0),BackgroundTransparency=1},U);Y("TextLabel",{Size=UDim2.new(1,-14,0,18),Position=UDim2.new(0,14,0,0),BackgroundTransparency=1,Text=A,TextColor3=B.text,TextSize=16,FontFace=H,TextXAlignment=Enum.TextXAlignment.Left},P);local A=Y("TextLabel",{Size=UDim2.new(0,40,0,18),Position=UDim2.new(1,-54,0,0),BackgroundTransparency=1,Text="",TextColor3=B.mute,TextSize=14,FontFace=H},P);local U=Y("Frame",{Size=UDim2.new(1,-28,0,6),Position=UDim2.new(0,14,1,-10),BackgroundColor3=B.track,BorderSizePixel=0},P);I(U,UDim.new(1,0));local P=Y("Frame",{Size=UDim2.new(0,0,1,0),BackgroundColor3=B.fill,BorderSizePixel=0},U);I(P,UDim.new(1,0));local q=Y("Frame",{Size=UDim2.new(0,14,0,14),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0,0,0.5,0),BackgroundColor3=B.text,BorderSizePixel=0,ZIndex=2},U);I(q,UDim.new(1,0));local K,t=Y("TextButton",{Size=UDim2.new(1,0,0,24),Position=UDim2.new(0,0,0.5,-12),BackgroundTransparency=1,Text="",ZIndex=3},U),false;local function g(bY)bY=math.clamp(math.floor((tonumber(bY)or E)+0.5),E,Z);local JY=(bY-E)/(Z-E);P.Size=UDim2.new(JY,0,1,0);q.Position=UDim2.new(JY,0,0.5,0);A.Text=tostring(bY);return bY;end;local function P(A)pcall(r,g(E+math.clamp((A-U.AbsolutePosition.X)/math.max(U.AbsoluteSize.X,1),0,1)*(Z-E)));end;K.InputBegan:Connect(function(A)if A.UserInputType==d or A.UserInputType==w then t=true;P(A.Position.X);end;end); LPH_UP8 (p.InputChanged,function(A)local E=t and(A.UserInputType==mouseMovement or A.UserInputType==w);if E then P(A.Position.X);end;end); LPH_UP9 (p.InputEnded,function(input)if input.UserInputType==d then t=false;elseif input.UserInputType==w then t=false;end;end);g(N());V.sliders[#V.sliders+1]={refresh=function()if not t then g(N());end;end};end;V.setOpen=function(d)V.open=d and true or false; LPH_UP10 ("funhub:winOpen",V.open);local d,w=TweenInfo.new,Enum.EasingStyle;local tweenInfo,P=d(0.25,w.Quad),{};P.Scale=V.open and 1 or 1.0E-7;W:Create(R,tweenInfo,P):Play();end;T=Y("TextButton",{Size=UDim2.new(0,60,0,34),Position=UDim2.new(0,15,0,120),BackgroundColor3=B.btn,BackgroundTransparency=0.1,Text="Fun",TextColor3=B.text,TextSize=18,FontFace=H,AutoButtonColor=false,BorderSizePixel=0},n);I(T,UDim.new(0,18));e(T);_(T,T,"funhub:btnpos");do local d;T.MouseButton1Down:Connect(function()d=p:GetMouseLocation();end);T.MouseButton1Click:Connect(function()local w=p:GetMouseLocation();if d then if(w-d).Magnitude>6 then return;end;end;V.setOpen(not V.open);end);end;local d={};do o={{"Rejoin",function()Actions.kick();end},{"Kick Self",function()Actions.kick();end},{"Ragdoll Self",function()Actions.ragdollSelf();end},{"Ragdoll Tech",function()_fhRunRagdollTech();end},{"Instant Reset",function() LPH_UP11 ();end}};m=36+#o*38+4;d.gui=Y("ScreenGui",{Name="NeptuneFunHub_Actions",ResetOnSpawn=false,IgnoreGuiInset=false,DisplayOrder=1001,Enabled=false}, LPH_UP1 );local w=Y("Frame",{Size=UDim2.new(0,220,0,m),AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0.5,-math.floor(m/2)),BackgroundColor3=B.bg,BackgroundTransparency=0.1,BorderSizePixel=0,Active=true},d.gui);I(w,UDim.new(0,14));e(w,196.03);O=Y("Frame",{Size=UDim2.new(1,0,0,30),BackgroundColor3=B.hdr,BorderSizePixel=0},w);I(O,UDim.new(0,14));Y("TextLabel",{Size=UDim2.new(1,-36,1,0),Position=UDim2.new(0,10,0,0),BackgroundTransparency=1,Text="Actions",TextColor3=B.white,TextSize=13,FontFace=H,TextXAlignment=Enum.TextXAlignment.Left},O);local TextButton=Y("TextButton",{Size=UDim2.new(0,22,0,22),Position=UDim2.new(1,-52,0.5,-11),BackgroundColor3=B.btn,Text="\226\128\147",TextColor3=B.white,TextSize=16,FontFace=H,AutoButtonColor=false,BorderSizePixel=0},O);I(TextButton,UDim.new(1,0));T=Y("TextButton",{Size=UDim2.new(0,22,0,22),Position=UDim2.new(1,-26,0.5,-11),BackgroundColor3=B.close,Text="\195\151",TextColor3=B.white,TextSize=16,FontFace=H,AutoButtonColor=false,BorderSizePixel=0},O);I(T,UDim.new(1,0));local R=Y("Frame",{Size=UDim2.new(1,0,1,-30),Position=UDim2.new(0,0,0,30),BackgroundTransparency=1},w);Y("UIPadding",{PaddingTop=UDim.new(0,6),PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0,6)},R);Y("UIListLayout",{Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder},R);_(O,w,"funhub:pos:Actions");local P={};for A,E in ipairs(o)do local Z=E[1];local N=E[2];local r=E[3];L=Y("Frame",{Size=UDim2.new(1,0,0,34),BackgroundTransparency=1,LayoutOrder=A},R);Y("UIPadding",{PaddingLeft=UDim.new(0,6)},L);E=Y("Frame",{Size=UDim2.new(1,-8,1,-1),BackgroundColor3=B.row,BorderSizePixel=0},L);I(E,UDim.new(0,10));local U=Y("TextLabel",{Size=UDim2.new(1,-20,1,0),Position=UDim2.new(0,10,0,0),BackgroundTransparency=1,Text=Z,TextColor3=B.text,TextSize=16,FontFace=H,RichText=true},E);A=Y("TextButton",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Text="",AutoButtonColor=false},E);local function E()if r then local r=os.clock();local q=P[Z];if if q then r-P[Z]>2 else not q then P[Z]=r;U.RichText=true;U.Text=Z.." <font color=\"rgb(255,120,120)\">(confirm?)</font>";task.delay(2,function()if P[Z]==r then P[Z]=nil;i(U,Z);end;end);return;end;P[Z]=nil;i(U,Z);end;pcall(N);end;A.MouseButton1Click:Connect(E);x(A,U,Z,E);end;local i,P=w.Size,false;TextButton.MouseButton1Click:Connect(function()P=not P;R.Visible=not P;w.Size=P and UDim2.new(0,220,0,30)or i;TextButton.Text=P and"+"or"\226\128\147";end);d.open= LPH_UP12 ("funhub:actionsOpen",false)==true;d.setOpen=function(w)d.open=w and true or false; LPH_UP13 ("funhub:actionsOpen",d.open);d.gui.Enabled=d.open and V.preset=="FunHub";end;local function w()d.setOpen(false);end;T.MouseButton1Click:Connect(w);end;local w={};do local RunService3,i,R=game:GetService("RunService"),game:GetService("Stats"),"discord.gg/neptunehub";local P=Font.new("rbxasset://fonts/families/Montserrat.json",Enum.FontWeight.Bold,Enum.FontStyle.Normal);w.gui=Y("ScreenGui",{Name="NeptuneFunHub_Banner",ResetOnSpawn=false,IgnoreGuiInset=false,DisplayOrder=999,Enabled=false}, LPH_UP1 );local A=Y("Frame",{AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0,6),Size=UDim2.new(0,330,0,84),BackgroundColor3=k(20,20,20),BackgroundTransparency=0.15,BorderSizePixel=0},w.gui);I(A,UDim.new(0,14));Y("UIStroke",{Color=B.white,Thickness=1.5,ApplyStrokeMode=Enum.ApplyStrokeMode.Border},A);local function E(Z,N,r,U,q)return Y(q or"TextLabel",{Size=UDim2.new(1,-12,0,N),Position=UDim2.new(0,6,0,Z),BackgroundTransparency=1,Text=r,RichText=true,TextColor3=B.white,TextSize=U,FontFace=P,TextXAlignment=Enum.TextXAlignment.Center,TextTruncate=Enum.TextTruncate.AtEnd},A);end;E(5,28,"FUNHUB V5.3",24);o=E(33,22,R,17,"TextButton");o.AutoButtonColor=false;local function P()pcall(function()setclipboard("https://"..R);end);end;o.MouseButton1Click:Connect(P);local R,P=E(57,20,"FPS: 0  PING: 0ms",14),0;local A=os.clock(); LPH_UP14 (RunService3.RenderStepped,function()if not(w.gui.Enabled)then return;end;P+=1;local now2=os.clock();if now2-A<0.5 then return;end;local E,Z=math.floor,P;local N=E(Z/(now2-A)+0.5);P,A=0,now2;local n46=0;pcall(function()n46=math.floor(i.Network.ServerStatsItem["Data Ping"]:GetValue()+0.5);end);R.Text=string.format("FPS: <font color=\"rgb(170,170,170)\">%d</font>  PING: <font color=\"rgb(170,170,170)\">%dms</font>",N,n46);end);end;local tbl9={list={}};tbl9.gui=Y("ScreenGui",{Name="NeptuneFunHub_Panels",ResetOnSpawn=false,IgnoreGuiInset=false,DisplayOrder=1001,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,Enabled=false}, LPH_UP1 );local a=Enum.TextXAlignment.Left;local function i(R,P,A,E,Z,N)local r={key=R};local U=Y("Frame",{Size=UDim2.new(0,A,0,60),AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,E or 0,0.5,Z or 0),BackgroundColor3=B.bg,BackgroundTransparency=0.1,BorderSizePixel=0,Active=true,Visible=false},tbl9.gui);I(U,UDim.new(0,14));e(U,N or 196.03);Z=Y("Frame",{Size=UDim2.new(1,0,0,30),BackgroundColor3=B.hdr,BorderSizePixel=0},U);I(Z,UDim.new(0,14));Y("TextLabel",{Size=UDim2.new(1,-36,1,0),Position=UDim2.new(0,10,0,0),BackgroundTransparency=1,Text=P,TextColor3=B.white,TextSize=13,FontFace=H,TextXAlignment=a},Z);local e=Y("TextButton",{Size=UDim2.new(0,22,0,22),Position=UDim2.new(1,-26,0.5,-11),BackgroundColor3=B.btn,Text="\226\128\147",TextColor3=B.white,TextSize=16,FontFace=H,AutoButtonColor=false,BorderSizePixel=0},Z);I(e,UDim.new(1,0));local P=Y("Frame",{Size=UDim2.new(1,0,0,0),Position=UDim2.new(0,0,0,30),BackgroundTransparency=1},U);Y("UIPadding",{PaddingTop=UDim.new(0,6),PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0,6)},P);local E,N=Y("UIListLayout",{Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder},P),false;r.resize=function()local q=E.AbsoluteContentSize.Y+6+8;P.Size=UDim2.new(1,0,0,q);U.Size=UDim2.new(0,A,0,N and 30 or 30+q);end;E:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(r.resize);e.MouseButton1Click:Connect(function()N=not N;P.Visible=not N;e.Text=N and"+"or"\226\128\147";r.resize();end);_(Z,U,"funhub:pos:"..R);r.frame=U;r.content=P;r.open= LPH_UP15 ("funhub:open:"..R,false)==true;r.setOpen=function(e)r.open=e and true or false; LPH_UP16 ("funhub:open:"..R,r.open);U.Visible=r.open;task.defer(r.resize);end;U.Visible=r.open;task.defer(r.resize);tbl9.list[R]=r;return r;end;local function e(_,_,R,P,A,E,Z,N,r)if r then W:Create(_,c,{BackgroundColor3=P and Z or N}):Play();W:Create(R,c,{Position=P and A or E}):Play();else _.BackgroundColor3=P and Z or N;R.Position=P and A or E;end;end;local function W(_,R,c,P)local A=Y("Frame",{Size=UDim2.new(1,0,0,26),BackgroundTransparency=1,LayoutOrder=S()},_.content);Y("UIPadding",{PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,6)},A);_=Y("Frame",{Size=UDim2.new(1,-8,1,0),BackgroundTransparency=1},A);local A,E=Y("TextLabel",{Size=UDim2.new(1,-70,1,0),Position=UDim2.new(0,14,0,0),BackgroundTransparency=1,Text=R,TextColor3=B.text,TextSize=16,FontFace=H,TextXAlignment=a,RichText=true},_),Y("Frame",{Size=UDim2.new(0,42,0,22),Position=UDim2.new(1,-56,0.5,-11),BackgroundColor3=C(false),BorderSizePixel=0},_);I(E,UDim.new(1,0));local Z=Y("Frame",{Size=UDim2.new(0,18,0,18),Position=UDim2.new(0,2,0.5,-9),BackgroundColor3=B.text,BorderSizePixel=0},E);I(Z,UDim.new(1,0));local N,r=Y("TextButton",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Text="",AutoButtonColor=false},_),{on=nil};r.paint=function()local _,U=pcall(c);local q=_ and U==true;if q==r.on then return;end;_=r.on==nil;r.on=q;e(r,E,Z,q,UDim2.new(1,-20,0.5,-9),UDim2.new(0,2,0.5,-9),C(true),C(false),not _);end;local function _()local E,Z=pcall(c);pcall(P,not(E and Z==true));task.delay(0.05,r.paint);task.delay(0.05,function()local P,E,Z=_G._FH_ShowToast,pcall(c);if P then pcall(P,R:gsub("<[^>]->",""),E and Z==true);end;end);end;N.MouseButton1Click:Connect(_);x(N,A,R,_);V.rows[#V.rows+1]=r;r.paint();end;local function _(R,c,P,A)local E=Y("Frame",{Size=UDim2.new(1,0,0,24),BackgroundTransparency=1,LayoutOrder=S()},R.content);R=Y("Frame",{Size=UDim2.new(1,-8,1,0),BackgroundTransparency=1},E);local E,Z=Y("TextLabel",{Size=UDim2.new(1,-70,1,0),Position=UDim2.new(0,14,0,0),BackgroundTransparency=1,Text=c,TextColor3=B.text,TextSize=14,Font=Enum.Font.GothamBold,TextXAlignment=a,RichText=true},R),Y("Frame",{Size=UDim2.new(0,38,0,20),Position=UDim2.new(1,-52,0.5,-10),BackgroundColor3=B.row,BorderSizePixel=0},R);I(Z,UDim.new(1,0));local N=Y("Frame",{Size=UDim2.new(0,16,0,16),Position=UDim2.new(0,2,0.5,-8),BackgroundColor3=B.text,BorderSizePixel=0},Z);I(N,UDim.new(1,0));local r,U=Y("TextButton",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Text="",AutoButtonColor=false},R),{on=nil};U.paint=function()local R,q=pcall(P);local K=R and q==true;if K==U.on then return;end;U.on=K;e(U,Z,N,K,UDim2.new(1,-18,0.5,-8),UDim2.new(0,2,0.5,-8),k(0,0,0),B.row,false);end;local function R()local Z,N=pcall(P);pcall(A,not(Z and N==true));task.delay(0.05,U.paint);task.delay(0.05,function()local A,Z,N=_G._FH_ShowToast,pcall(P);if A then pcall(A,c:gsub("<[^>]->",""),Z and N==true);end;end);end;r.MouseButton1Click:Connect(R);x(r,E,c,R);V.rows[#V.rows+1]=U;U.paint();end;local function R(c,P,A,E,Z,N)local r=Y("Frame",{Size=UDim2.new(1,0,0,24),BackgroundTransparency=1,LayoutOrder=S()},c.content);Y("UIPadding",{PaddingLeft=UDim.new(0,6)},r);c=Y("Frame",{Size=UDim2.new(1,-8,1,-1),BackgroundTransparency=1},r);Y("TextLabel",{Size=UDim2.new(0.35,0,1,0),Position=UDim2.new(0,10,0,0),BackgroundTransparency=1,Text=P,TextColor3=B.text,TextSize=16,FontFace=H,TextXAlignment=a},c);local P=Y("TextBox",{Size=UDim2.new(0.3,-10,0.7,0),Position=UDim2.new(0.7,6,0.15,0),BackgroundColor3=k(9,10,13),Text="",TextColor3=B.text,TextSize=16,FontFace=H,ClearTextOnFocus=false,BorderSizePixel=0},c);I(P,UDim.new(0,6));local function c()local r,U=pcall(A);P.Text=tostring(r and U or"");end;local function A()local r=tonumber(P.Text);if r then pcall(E,math.clamp(r,Z,N));end;c();end;P.FocusLost:Connect(A);c();V.sliders[#V.sliders+1]={refresh=function()if not(P:IsFocused())then c();end;end};end;local function c(P,A,E)local Z=Y("Frame",{Size=UDim2.new(1,0,0,34),BackgroundTransparency=1,LayoutOrder=S()},P.content);Y("UIPadding",{PaddingLeft=UDim.new(0,6)},Z);local N=Y("Frame",{Size=UDim2.new(1,-8,1,-1),BackgroundColor3=B.row,BorderSizePixel=0},Z);I(N,UDim.new(0,10));P,Z=Y("TextLabel",{Size=UDim2.new(1,-20,1,0),Position=UDim2.new(0,10,0,0),BackgroundTransparency=1,Text=A,TextColor3=B.text,TextSize=16,FontFace=H,RichText=true},N),Y("TextButton",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Text="",AutoButtonColor=false},N);local function r()task.spawn(function()pcall(E);end);local E=_G._FH_ShowToast;if E then pcall(E,A:gsub("<[^>]->",""),true,"Activated");end;N.BackgroundColor3=B.slate;task.delay(0.15,function()if N.Parent then N.BackgroundColor3=B.row;end;end);end;Z.MouseButton1Click:Connect(r);x(Z,P,A,r);end;local function x(P,A)local E=Y("Frame",{Size=UDim2.new(1,0,0,26),BackgroundTransparency=1,LayoutOrder=S()},P.content);Y("UIPadding",{PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,6)},E);P=Y("Frame",{Size=UDim2.new(1,-8,1,0),BackgroundTransparency=1},E);Y("TextLabel",{Size=UDim2.new(1,-80,1,0),Position=UDim2.new(0,14,0,0),BackgroundTransparency=1,Text=A,TextColor3=B.text,TextSize=16,FontFace=H,TextXAlignment=a},P);return Y("TextLabel",{Size=UDim2.new(0,64,1,0),Position=UDim2.new(1,-70,0,0),BackgroundTransparency=1,Text="Ready",TextColor3=B.mute,TextSize=14,FontFace=H,TextXAlignment=Enum.TextXAlignment.Right},P);end;local function P(A,E,Z)local N=Z or{};local Z,r,U=N.rowH or 26,3,5;local q=N.btn or 24;local K=N.btnText or 12;local t=Y("ScrollingFrame",{Size=UDim2.new(1,0,0,Z),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,LayoutOrder=S()},A.content);Y("UIListLayout",{Padding=UDim.new(0,r),SortOrder=Enum.SortOrder.Name},t);local A,g=Y("TextLabel",{Name="0_Empty",Size=UDim2.new(1,0,0,Z),BackgroundTransparency=1,Text="No players found",TextColor3=k(180,180,180),TextSize=11,Font=Enum.Font.Gotham},t),{};local function bY()local JY=0;for aY in pairs(g)do JY+=1;end;A.Visible=JY==0;local A=math.clamp(math.max(JY,1),1,U);t.Size=UDim2.new(1,0,0,A*Z+(A-1)*r);end;local function A(r)if r==G.LocalPlayer then return;elseif g[r]then return;end;local U=Y("Frame",{Name="P_"..string.format("%020d",r.UserId),Size=UDim2.new(1,-4,0,Z),BackgroundTransparency=1},t);Y("TextLabel",{Size=UDim2.new(0.34,0,1,0),BackgroundTransparency=1,Text=("%s (@%s)"):format(r.DisplayName,r.Name),TextColor3=k(220,220,220),TextSize=N.nameText or 11,TextTruncate=Enum.TextTruncate.AtEnd,Font=Enum.Font.Gotham,TextXAlignment=a},U);local Z=Y("Frame",{Size=UDim2.new(0.66,0,1,0),Position=UDim2.new(0.34,0,0,0),BackgroundTransparency=1},U);Y("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,HorizontalAlignment=Enum.HorizontalAlignment.Right,Padding=UDim.new(0,4),VerticalAlignment=Enum.VerticalAlignment.Center,SortOrder=Enum.SortOrder.LayoutOrder},Z);for N,t in ipairs(E)do local E=Y("TextButton",{Size=UDim2.fromOffset(q,q),BackgroundColor3=B.row,Text=t.text,TextColor3=k(230,230,230),TextSize=K,Font=Enum.Font.GothamBold,AutoButtonColor=false,LayoutOrder=N},Z);I(E,UDim.new(0,4));Y("UIStroke",{Color=B.white,Thickness=1},E);local function Z()task.spawn(function()pcall(t.fire,r);end);E.BackgroundColor3=B.slate;task.delay(0.15,function()if E.Parent then E.BackgroundColor3=B.row;end;end);end;E.MouseButton1Click:Connect(Z);end;g[r]=U;bY();end;local function E(Z)local N=g[Z];if N then N:Destroy();g[Z]=nil;end;bY();end;for Z,Z in ipairs(G:GetPlayers())do A(Z);end; LPH_UP17 (G.PlayerAdded,A); LPH_UP18 (G.PlayerRemoving,E);bY();end;local function G(A,E)if _G._FH_DirectFire then return _G._FH_DirectFire(A,E);end;end;local function A(E)return function()local Z=_NeptunePanelToggles and _NeptunePanelToggles[E];return Z~=nil and Z.get()==true;end,function(Z)local N=_NeptunePanelToggles and _NeptunePanelToggles[E];if N then N.set(Z);end;end;end;T,m,o=i("booster","Booster",220,245,100,12.251),A("Mini_Booster:Booster");W(T,"Booster",m,o);O,o=A("Mini_Booster:No Slowdown");W(T,"No Slowdown",O,o);R(T,"Walk Speed",function()local m=tonumber( LPH_UP19 ("panelslider:Mini_Booster:Walk Speed", LPH_UP20 ("booster_spd",29.4)))or 29.4;return m;end,function(m) LPH_UP21 ("panelslider:Mini_Booster:Walk Speed",m);if Booster then if Booster.setSpeed then Booster.setSpeed(m);end;end;end,16,200);R(T,"Jump Power",function()local m=_G._FH_JumpPower;return m and m.power or 50;end,function(m)local E=_G._FH_JumpPower;if E then if E.set then E.set(m);end;end; LPH_UP22 ("panelslider:Mini_Booster:Jump Power",m);end,20,150);L,o,R=i("defense","Defense",250,-260,-40,155.363),A("Mini_Defense:Anti Intruder");_(L,"Anti Intruder",o,R);o,W=A("Mini_Defense:Auto Defense");_(L,"Auto Defense",o,W);P(i("admin","Admin Panel",380,87,120,90),{{text="\240\159\164\143",fire=function(W)G(W,"tiny");end},{text="\240\159\148\146",fire=function(W)G(W,"jail");end},{text="\240\159\154\128",fire=function(W)G(W,"rocket");end},{text="\240\159\164\184",fire=function(W)G(W,"ragdoll");end},{text="\240\159\142\136",fire=function(W)G(W,"balloon");end}},{rowH=34,btn=32,btnText=18,nameText=13});do local G,W,_=i("cooldowns","Command Cooldowns",220,-260,60),{"rocket","ragdoll","balloon","inverse","jail","control","tiny","jumpscare","morph"},{};for R,R in ipairs(W)do _[R]=x(G,R:sub(1,1):upper()..R:sub(2));end;task.spawn(function()while true do local x=tbl9.gui.Parent and  LPH_UP23 ;if not x then break;end;if tbl9.gui.Enabled and G.open then for G,G in ipairs(W)do local W=0;pcall(function()W=_G._FH_CooldownRemaining and _G._FH_CooldownRemaining(G)or 0;end);x=_[G];if W>0 then x.Text=tostring(math.ceil(W)).."s";x.TextColor3=k(255,120,120);else x.Text="Ready";x.TextColor3=B.mute;end;end;end;task.wait(0.3);end;end);end;P=i("unlock","Unlock Base",220,0,160);for G=1,3,1 do c(P,"Floor "..G,function()local W=_NeptuneUnlockFire and _NeptuneUnlockFire[G];if W then W();end;end);end;c(i("allow","Allow Friends",165,-260,180),"Allow Friends",function()AllowBase.fire();end);do local G=i("priority","Steal Priority",270,-280,-150);local function W(_)return tostring(_.plotName or"").."::"..tostring(_.pod or 0).."::"..tostring(_.name);end;local function _(x)local R=tonumber(x.genValue)or 0;if R<=0 then local m=_G._FH_GenLookup;local P=type(m)=="table"and m[tostring(x.plotName or"").."::"..tostring(x.pod or 0)];R=if type(P)=="table"then tonumber(P.gen)or 0 else R;else end;return R;end;local function x(R)return(tostring(R):gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;"));end;local function R(m)local P= LPH_UP24 and  LPH_UP25  and  LPH_UP26 [m]==true;return P;end;local function m(P,A)if  LPH_UP24 then if not LPH_UP27 then return;end;else return;end;local E,Z,N=R(P),pairs, LPH_UP28 ;for r in Z(N)do  LPH_UP29 [r]=nil;end;if E then _FH_SavedPriorityName=nil;else  LPH_UP30 [P]=true;_FH_SavedPriorityName=A;end; LPH_UP31 ("priority_set", LPH_UP32 ); LPH_UP33 ("priority_name",_FH_SavedPriorityName or"");end;local P=Y("TextLabel",{Size=UDim2.new(1,-8,0,20),BackgroundTransparency=1,Text="Selected: none",TextColor3=B.mute,TextSize=13,FontFace=H,TextXAlignment=a,TextTruncate=Enum.TextTruncate.AtEnd,LayoutOrder=S()},G.content);Y("UIPadding",{PaddingLeft=UDim.new(0,8)},P);local A=Y("ScrollingFrame",{Size=UDim2.new(1,0,0,260),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=B.mute,CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,LayoutOrder=S()},G.content);Y("UIListLayout",{Padding=UDim.new(0,2),SortOrder=Enum.SortOrder.LayoutOrder},A);local S,E=Y("TextLabel",{Size=UDim2.new(1,0,0,26),BackgroundTransparency=1,Text="Scanning bases\226\128\166",TextColor3=k(180,180,180),TextSize=12,Font=Enum.Font.Gotham,LayoutOrder=-1},A),{};local function k(Z)local N=Y("Frame",{Size=UDim2.new(1,-4,0,26),BackgroundTransparency=1},A);Y("UIPadding",{PaddingTop=UDim.new(0,4),PaddingBottom=UDim.new(0,4)},N);local A=Y("Frame",{Size=UDim2.new(1,-4,1,0),BackgroundTransparency=1},N);local r=Y("TextLabel",{Size=UDim2.new(1,-62,1,0),Position=UDim2.new(0,8,0,0),BackgroundTransparency=1,Text="",TextColor3=B.text,TextSize=14,FontFace=H,TextXAlignment=a,RichText=true,TextTruncate=Enum.TextTruncate.AtEnd},A);local a=Y("Frame",{Size=UDim2.new(0,42,0,22),Position=UDim2.new(1,-48,0.5,-11),BackgroundColor3=C(false),BorderSizePixel=0},A);I(a,UDim.new(1,0));local H=Y("Frame",{Size=UDim2.new(0,18,0,18),Position=UDim2.new(0,2,0.5,-9),BackgroundColor3=B.text,BorderSizePixel=0},a);I(H,UDim.new(1,0));local I,U=Y("TextButton",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Text="",AutoButtonColor=false},A),{row=N,on=nil,name=""};U.update=function(Y)U.name=Y.name;local A=tostring(Y.mutation or"");local N,q,K=A~=""and A~="Base"and" <font color=\"rgb(140,140,160)\">["..x(A).."]</font>"or"",_(Y),"";if q>0 then A=_G._FH_FmtGen;K=" <font color=\"#82FF8C\">"..x(A and A(q)or"$"..math.floor(q).."/s").."</font>";else end;r.Text=x(Y.name)..N..K;end;U.paint=function()local Y=R(Z);if Y==U.on then return;end;local x=U.on==nil;U.on=Y;e(U,a,H,Y,UDim2.new(1,-20,0.5,-9),UDim2.new(0,2,0.5,-9),C(true),C(false),not x);r.TextColor3=Y and B.white or B.text;end;local function a()m(Z,U.name);for B,B in pairs(E)do B.paint();end;end;I.MouseButton1Click:Connect(a);E[Z]=U;return U;end;task.spawn(function()while true do local a=tbl9.gui.Parent and  LPH_UP34 ;if not a then break;end;a=tbl9.gui.Enabled and G.open;_G._FH_FunPriorityOpen=a;if a then local a,G,B={},ipairs, LPH_UP24 and  LPH_UP35  or{};for J,J in G(B)do a[#a+1]=J;end;table.sort(a,function(J,H)return _(J)>_(H);end);B={};for J,H in ipairs(a)do G=W(H);B[G]=true;local W=E[G]or k(G);W.update(H);W.row.LayoutOrder=J;W.paint();end;for J,G in pairs(E)do if not(B[J])then G.row:Destroy();E[J]=nil;end;end;S.Visible=#a==0;P.Text="Selected: "..(_FH_SavedPriorityName and tostring(_FH_SavedPriorityName)or"none");end;task.wait(0.5);end;end);end;o={get=function()local J=_NeptuneLaunchers["Admin Spammer"];return J~=nil and J.isOpen()==true;end,fire=function()local J=_NeptuneLaunchers["Admin Spammer"];if J then J.launch();end;end};local function J(a)return{get=function()local G=tbl9.list[a];return G~=nil and G.open==true;end,fire=function()local G=tbl9.list[a];if G then G.setOpen(not G.open);end;end};end;local function a(G)return _NeptuneCards[G];end;local function G(...)local W={}; (function(J,a,...)local D= table.pack (...); table.move (D,1,D.n,a+1,J);end) (W,0,...);return{get=function()local b=a(W[1]);return b~=nil and b.getState()==true;end,fire=function()local b=a(W[1]);if not b then return;end;local k=not b.getState();for B,B in ipairs(W)do b=a(B);if b then if b.getState()~=k then b.setState(k);end;end;end;end};end;local function b(a)return{get=function()local W=_NeptuneGrabAPI;if not W then return false;end;local k,B,S=W.state();if a=="fast"then return S==true;end;return k==true and B==a;end,fire=function()local W=_NeptuneGrabAPI;if not W then return;end;local k,B,S=W.state();local H=tbl9.list.priority;if a=="fast"then W.setFast(not S);elseif k and B==a then W.apply(false);if a=="priority"then if H then H.setOpen(false);end;end;else W.apply(true,a);if H then H.setOpen(a=="priority");end;end;end};end;local a,W={get=function()return d.open==true;end,fire=function()d.setOpen(not d.open);end};local function k(B)return{get=function()return V.preset==B;end,fire=function()W(B);end};end;c=s("Main");Q(z(c,"Instant Steal"),"Actions Panel",a);T=z(c,"Stealing");Q(T,"Priority",(b("priority")));Q(T,"Nearest",(b("nearest")));Q(T,"Unlock Base",(J("unlock")));Q(T,"Auto Giant Potion",(G("Auto Big Potion")));Q(T,"Giant Potion Speed",(G("Giant Potion Speed")));T=z(c,"Optimizer");Q(T,"FPS Boost",(G("FPS Boost")));Q(T,"Game Stretcher",(G("Game Stretcher")));j(T,"Camera FOV",30,120,function()local b=tonumber( LPH_UP36 ("control:slider:FOV",70))or 70;return b;end,function(b) LPH_UP37 ("control:slider:FOV",b);local a=workspace.CurrentCamera;if a then a.FieldOfView=b;end;if _NeptuneFovSet then pcall(_NeptuneFovSet,b);end;end);L=s("Visual");T=z(L,"Visual");Q(T,"X-Ray",(G("Base Xray")));Q(T,"Anti Bee",(G("Anti Bee")));T=z(L,"ESP");Q(T,"Player ESP",(G("Player ESP")));Q(T,"Brainrot ESP",(G("Brainrot ESP")));Q(T,"Clone ESP",(G("Clone ESP")));Q(T,"Timer ESP",(G("Timer ESP","Friend Panel ESP")));Q(T,"Mine ESP",(G("Mine ESP","Turrets ESP")));Q(T,"Minimap",(G("Minimap")));Q(T,"Neptune Aura",(G("Neptune Aura")));Q(T,"Custom Prompts",(G("Custom Prompts")));j=s("Player");T=z(j,"Movement");Q(T,"Anti Ragdoll",(G("Anti Ragdoll")));Q(T,"Booster Panel",(J("booster")));Q(T,"Carpet Speed",(G("Carpet Speed")));Q(T,"Infinite Jump",(G("Infinite Jump")));T=z(j,"Exploit");Q(T,"Auto Reset On Balloon",(G("Auto Reset on Balloon")));Q(T,"Anti Turret",(G("Anti Sentry")));Q(T,"Aimbot",(G("Aimbot")));Q(T,"Anti Websling",(G("Anti Websling")));Q(T,"Anti Admin Panel",(G("Anti Admin Panel")));Q(T,"Anti Gummy Bear",(G("Anti Gummy Bear")));Q(T,"Backpack Lock",(G("Backpack Lock")));O=s("Utils");T=z(O,"Admin Panel");Q(T,"Admin Spammer",o);Q(T,"Quick Admin Panel",(J("admin")));Q(T,"Command Cooldowns",(J("cooldowns")));T=z(O,"Protection");Q(T,"Defense Panel",(J("defense")));Q(T,"Base Alarm",(G("Base Alarm")));Q(T,"Allow Friends Panel",(J("allow")));Q(T,"Auto Kick On Steal",(G("Auto Kick on Steal")));Q(T,"Quick Pickup",(G("Quick Pickup")));T=z(s("Presets"),"Presets");Q(T,"Neptune",(k("Neptune")));Q(T,"FunHub",(k("FunHub")));i=tonumber( LPH_UP38 ("funhub:tab",1))or 1;f(math.clamp(i,1,#y));V.refresh=function()for b,b in ipairs(V.rows)do pcall(b.paint);end;for b,b in ipairs(V.sliders)do pcall(b.refresh);end;end;local b="preset:hiddenNeptune";local function J()local a=_NeptuneLaunchers["Admin Spammer"];local G,k=pcall(function()return a and a.getPanel();end);return G and type(k)=="table"and k.panel or nil;end;local function a()local G,k={},{};local B=J();local function J(S)if typeof(S)=="Instance"then if S~=B then if not(k[S])then k[S]=true;G[#G+1]=S;end;end;end;end;for k,k in ipairs(_miniPanelRegistry or{})do J(k.panel);end;if u.priorityPanel then J(u.priorityPanel.panel);end;local k=u.QP;if type(k)=="table"then J(k.QPWin);J(k.QPBorderFrame);end;k=_G.DatShawnSpamPanel;if type(k)=="table"then J(k.main or k.panel);end;return G;end;local function J()local G,k= LPH_UP39 (b,{}),{};for B,B in ipairs(if type(G)~="table"then{}else G)do k[B]=true;end;local G={};for B,B in ipairs(a())do if B.Visible then G[#G+1]=B;k[B.Name]=true;end;end;for B,B in ipairs(G)do pcall(function()B.Visible=false;end);end;G={};for B in pairs(k)do G[#G+1]=B;end; LPH_UP40 (b,G);end;local function G()local k,B= LPH_UP41 (b,{}),{};if type(k)=="table"then for S,S in ipairs(k)do B[S]=true;end;end;for S,S in ipairs(a())do if B[S.Name]then pcall(function()S.Visible=true;end);end;end; LPH_UP42 (b,{});if _NeptuneGrabAPI then B,k=_NeptuneGrabAPI.state();if B then if k=="priority"then if u.priorityPanel then if not(u.priorityPanel.panel.Visible)then pcall(u.priorityPanel.show);end;end;end;end;end;end;W=function(b,a)b=if b~="FunHub"then"Neptune"else b;V.preset=b;if not a then  LPH_UP43 ("ui:preset",b);end;V.syncing=true;if V.cardN then pcall(V.cardN.setState,b=="Neptune",true);end;if V.cardF then pcall(V.cardF.setState,b=="FunHub",true);end;V.syncing=false;local k=b=="FunHub";local b=_G._NeptunePresetFun==true;_G._NeptunePresetFun=k;n.Enabled=k;d.gui.Enabled=k and d.open;w.gui.Enabled=k;tbl9.gui.Enabled=k;pcall(function()u.screenGui.Enabled=not k;end);if k then if not b then J();end;if _NeptuneGrabAPI then local J,k=_NeptuneGrabAPI.state();if J then if k=="priority"then if tbl9.list.priority then tbl9.list.priority.setOpen(true);end;end;end;end;V.setOpen(a and  LPH_UP44 ("funhub:winOpen",true)~=false or not a);elseif b then G();elseif a then else G();end;V.refresh();end;if u.makeCard then if u.presetsScroll then local function b(J)local a;a=u.makeCard(u.presetsScroll,J,function(G)if V.syncing then return;end;if G then W(J);elseif V.preset==J then V.syncing=true;pcall(a.setState,true,true);V.syncing=false;end;end);return a;end;V.cardN=b("Neptune");V.cardF=b("FunHub");end;end;if typeof(u.screenGui)=="Instance"then  LPH_UP45 (u.screenGui:GetPropertyChangedSignal("Enabled"),function()if V.preset=="FunHub"then if u.screenGui.Enabled then task.defer(function()if V.preset=="FunHub"then u.screenGui.Enabled=false;end;end);end;end;end);end;if u.priorityPanel and typeof(u.priorityPanel.panel)=="Instance"then local b=u.priorityPanel.panel; LPH_UP46 (b:GetPropertyChangedSignal("Visible"),function()if V.preset=="FunHub"then if b.Visible then task.defer(function()if V.preset~="FunHub"then return;end;b.Visible=false;if tbl9.list.priority then tbl9.list.priority.setOpen(true);end;end);end;end;end);end;function _NeptuneCardChanged()if V.preset=="FunHub"then task.defer(V.refresh);end;end; LPH_UP47 (p.InputBegan,function(b,J)if J then return;elseif V.preset~="FunHub"then return;elseif b.UserInputType~=Enum.UserInputType.Keyboard then return;end;if b.KeyCode==Enum.KeyCode.LeftControl or b.KeyCode==Enum.KeyCode.RightControl then V.setOpen(not V.open);return;end;J=b.KeyCode.Name;for b,a in pairs(l)do if X(b)==J then task.spawn(a);end;end;end);task.spawn(function()while true do local b=n.Parent and  LPH_UP48 ;if not b then break;end;if V.preset=="FunHub"then if V.open then V.refresh();end;end;task.wait(0.4);end;end); LPH_UP49 ("ui:preset","Neptune",function(b)W(b,true);end,90); LPH_UP50 [# LPH_UP51 +1]=function()_G._NeptunePresetFun=nil;_NeptuneCardChanged=nil;pcall(function()n:Destroy();end);pcall(function()d.gui:Destroy();end);pcall(function()w.gui:Destroy();end);pcall(function()tbl9.gui:Destroy();end);_G._FH_FunPriorityOpen=nil;end;W( LPH_UP52 ("ui:preset","Neptune"),true);end end)({
+							spilled3.v28,
+							v43.set,
+							v.connect,
+							v43.get,
+							v43.get,
+							v43.set,
+							v43.set,
+							v.connect,
+							v.connect,
+							v43.set,
+							spilled3.resetPlayer2,
+							v43.get,
+							v43.set,
+							v.connect,
+							v43.get,
+							v43.set,
+							v.connect,
+							v.connect,
+							v43.get,
+							v43.get,
+							v43.set,
+							v43.set,
+							v.alive,
+							fhAutoGrab,
+							fhAutoGrab.priority,
+							fhAutoGrab.priority,
+							fhAutoGrab.priority,
+							fhAutoGrab.priority,
+							fhAutoGrab.priority,
+							fhAutoGrab.priority,
+							v43.set,
+							fhAutoGrab.priority,
+							v43.set,
+							v.alive,
+							fhAutoGrab.animalList,
+							v43.get,
+							v43.set,
+							v43.get,
+							v43.get,
+							v43.set,
+							v43.get,
+							v43.set,
+							v43.set,
+							v43.get,
+							v.connect,
+							v.connect,
+							v.connect,
+							v.alive,
+							v43.bind,
+							v.cleanups,
+							v.cleanups,
+							v43.get,
+						})
+
+						error("devirt: Lua function value 0,423527 - 0,810038 in an expression (at 42:1906)")
+					end
+
+					defer = task.defer
+
+					callback2 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6)
+						return function()
+							local u, G = pcall(function()
+								local p = LPH_UP1("Sounds") or LPH_UP2("Sounds", 10)
+								return p and (p:FindFirstChild("Sfx") or p:WaitForChild("Sfx", 10))
+							end)
+
+							if LPH_UP3 ~= _G._FH_GAMMA_GEN then
+								return
+							elseif _isShuttingDown() then
+								return
+							end
+
+							if u then
+								if G then
+									local b = G:FindFirstChild("Warn")
+
+									if b then
+										LPH_UP4(b)
+									end
+
+									LPH_UP5[#LPH_UP5 + 1] = LPH_UP6(G.ChildAdded, function(b)
+										if b.Name == "Warn" then
+											LPH_UP4(b)
+										end
+									end)
+								end
+							end
+						end
+					end)(instance2.FindFirstChild, instance2.WaitForChild, v44, fhRegMineESP, nearest, v.connect)
+
+					defer(callback2)
+					n42 = 0
+					n43 = #nearest + 1
+					connect7 = v.connect
+					heartbeat4 = spilled3.v30.Heartbeat
+
+					v48 = (function(LPH_UP1, LPH_UP2, LPH_UP3, LPH_UP4, LPH_UP5, LPH_UP6, LPH_UP7)
+						return function(J)
+							n42 += J
+							if n42 < 0.05 then
+								return
+							end
+							n42 = 0
+
+							if not AutoDefenseEnabled then
+								if not AntiTPEnabled_state then
+									table.clear(LPH_UP1)
+									return
+								end
+							end
+
+							J = LPH_UP2()
+							if not J then
+								table.clear(LPH_UP1)
+								return
+							end
+							local a, h = ipairs, table.pack(LPH_UP3:GetPlayers())
+
+							for B, S in a((function(J)
+								return unpack(J, 1, J.n)
+							end)(h)) do
+								if S == LPH_UP4 then
+									continue
+								end
+								B = S.Character
+								local b, a = B and (B:FindFirstChild("HumanoidRootPart")), B and (B:FindFirstChildOfClass("Humanoid"))
+								local h, u = b and (LPH_UP5(J, b)), LPH_UP6(S)
+								b = if AntiTPEnabled_state then h else h and (u or (os.clock() < neptuneResetCallback))
+
+								if b then
+									if a then
+										if a.Health > 0 then
+											pcall(LPH_UP7, S)
+										else
+											LPH_UP1[S] = nil
+										end
+									else
+										LPH_UP1[S] = nil
+									end
+								else
+									LPH_UP1[S] = nil
+								end
+							end
+						end
+					end)(frame3, spilled3.v40, instance, instance.LocalPlayer, fn30, fn29, ghDefenseFire)
+
+					nearest[n43] = connect7(heartbeat4, v48)
+					n41 = #nearest + 1
+					connect8 = v.connect
+					playerRemoving = instance.PlayerRemoving
+					label2 = (function(LPH_UP1) return function(b) LPH_UP1 [b]=nil;end end)(frame3)
+					walkSpeed = connect8(playerRemoving, label2)
+					nearest[n41] = walkSpeed
+					neptuneDefenseStop = (function(LPH_UP1, LPH_UP2) return function()local b=ipairs;for D,D in b( LPH_UP1 )do D:Disconnect();end;table.clear( LPH_UP2 );_G.__GH_DefenseFire=nil;end end)(nearest, frame3)
+					_G.NeptuneDefenseStop = neptuneDefenseStop
+				end
+
+				error("devirt: symbolic value stored into the instruction arrays (at 42:2338)")
+			end
+
+			error("devirt: symbolic value stored into the instruction arrays (at 95:3267)")
+		end
+
+		fn13 = {}
+		error("devirt: symbolic value stored into the instruction arrays (at 95:1384)")
+	end
+
+	error("devirt: index b'_afOn' (at 95:2512)")
+end
+
+fn12(nil --[[ constant not decoded ]])
+error("devirt: symbolic value stored into the instruction arrays (at 95:1570)")
