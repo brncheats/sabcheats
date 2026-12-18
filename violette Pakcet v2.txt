@@ -1,0 +1,2404 @@
+-- violette packet
+-- Built by Olivia — https://discord.gg/ojailbreaks
+-- (local-only build, no remote sync)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local HttpService = game:GetService("HttpService")
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+
+-- ============ BACKGROUNDS ============
+local BG_OPTIONS = {
+    { key = "off", label = "None", id = "" },
+    { key = "bg1", label = "BG 1", id = "71792293290595" },
+    { key = "bg4", label = "BG 4", id = "125423918880160" },
+    { key = "bg6", label = "BG 6", id = "119934726907659" },
+    { key = "bg8", label = "BG 8", id = "121229055542067" },
+}
+
+-- ============ THEME PALETTE ============
+local THEME_COLORS = {
+    Purple = Color3.fromRGB(175, 95, 255),
+    Red    = Color3.fromRGB(255, 72, 88),
+    Blue   = Color3.fromRGB(55, 145, 255),
+    Pink   = Color3.fromRGB(255, 110, 185),
+}
+local THEME_ORDER = { "Purple", "Red", "Blue", "Pink" }
+
+-- ============ CONFIG ============
+local CONFIG_FILE = "violette_packet_config.json"
+local config = {
+    Intensity = 15000,
+    Keybind = "V",
+    Mode = "V2",
+    CFrameStuds = 8,
+    CFrameDelay = 0.1,
+    CFrameEnabled = false,
+    BackgroundId = "71792293290595",
+    ThemeName = "Purple",
+    MainLocked = false,
+    MainX = nil,
+    MainY = nil,
+    Minimized = false,
+    StreamerMode = false,
+}
+
+local function saveConfig()
+    if writefile then
+        pcall(function()
+            writefile(CONFIG_FILE, HttpService:JSONEncode(config))
+        end)
+    end
+end
+
+local function loadConfig()
+    if isfile and isfile(CONFIG_FILE) then
+        local ok, data = pcall(function()
+            return HttpService:JSONDecode(readfile(CONFIG_FILE))
+        end)
+        if ok and type(data) == "table" then
+            for k, v in pairs(data) do
+                if config[k] ~= nil and type(v) == type(config[k]) then
+                    config[k] = v
+                end
+            end
+        end
+    end
+end
+loadConfig()
+
+if not THEME_COLORS[config.ThemeName] then
+    config.ThemeName = "Purple"
+end
+
+-- ============ STATE ============
+local lagging = false
+local lagThread = nil
+local cframeConn = nil
+local lastWalkTime = 0
+
+-- ============ STREAMER MODE ============
+local streamerMasks = {}
+local function registerStreamerBox(tb, getReal)
+    local function applyMask()
+        if config.StreamerMode and not tb:IsFocused() then
+            tb.Text = "---"
+        else
+            local v = getReal()
+            tb.Text = (type(v) == "number" and v == math.floor(v)) and tostring(math.floor(v)) or tostring(v)
+        end
+    end
+    streamerMasks[#streamerMasks + 1] = applyMask
+    tb.Focused:Connect(function()
+        if config.StreamerMode then
+            local v = getReal()
+            tb.Text = (type(v) == "number" and v == math.floor(v)) and tostring(math.floor(v)) or tostring(v)
+        end
+    end)
+    return applyMask
+end
+local function refreshStreamerMasks()
+    for _, fn in ipairs(streamerMasks) do pcall(fn) end
+end
+
+-- ============ PACKET EVENT ============
+local Event
+do
+    local ok, net = pcall(function()
+        local pkgs = ReplicatedStorage:WaitForChild("Packages", 5)
+        return pkgs and pkgs:WaitForChild("Net", 5)
+    end)
+    if ok and net then
+        local kids = net:GetChildren()
+        Event = kids[6]
+    end
+end
+
+-- ============ THEME ============
+local C = {
+    bg = Color3.fromRGB(8, 8, 8),
+    dark = Color3.fromRGB(18, 18, 18),
+    panel = Color3.fromRGB(25, 25, 25),
+    input = Color3.fromRGB(32, 24, 44),
+    accent = THEME_COLORS[config.ThemeName] or THEME_COLORS.Purple,
+    accentD = Color3.fromRGB(120, 60, 200),
+    white = Color3.fromRGB(255, 255, 255),
+    gray = Color3.fromRGB(170, 160, 185),
+    green = Color3.fromRGB(80, 255, 100),
+    red = Color3.fromRGB(255, 80, 80),
+    toggleOff= Color3.fromRGB(40, 40, 40),
+}
+local function darkenAccent(col)
+    local h, s, v = col:ToHSV()
+    return Color3.fromHSV(h, math.clamp(s * 1.05, 0, 1), math.clamp(v * 0.55, 0, 1))
+end
+C.accentD = darkenAccent(C.accent)
+local function tween(obj, t, props)
+    TweenService:Create(obj, TweenInfo.new(t, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props):Play()
+end
+
+-- ============ GUI ============
+local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local GUI_W, GUI_H = isMobile and 230 or 280, isMobile and 488 or 518
+local MINI_H = 92
+
+do
+    local old = CoreGui:FindFirstChild("violette packet")
+    if old then old:Destroy() end
+    local pg = LocalPlayer:FindFirstChild("PlayerGui")
+    local old2 = pg and pg:FindFirstChild("violette packet")
+    if old2 then old2:Destroy() end
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "violette packet"
+if not pcall(function() screenGui.Parent = CoreGui end) then
+    screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+screenGui.ResetOnSpawn = false
+screenGui.DisplayOrder = 10
+screenGui.IgnoreGuiInset = true
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.Size = UDim2.fromOffset(GUI_W, config.Minimized and MINI_H or GUI_H)
+if config.MainX and config.MainY then
+    main.Position = UDim2.fromOffset(config.MainX, config.MainY)
+else
+    main.Position = UDim2.new(0.5, -GUI_W / 2, 0.5, -(config.Minimized and MINI_H or GUI_H) / 2)
+end
+main.BackgroundColor3 = C.bg
+main.BorderSizePixel = 0
+main.Active = true
+main.ClipsDescendants = true
+main.Parent = screenGui
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
+
+local bg = Instance.new("ImageLabel")
+bg.Name = "VioletteBackground"
+bg.Size = UDim2.new(1, 0, 1, 0)
+bg.ScaleType = Enum.ScaleType.Crop
+bg.BackgroundTransparency = 1
+bg.ImageColor3 = Color3.new(1, 1, 1)
+bg.ZIndex = 0
+bg.Parent = main
+Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 16)
+
+local PURPLE_REF = Color3.fromRGB(175, 95, 255)
+local function bgTintFor(accent)
+    local r = accent.R / PURPLE_REF.R
+    local g = accent.G / PURPLE_REF.G
+    local b = accent.B / PURPLE_REF.B
+    local m = math.max(r, g, b, 1e-4)
+    return Color3.new(r / m, g / m, b / m)
+end
+local function themeInputColor(accent)
+    local h, s, v = accent:ToHSV()
+    return Color3.fromHSV(h, math.clamp(s * 0.55, 0.15, 0.7), math.clamp(v * 0.22, 0.08, 0.22))
+end
+local function themeDarkColor(accent)
+    local h, s, v = accent:ToHSV()
+    return Color3.fromHSV(h, math.clamp(s * 0.25, 0.05, 0.4), math.clamp(v * 0.12, 0.05, 0.12))
+end
+
+local function applyBackground(id)
+    config.BackgroundId = tostring(id or "")
+    if config.BackgroundId == "" then
+        bg.Image = ""
+        bg.Visible = false
+    else
+        bg.Image = "rbxassetid://" .. config.BackgroundId
+        bg.Visible = true
+        bg.ImageColor3 = bgTintFor(C.accent)
+    end
+end
+applyBackground(config.BackgroundId)
+
+-- ============ HEADER ============
+local header = Instance.new("Frame")
+header.BackgroundTransparency = 1
+header.Size = UDim2.new(1, 0, 0, 48)
+header.Active = true
+header.ZIndex = 5
+header.Parent = main
+
+local title = Instance.new("TextLabel")
+title.BackgroundTransparency = 1
+title.Position = UDim2.new(0, 16, 0, 6)
+title.Size = UDim2.new(1, -130, 0, 18)
+title.Font = Enum.Font.GothamBlack
+title.Text = "violette packet"
+title.TextColor3 = C.white
+title.TextSize = isMobile and 13 or 15
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.ZIndex = 5
+title.Parent = header
+
+local sub = Instance.new("TextLabel")
+sub.BackgroundTransparency = 1
+sub.Position = UDim2.new(0, 16, 0, 26)
+sub.Size = UDim2.new(1, -130, 0, 14)
+sub.Font = Enum.Font.Gotham
+sub.Text = "Packet Flood · Violette"
+sub.TextColor3 = C.accent
+sub.TextSize = isMobile and 10 or 11
+sub.TextXAlignment = Enum.TextXAlignment.Left
+sub.ZIndex = 5
+sub.Parent = header
+
+local minBtn = Instance.new("TextButton")
+minBtn.AnchorPoint = Vector2.new(1, 0.5)
+minBtn.Position = UDim2.new(1, -12, 0.5, 0)
+minBtn.Size = UDim2.fromOffset(24, 24)
+minBtn.BackgroundColor3 = C.dark
+minBtn.BackgroundTransparency = 0.35
+minBtn.Text = "-"
+minBtn.TextColor3 = C.white
+minBtn.TextSize = 16
+minBtn.Font = Enum.Font.GothamBlack
+minBtn.ZIndex = 5
+minBtn.Parent = header
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 6)
+
+local lockBtn = Instance.new("TextButton")
+lockBtn.AnchorPoint = Vector2.new(1, 0.5)
+lockBtn.Position = UDim2.new(1, -44, 0.5, 0)
+lockBtn.Size = UDim2.fromOffset(28, 24)
+lockBtn.BackgroundColor3 = C.dark
+lockBtn.BackgroundTransparency = 0.35
+lockBtn.Text = "L"
+lockBtn.TextColor3 = C.gray
+lockBtn.TextSize = 12
+lockBtn.Font = Enum.Font.GothamBlack
+lockBtn.ZIndex = 5
+lockBtn.Parent = header
+Instance.new("UICorner", lockBtn).CornerRadius = UDim.new(0, 6)
+local lockStroke = Instance.new("UIStroke", lockBtn)
+lockStroke.Thickness = 1
+lockStroke.Color = C.accent
+lockStroke.Transparency = 0.6
+
+local function paintLock()
+    if config.MainLocked then
+        lockBtn.TextColor3 = C.white
+        lockBtn.BackgroundColor3 = C.accent
+        lockBtn.BackgroundTransparency = 0
+        lockStroke.Transparency = 0.1
+    else
+        lockBtn.TextColor3 = C.gray
+        lockBtn.BackgroundColor3 = C.dark
+        lockBtn.BackgroundTransparency = 0.35
+        lockStroke.Transparency = 0.6
+    end
+end
+paintLock()
+lockBtn.MouseButton1Click:Connect(function()
+    config.MainLocked = not config.MainLocked
+    paintLock(); saveConfig()
+end)
+
+local streamerBtn = Instance.new("TextButton")
+streamerBtn.Name = "StreamerBtn"
+streamerBtn.AnchorPoint = Vector2.new(1, 0.5)
+streamerBtn.Position = UDim2.new(1, -78, 0.5, 0)
+streamerBtn.Size = UDim2.fromOffset(28, 24)
+streamerBtn.BackgroundColor3 = C.dark
+streamerBtn.BackgroundTransparency = 0.35
+streamerBtn.Text = "S"
+streamerBtn.TextColor3 = C.gray
+streamerBtn.TextSize = 12
+streamerBtn.Font = Enum.Font.GothamBlack
+streamerBtn.ZIndex = 5
+streamerBtn.Parent = header
+Instance.new("UICorner", streamerBtn).CornerRadius = UDim.new(0, 6)
+local streamerStroke = Instance.new("UIStroke", streamerBtn)
+streamerStroke.Thickness = 1
+streamerStroke.Color = C.accent
+streamerStroke.Transparency = 0.6
+
+local function paintStreamer()
+    if config.StreamerMode then
+        streamerBtn.TextColor3 = C.white
+        streamerBtn.BackgroundColor3 = C.accent
+        streamerBtn.BackgroundTransparency = 0
+        streamerStroke.Transparency = 0.1
+    else
+        streamerBtn.TextColor3 = C.gray
+        streamerBtn.BackgroundColor3 = C.dark
+        streamerBtn.BackgroundTransparency = 0.35
+        streamerStroke.Transparency = 0.6
+    end
+end
+paintStreamer()
+streamerBtn.MouseButton1Click:Connect(function()
+    config.StreamerMode = not config.StreamerMode
+    paintStreamer()
+    refreshStreamerMasks()
+    saveConfig()
+end)
+
+-- ============ CONTENT ============
+local content = Instance.new("Frame")
+content.BackgroundTransparency = 1
+content.Position = UDim2.new(0, 0, 0, 48)
+content.Size = UDim2.new(1, 0, 1, -48)
+content.ClipsDescendants = true
+content.ZIndex = 2
+content.Parent = main
+
+local miniBar = Instance.new("Frame")
+miniBar.Name = "MiniBar"
+miniBar.BackgroundTransparency = 1
+miniBar.Position = UDim2.new(0, 12, 0, 8)
+miniBar.Size = UDim2.new(1, -24, 0, 34)
+miniBar.Visible = config.Minimized
+miniBar.ZIndex = 4
+miniBar.Parent = content
+
+local miniStartBtn = Instance.new("TextButton")
+miniStartBtn.Position = UDim2.new(0, 0, 0, 0)
+miniStartBtn.Size = UDim2.new(0, 96, 1, 0)
+miniStartBtn.BackgroundColor3 = C.accent
+miniStartBtn.BorderSizePixel = 0
+miniStartBtn.Text = "START"
+miniStartBtn.TextColor3 = C.white
+miniStartBtn.TextSize = 13
+miniStartBtn.Font = Enum.Font.GothamBlack
+miniStartBtn.AutoButtonColor = false
+miniStartBtn.ZIndex = 5
+miniStartBtn.Parent = miniBar
+Instance.new("UICorner", miniStartBtn).CornerRadius = UDim.new(0, 10)
+
+local expanded = Instance.new("Frame")
+expanded.Name = "Expanded"
+expanded.BackgroundTransparency = 1
+expanded.Position = UDim2.new(0, 0, 0, 0)
+expanded.Size = UDim2.new(1, 0, 1, 0)
+expanded.Visible = not config.Minimized
+expanded.ZIndex = 2
+expanded.Parent = content
+
+-- ============ POWER CARD ============
+local powerCard = Instance.new("Frame")
+powerCard.Position = UDim2.new(0, 12, 0, 8)
+powerCard.Size = UDim2.new(1, -24, 0, 54)
+powerCard.BackgroundColor3 = C.dark
+powerCard.BackgroundTransparency = 0.4
+powerCard.ZIndex = 3
+powerCard.Parent = expanded
+Instance.new("UICorner", powerCard).CornerRadius = UDim.new(0, 12)
+
+local powerLabel = Instance.new("TextLabel")
+powerLabel.BackgroundTransparency = 1
+powerLabel.Position = UDim2.new(0, 14, 0, 6)
+powerLabel.Size = UDim2.new(1, -28, 0, 14)
+powerLabel.Font = Enum.Font.GothamBold
+powerLabel.Text = "PACKET POWER"
+powerLabel.TextColor3 = C.gray
+powerLabel.TextSize = 10
+powerLabel.TextXAlignment = Enum.TextXAlignment.Left
+powerLabel.ZIndex = 5
+powerLabel.Parent = powerCard
+
+local function makeStepBtn(parent, text, pos)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.fromOffset(28, 26)
+    b.Position = pos
+    b.BackgroundColor3 = C.input
+    b.BackgroundTransparency = 0.25
+    b.BorderSizePixel = 0
+    b.Text = text
+    b.TextColor3 = C.white
+    b.TextSize = 16
+    b.Font = Enum.Font.GothamBlack
+    b.AutoButtonColor = false
+    b.ZIndex = 6
+    b.Parent = parent
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+    local s = Instance.new("UIStroke", b)
+    s.Color = C.accent
+    s.Thickness = 1
+    s.Transparency = 0.55
+    return b
+end
+local minusBtn = makeStepBtn(powerCard, "-", UDim2.new(0, 14, 1, -32))
+local plusBtn = makeStepBtn(powerCard, "+", UDim2.new(1, -42, 1, -32))
+
+local powerBox = Instance.new("TextBox")
+powerBox.Position = UDim2.new(0, 48, 1, -32)
+powerBox.Size = UDim2.new(1, -96, 0, 26)
+powerBox.BackgroundColor3 = C.input
+powerBox.BackgroundTransparency = 0.25
+powerBox.BorderSizePixel = 0
+powerBox.Text = tostring(config.Intensity)
+powerBox.Font = Enum.Font.GothamBlack
+powerBox.TextSize = 14
+powerBox.TextColor3 = C.accent
+powerBox.ClearTextOnFocus = false
+powerBox.ZIndex = 6
+powerBox.Parent = powerCard
+Instance.new("UICorner", powerBox).CornerRadius = UDim.new(0, 8)
+local powerStroke = Instance.new("UIStroke", powerBox)
+powerStroke.Color = C.accent
+powerStroke.Thickness = 1
+powerStroke.Transparency = 0.5
+
+local function clampIntensity(v)
+    v = tonumber(v)
+    if not v then return config.Intensity end
+    return math.clamp(math.floor(v), 1, 1000000) -- up to 1,000,000 for remote control
+end
+local function setIntensity(v)
+    config.Intensity = clampIntensity(v)
+    if config.StreamerMode and not powerBox:IsFocused() then
+        powerBox.Text = "---"
+    else
+        powerBox.Text = tostring(config.Intensity)
+    end
+end
+minusBtn.MouseButton1Click:Connect(function()
+    local cur = config.Intensity
+    if powerBox:IsFocused() then cur = tonumber(powerBox.Text) or config.Intensity end
+    setIntensity(cur - 1000); saveConfig()
+end)
+plusBtn.MouseButton1Click:Connect(function()
+    local cur = config.Intensity
+    if powerBox:IsFocused() then cur = tonumber(powerBox.Text) or config.Intensity end
+    setIntensity(cur + 1000); saveConfig()
+end)
+powerBox.FocusLost:Connect(function()
+    setIntensity(powerBox.Text); saveConfig()
+end)
+registerStreamerBox(powerBox, function() return config.Intensity end)
+
+-- ============ KEYBIND ROW ============
+local keyRow = Instance.new("Frame")
+keyRow.Position = UDim2.new(0, 12, 0, 70)
+keyRow.Size = UDim2.new(1, -24, 0, 30)
+keyRow.BackgroundColor3 = C.dark
+keyRow.BackgroundTransparency = 0.4
+keyRow.ZIndex = 3
+keyRow.Parent = expanded
+Instance.new("UICorner", keyRow).CornerRadius = UDim.new(0, 12)
+
+local keyLbl = Instance.new("TextLabel")
+keyLbl.Position = UDim2.new(0, 14, 0, 0)
+keyLbl.Size = UDim2.new(0, 100, 1, 0)
+keyLbl.BackgroundTransparency = 1
+keyLbl.Text = "Keybind"
+keyLbl.TextColor3 = C.white
+keyLbl.TextSize = 12
+keyLbl.Font = Enum.Font.GothamBlack
+keyLbl.TextXAlignment = Enum.TextXAlignment.Left
+keyLbl.ZIndex = 5
+keyLbl.Parent = keyRow
+
+local keyBtn = Instance.new("TextButton")
+keyBtn.AnchorPoint = Vector2.new(1, 0.5)
+keyBtn.Position = UDim2.new(1, -12, 0.5, 0)
+keyBtn.Size = UDim2.fromOffset(64, 22)
+keyBtn.BackgroundColor3 = C.input
+keyBtn.BorderSizePixel = 0
+
+local function keyDisplay(name)
+    local pad = name:match("^Button(.+)$")
+    if pad then return "Pad-" .. pad end
+    if name:match("^DPad") then return "Pad-" .. name end
+    return name
+end
+local function isGamepadKey(name)
+    return name:match("^Button") ~= nil or name:match("^DPad") ~= nil
+end
+
+keyBtn.Text = keyDisplay(config.Keybind)
+keyBtn.TextColor3 = C.white
+keyBtn.TextScaled = true
+keyBtn.TextSize = 11
+keyBtn.Font = Enum.Font.GothamBlack
+keyBtn.AutoButtonColor = false
+keyBtn.ZIndex = 5
+keyBtn.Parent = keyRow
+Instance.new("UICorner", keyBtn).CornerRadius = UDim.new(0, 6)
+local keyStroke = Instance.new("UIStroke", keyBtn)
+keyStroke.Color = C.accent
+keyStroke.Thickness = 1
+keyStroke.Transparency = 0.5
+local keyBtnLimit = Instance.new("UITextSizeConstraint", keyBtn)
+keyBtnLimit.MaxTextSize = 11
+
+local listening = false
+local listenConn = nil
+keyBtn.MouseButton1Click:Connect(function()
+    if listening then
+        if listenConn then listenConn:Disconnect(); listenConn = nil end
+        listening = false
+        keyBtn.Text = keyDisplay(config.Keybind)
+        keyBtn.TextColor3 = C.white
+        return
+    end
+    listening = true
+    keyBtn.Text = "..."
+    keyBtn.TextColor3 = C.accent
+    listenConn = UserInputService.InputBegan:Connect(function(input)
+        if not listening then return end
+        local isPad = input.UserInputType.Name:match("^Gamepad%d") ~= nil
+        local kc = input.KeyCode
+        if isPad and (kc == Enum.KeyCode.Thumbstick1 or kc == Enum.KeyCode.Thumbstick2 or kc == Enum.KeyCode.Unknown) then return end
+        if input.UserInputType == Enum.UserInputType.Keyboard or isPad then
+            if kc ~= Enum.KeyCode.Escape and kc ~= Enum.KeyCode.Unknown then
+                config.Keybind = kc.Name
+                saveConfig()
+            end
+            listening = false
+            keyBtn.Text = keyDisplay(config.Keybind)
+            keyBtn.TextColor3 = C.white
+            if listenConn then listenConn:Disconnect(); listenConn = nil end
+        end
+    end)
+end)
+
+-- ============ START BUTTON ============
+local startBtn = Instance.new("TextButton")
+startBtn.Position = UDim2.new(0, 12, 0, 108)
+startBtn.Size = UDim2.new(1, -24, 0, 40)
+startBtn.BackgroundColor3 = C.accent
+startBtn.BorderSizePixel = 0
+startBtn.Text = "START"
+startBtn.TextColor3 = C.white
+startBtn.TextSize = 15
+startBtn.Font = Enum.Font.GothamBlack
+startBtn.AutoButtonColor = false
+startBtn.ZIndex = 4
+startBtn.Parent = expanded
+Instance.new("UICorner", startBtn).CornerRadius = UDim.new(0, 12)
+local startStroke = Instance.new("UIStroke", startBtn)
+startStroke.Color = C.white
+startStroke.Thickness = 1
+startStroke.Transparency = 0.7
+
+-- ============ CFRAME WALK CARD ============
+local walkCard = Instance.new("Frame")
+walkCard.Position = UDim2.new(0, 12, 0, 156)
+walkCard.Size = UDim2.new(1, -24, 0, 72)
+walkCard.BackgroundColor3 = C.dark
+walkCard.BackgroundTransparency = 0.4
+walkCard.ZIndex = 3
+walkCard.Parent = expanded
+Instance.new("UICorner", walkCard).CornerRadius = UDim.new(0, 12)
+
+local walkTitle = Instance.new("TextLabel")
+walkTitle.BackgroundTransparency = 1
+walkTitle.Position = UDim2.new(0, 14, 0, 6)
+walkTitle.Size = UDim2.new(1, -28, 0, 14)
+walkTitle.Font = Enum.Font.GothamBold
+walkTitle.Text = "CFRAME WALK"
+walkTitle.TextColor3 = C.gray
+walkTitle.TextSize = 10
+walkTitle.TextXAlignment = Enum.TextXAlignment.Left
+walkTitle.ZIndex = 5
+walkTitle.Parent = walkCard
+
+local function makeNumBox(parent, text, x, w, placeholder)
+    local b = Instance.new("TextBox")
+    b.Position = UDim2.new(0, x, 0, 24)
+    b.Size = UDim2.new(0, w, 0, 22)
+    b.BackgroundColor3 = C.input
+    b.BackgroundTransparency = 0.25
+    b.BorderSizePixel = 0
+    b.Text = text
+    b.PlaceholderText = placeholder
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 12
+    b.TextColor3 = C.white
+    b.PlaceholderColor3 = C.gray
+    b.ClearTextOnFocus = false
+    b.ZIndex = 5
+    b.Parent = parent
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+    local s = Instance.new("UIStroke", b)
+    s.Color = C.accent
+    s.Thickness = 1
+    s.Transparency = 0.55
+    return b
+end
+
+local studsLabel = Instance.new("TextLabel")
+studsLabel.BackgroundTransparency = 1
+studsLabel.Position = UDim2.new(0, 14, 0, 22)
+studsLabel.Size = UDim2.new(0, 36, 0, 24)
+studsLabel.Font = Enum.Font.GothamBold
+studsLabel.Text = "studs"
+studsLabel.TextColor3 = C.gray
+studsLabel.TextSize = 10
+studsLabel.TextXAlignment = Enum.TextXAlignment.Left
+studsLabel.ZIndex = 5
+studsLabel.Parent = walkCard
+
+local studsBox = makeNumBox(walkCard, tostring(config.CFrameStuds), 48, 44, "studs")
+
+local walkToggle = Instance.new("TextButton")
+walkToggle.AnchorPoint = Vector2.new(1, 0.5)
+walkToggle.Position = UDim2.new(1, -8, 0, 36)
+walkToggle.Size = UDim2.fromOffset(72, 22)
+walkToggle.BackgroundColor3 = C.input
+walkToggle.BackgroundTransparency = 0.25
+walkToggle.BorderSizePixel = 0
+walkToggle.Text = "WALK"
+walkToggle.TextColor3 = C.gray
+walkToggle.TextSize = 11
+walkToggle.Font = Enum.Font.GothamBlack
+walkToggle.AutoButtonColor = false
+walkToggle.ZIndex = 5
+walkToggle.Parent = walkCard
+Instance.new("UICorner", walkToggle).CornerRadius = UDim.new(0, 8)
+local walkStroke = Instance.new("UIStroke", walkToggle)
+walkStroke.Color = C.accent
+walkStroke.Thickness = 1
+walkStroke.Transparency = 0.5
+
+local delayLabel2 = Instance.new("TextLabel")
+delayLabel2.BackgroundTransparency = 1
+delayLabel2.Position = UDim2.new(0, 14, 1, -24)
+delayLabel2.Size = UDim2.new(0, 36, 0, 18)
+delayLabel2.Font = Enum.Font.GothamBold
+delayLabel2.Text = "delay"
+delayLabel2.TextColor3 = C.gray
+delayLabel2.TextSize = 10
+delayLabel2.TextXAlignment = Enum.TextXAlignment.Left
+delayLabel2.ZIndex = 5
+delayLabel2.Parent = walkCard
+
+local walkDelayBox = Instance.new("TextBox")
+walkDelayBox.Position = UDim2.new(0, 48, 1, -25)
+walkDelayBox.Size = UDim2.new(1, -128, 0, 20)
+walkDelayBox.BackgroundColor3 = C.input
+walkDelayBox.BackgroundTransparency = 0.25
+walkDelayBox.BorderSizePixel = 0
+walkDelayBox.Text = tostring(config.CFrameDelay)
+walkDelayBox.Font = Enum.Font.GothamBold
+walkDelayBox.TextSize = 12
+walkDelayBox.TextColor3 = C.white
+walkDelayBox.ClearTextOnFocus = false
+walkDelayBox.ZIndex = 5
+walkDelayBox.Parent = walkCard
+Instance.new("UICorner", walkDelayBox).CornerRadius = UDim.new(0, 8)
+local delayStroke = Instance.new("UIStroke", walkDelayBox)
+delayStroke.Color = C.accent
+delayStroke.Thickness = 1
+delayStroke.Transparency = 0.55
+
+studsBox.FocusLost:Connect(function()
+    local v = tonumber(studsBox.Text) or config.CFrameStuds
+    config.CFrameStuds = math.max(1, v)
+    if config.StreamerMode then studsBox.Text = "---" else studsBox.Text = tostring(config.CFrameStuds) end
+    saveConfig()
+end)
+walkDelayBox.FocusLost:Connect(function()
+    local v = tonumber(walkDelayBox.Text) or config.CFrameDelay
+    config.CFrameDelay = math.max(0, v)
+    if config.StreamerMode then walkDelayBox.Text = "---" else walkDelayBox.Text = tostring(config.CFrameDelay) end
+    saveConfig()
+end)
+registerStreamerBox(studsBox, function() return config.CFrameStuds end)
+registerStreamerBox(walkDelayBox, function() return config.CFrameDelay end)
+
+-- ============ BACKGROUND PICKER ============
+local bgRow = Instance.new("Frame")
+bgRow.Position = UDim2.new(0, 12, 0, 236)
+bgRow.Size = UDim2.new(1, -24, 0, 54)
+bgRow.BackgroundColor3 = C.dark
+bgRow.BackgroundTransparency = 0.4
+bgRow.ZIndex = 3
+bgRow.Parent = expanded
+Instance.new("UICorner", bgRow).CornerRadius = UDim.new(0, 12)
+
+local bgTitle = Instance.new("TextLabel")
+bgTitle.Position = UDim2.new(0, 14, 0, 4)
+bgTitle.Size = UDim2.new(1, -28, 0, 12)
+bgTitle.BackgroundTransparency = 1
+bgTitle.Text = "BACKGROUND"
+bgTitle.TextColor3 = C.gray
+bgTitle.TextSize = 10
+bgTitle.Font = Enum.Font.GothamBold
+bgTitle.TextXAlignment = Enum.TextXAlignment.Left
+bgTitle.ZIndex = 5
+bgTitle.Parent = bgRow
+
+local bgButtons = Instance.new("Frame")
+bgButtons.Position = UDim2.new(0, 10, 0, 18)
+bgButtons.Size = UDim2.new(1, -20, 0, 32)
+bgButtons.BackgroundTransparency = 1
+bgButtons.ZIndex = 4
+bgButtons.Parent = bgRow
+local layout = Instance.new("UIListLayout", bgButtons)
+layout.FillDirection = Enum.FillDirection.Horizontal
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+layout.VerticalAlignment = Enum.VerticalAlignment.Center
+layout.Padding = UDim.new(0, 6)
+
+local bgBtnRefs = {}
+local function refreshBgButtons()
+    for _, e in ipairs(bgBtnRefs) do
+        local sel = (e.id == (config.BackgroundId or ""))
+        e.stroke.Color = sel and C.accent or Color3.fromRGB(55, 55, 65)
+        e.stroke.Thickness = sel and 1.6 or 1
+        e.lbl.TextColor3 = sel and C.accent or C.gray
+    end
+end
+
+for _, opt in ipairs(BG_OPTIONS) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.fromOffset(36, 30)
+    btn.BackgroundColor3 = Color3.fromRGB(12, 12, 14)
+    btn.BorderSizePixel = 0
+    btn.Text = ""
+    btn.AutoButtonColor = false
+    btn.ZIndex = 5
+    btn.Parent = bgButtons
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+    local stroke = Instance.new("UIStroke", btn)
+    stroke.Color = Color3.fromRGB(55, 55, 65)
+    stroke.Thickness = 1
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    if opt.id ~= "" then
+        local thumb = Instance.new("ImageLabel", btn)
+        thumb.Size = UDim2.new(1, 0, 1, 0)
+        thumb.BackgroundTransparency = 1
+        thumb.Image = "rbxassetid://" .. opt.id
+        thumb.ScaleType = Enum.ScaleType.Crop
+        thumb.ZIndex = 5
+        Instance.new("UICorner", thumb).CornerRadius = UDim.new(0, 8)
+    end
+    local lbl = Instance.new("TextLabel", btn)
+    lbl.Size = UDim2.new(1, 0, 1, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = opt.id == "" and "Off" or ""
+    lbl.TextColor3 = C.gray
+    lbl.TextSize = 10
+    lbl.Font = Enum.Font.GothamBold
+    lbl.ZIndex = 6
+    btn.MouseButton1Click:Connect(function()
+        applyBackground(opt.id); refreshBgButtons(); saveConfig()
+    end)
+    bgBtnRefs[#bgBtnRefs + 1] = { id = opt.id, stroke = stroke, lbl = lbl }
+end
+refreshBgButtons()
+
+-- ============ THEME SWITCHER ============
+local themeRow = Instance.new("Frame")
+themeRow.Name = "ThemeSwitcher"
+themeRow.Position = UDim2.new(0, 12, 0, 298)
+themeRow.Size = UDim2.new(1, -24, 0, 58)
+themeRow.BackgroundColor3 = C.dark
+themeRow.BackgroundTransparency = 0.4
+themeRow.ZIndex = 3
+themeRow.Parent = expanded
+Instance.new("UICorner", themeRow).CornerRadius = UDim.new(0, 12)
+
+local themeTitle = Instance.new("TextLabel")
+themeTitle.Position = UDim2.new(0, 14, 0, 4)
+themeTitle.Size = UDim2.new(1, -28, 0, 12)
+themeTitle.BackgroundTransparency = 1
+themeTitle.Text = "THEME"
+themeTitle.TextColor3 = C.gray
+themeTitle.TextSize = 10
+themeTitle.Font = Enum.Font.GothamBold
+themeTitle.TextXAlignment = Enum.TextXAlignment.Left
+themeTitle.ZIndex = 5
+themeTitle.Parent = themeRow
+
+local chipHold = Instance.new("Frame")
+chipHold.Position = UDim2.new(0, 10, 0, 20)
+chipHold.Size = UDim2.new(1, -20, 0, 30)
+chipHold.BackgroundTransparency = 1
+chipHold.ZIndex = 5
+chipHold.Parent = themeRow
+local chipLay = Instance.new("UIListLayout", chipHold)
+chipLay.FillDirection = Enum.FillDirection.Horizontal
+chipLay.HorizontalAlignment = Enum.HorizontalAlignment.Left
+chipLay.VerticalAlignment = Enum.VerticalAlignment.Center
+chipLay.Padding = UDim.new(0, 6)
+chipLay.SortOrder = Enum.SortOrder.LayoutOrder
+
+local themeChips = {}
+local function refreshThemeChips()
+    local cur = tostring(config.ThemeName or "Purple")
+    for name, btn in pairs(themeChips) do
+        local on = (name == cur)
+        local col = THEME_COLORS[name]
+        btn.BackgroundColor3 = on and col or Color3.fromRGB(30, 30, 34)
+        btn.TextColor3 = on and Color3.fromRGB(12, 10, 16) or Color3.fromRGB(180, 180, 190)
+        local st = btn:FindFirstChildOfClass("UIStroke")
+        if st and col then st.Color = col; st.Transparency = on and 0.1 or 0.45 end
+    end
+end
+
+local accentElements = { strokes = {}, texts = {}, bgs = {} }
+local function trackStroke(s) if s then accentElements.strokes[#accentElements.strokes + 1] = s end end
+local function trackText(t) if t then accentElements.texts[#accentElements.texts + 1] = t end end
+trackStroke(lockStroke); trackStroke(powerStroke); trackStroke(keyStroke)
+trackStroke(walkStroke); trackStroke(delayStroke); trackStroke(streamerStroke)
+trackText(sub); trackText(powerBox)
+for _, child in ipairs(powerCard:GetChildren()) do
+    if child:IsA("TextButton") then trackStroke(child:FindFirstChildOfClass("UIStroke")) end
+end
+trackStroke(studsBox:FindFirstChildOfClass("UIStroke"))
+
+local function applyAccent(name)
+    name = THEME_COLORS[name] and name or "Purple"
+    config.ThemeName = name
+    local col = THEME_COLORS[name]
+    C.accent = col
+    C.accentD = darkenAccent(col)
+    C.input = themeInputColor(col)
+    C.dark  = themeDarkColor(col)
+
+    if bg and bg.Parent and bg.Visible and bg.Image ~= "" then
+        TweenService:Create(bg, TweenInfo.new(0.25, Enum.EasingStyle.Quad), { ImageColor3 = bgTintFor(col) }):Play()
+    end
+    powerCard.BackgroundColor3 = C.dark
+    keyRow.BackgroundColor3    = C.dark
+    walkCard.BackgroundColor3  = C.dark
+    bgRow.BackgroundColor3     = C.dark
+    themeRow.BackgroundColor3  = C.dark
+    powerBox.BackgroundColor3     = C.input
+    keyBtn.BackgroundColor3       = C.input
+    studsBox.BackgroundColor3     = C.input
+    walkDelayBox.BackgroundColor3 = C.input
+    minusBtn.BackgroundColor3     = C.input
+    plusBtn.BackgroundColor3      = C.input
+    if not config.CFrameEnabled then walkToggle.BackgroundColor3 = C.input end
+    if not config.MainLocked then
+        lockBtn.BackgroundColor3 = C.dark
+        minBtn.BackgroundColor3  = C.dark
+    else
+        minBtn.BackgroundColor3  = C.dark
+    end
+    for _, s in ipairs(accentElements.strokes) do
+        if s and s.Parent then s.Color = col end
+    end
+    for _, t in ipairs(accentElements.texts) do
+        if t and t.Parent then
+            if t == powerBox or t == sub then t.TextColor3 = col
+            elseif t == keyBtn and listening then t.TextColor3 = col end
+        end
+    end
+    if not lagging then
+        startBtn.BackgroundColor3 = col
+        miniStartBtn.BackgroundColor3 = col
+    end
+    if config.MainLocked then
+        lockBtn.BackgroundColor3 = col
+        lockStroke.Color = col
+        lockStroke.Transparency = 0.1
+    else
+        lockStroke.Color = col
+    end
+    if config.CFrameEnabled then
+        walkToggle.BackgroundColor3 = col
+        walkStroke.Color = col
+        walkStroke.Transparency = 0.1
+    else
+        walkStroke.Color = col
+    end
+    paintStreamer()
+    refreshBgButtons()
+    refreshThemeChips()
+    if refreshModeChips then pcall(refreshModeChips) end
+    saveConfig()
+end
+
+for i, name in ipairs(THEME_ORDER) do
+    local col = THEME_COLORS[name]
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.fromOffset(isMobile and 46 or 54, 26)
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 34)
+    b.BorderSizePixel = 0
+    b.Text = name
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = isMobile and 10 or 11
+    b.TextColor3 = Color3.fromRGB(180, 180, 190)
+    b.AutoButtonColor = false
+    b.LayoutOrder = i
+    b.ZIndex = 6
+    b.Parent = chipHold
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+    local st = Instance.new("UIStroke", b)
+    st.Color = col
+    st.Thickness = 1
+    st.Transparency = 0.45
+    st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    Instance.new("UITextSizeConstraint", b).MaxTextSize = isMobile and 10 or 11
+    b.MouseButton1Click:Connect(function() applyAccent(name) end)
+    themeChips[name] = b
+end
+refreshThemeChips()
+
+-- ============ MODE SWITCHER (V1 / V2 K7) ============
+if config.Mode ~= "V1" and config.Mode ~= "V2" then config.Mode = "V2" end
+
+local modeRow = Instance.new("Frame")
+modeRow.Name = "ModeSwitcher"
+modeRow.Position = UDim2.new(0, 12, 0, 362)
+modeRow.Size = UDim2.new(1, -24, 0, 46)
+modeRow.BackgroundColor3 = C.dark
+modeRow.BackgroundTransparency = 0.4
+modeRow.ZIndex = 3
+modeRow.Parent = expanded
+Instance.new("UICorner", modeRow).CornerRadius = UDim.new(0, 12)
+
+local modeTitle = Instance.new("TextLabel")
+modeTitle.Position = UDim2.new(0, 14, 0, 4)
+modeTitle.Size = UDim2.new(1, -28, 0, 12)
+modeTitle.BackgroundTransparency = 1
+modeTitle.Text = "MODE"
+modeTitle.TextColor3 = C.gray
+modeTitle.TextSize = 10
+modeTitle.Font = Enum.Font.GothamBold
+modeTitle.TextXAlignment = Enum.TextXAlignment.Left
+modeTitle.ZIndex = 5
+modeTitle.Parent = modeRow
+
+local modeHold = Instance.new("Frame")
+modeHold.Position = UDim2.new(0, 10, 0, 18)
+modeHold.Size = UDim2.new(1, -20, 0, 24)
+modeHold.BackgroundTransparency = 1
+modeHold.ZIndex = 5
+modeHold.Parent = modeRow
+local modeLay = Instance.new("UIListLayout", modeHold)
+modeLay.FillDirection = Enum.FillDirection.Horizontal
+modeLay.HorizontalAlignment = Enum.HorizontalAlignment.Left
+modeLay.VerticalAlignment = Enum.VerticalAlignment.Center
+modeLay.Padding = UDim.new(0, 6)
+modeLay.SortOrder = Enum.SortOrder.LayoutOrder
+
+local modeChips = {}
+local function refreshModeChips()
+    for name, b in pairs(modeChips) do
+        local sel = (name == config.Mode)
+        b.BackgroundColor3 = sel and C.accent or Color3.fromRGB(30, 30, 34)
+        b.TextColor3 = sel and Color3.fromRGB(12, 10, 16) or Color3.fromRGB(180, 180, 190)
+        local st = b:FindFirstChildOfClass("UIStroke")
+        if st then st.Color = C.accent; st.Transparency = sel and 0.1 or 0.45 end
+    end
+end
+
+local MODE_LABELS = { V1 = "V1", V2 = "V2" }
+for i, name in ipairs({ "V1", "V2" }) do
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.fromOffset(isMobile and 80 or 96, 22)
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 34)
+    b.BorderSizePixel = 0
+    b.Text = MODE_LABELS[name]
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = isMobile and 10 or 11
+    b.TextColor3 = Color3.fromRGB(180, 180, 190)
+    b.AutoButtonColor = false
+    b.LayoutOrder = i
+    b.ZIndex = 6
+    b.Parent = modeHold
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+    local st = Instance.new("UIStroke", b)
+    st.Color = C.accent
+    st.Thickness = 1
+    st.Transparency = 0.45
+    st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    b.MouseButton1Click:Connect(function()
+        config.Mode = name
+        refreshModeChips()
+        saveConfig()
+    end)
+    modeChips[name] = b
+end
+refreshModeChips()
+
+-- ============ CFRAME WALK LOGIC ============
+local function startCFrameWalk()
+    if cframeConn then return end
+    cframeConn = RunService.RenderStepped:Connect(function()
+        local char = LocalPlayer.Character
+        if not char then return end
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if not hum or not hrp then return end
+        local mv = hum.MoveDirection
+        if mv.Magnitude > 0 then
+            local now = tick()
+            if now - lastWalkTime >= config.CFrameDelay then
+                lastWalkTime = now
+                hrp.CFrame = hrp.CFrame + (mv * config.CFrameStuds)
+            end
+        end
+    end)
+end
+local function stopCFrameWalk()
+    if cframeConn then cframeConn:Disconnect(); cframeConn = nil end
+end
+local function paintWalk()
+    if config.CFrameEnabled then
+        walkToggle.Text = "WALK ON"
+        walkToggle.BackgroundColor3 = C.accent
+        walkToggle.TextColor3 = C.white
+        walkStroke.Transparency = 0.1
+    else
+        walkToggle.Text = "WALK"
+        walkToggle.BackgroundColor3 = C.input
+        walkToggle.TextColor3 = C.gray
+        walkStroke.Transparency = 0.5
+    end
+end
+local function applyWalkState()
+    paintWalk()
+    if config.CFrameEnabled and lagging then startCFrameWalk() else stopCFrameWalk() end
+end
+walkToggle.MouseButton1Click:Connect(function()
+    config.CFrameEnabled = not config.CFrameEnabled
+    applyWalkState(); saveConfig()
+end)
+
+-- ============ PACKET LAG ============
+local function paintRunning()
+    tween(startBtn, 0.15, { BackgroundColor3 = C.green })
+    startBtn.Text = "STOP"
+    miniStartBtn.Text = "STOP"
+    tween(miniStartBtn, 0.15, { BackgroundColor3 = C.green })
+end
+local function paintIdle()
+    tween(startBtn, 0.15, { BackgroundColor3 = C.accent })
+    startBtn.Text = "START"
+    miniStartBtn.Text = "START"
+    tween(miniStartBtn, 0.15, { BackgroundColor3 = C.accent })
+end
+local function startLagging()
+    if lagging then return end
+    if not Event then return end
+    setIntensity(powerBox.Text)
+    lagging = true
+    paintRunning()
+    lagThread = task.spawn(function()
+        local lastInt = config.Intensity
+        local lastMode = config.Mode
+        local payload = table.create(lastInt, function() end)
+        while lagging do
+            if config.Intensity ~= lastInt or config.Mode ~= lastMode then
+                lastInt = config.Intensity
+                lastMode = config.Mode
+                payload = table.create(lastInt, function() end)
+            end
+            if config.Mode == "V2" then
+                for _ = 1, 3 do
+                    pcall(function() Event:FireServer(payload) end)
+                end
+                task.wait(0.01)
+            else
+                pcall(function() Event:FireServer(payload) end)
+                task.wait(0.01)
+            end
+        end
+    end)
+    applyWalkState()
+end
+local function stopLagging()
+    if not lagging then return end
+    lagging = false
+    if lagThread then pcall(task.cancel, lagThread); lagThread = nil end
+    paintIdle()
+    applyWalkState()
+end
+startBtn.MouseButton1Click:Connect(function()
+    if lagging then stopLagging() else startLagging() end
+end)
+miniStartBtn.MouseButton1Click:Connect(function()
+    if lagging then stopLagging() else startLagging() end
+end)
+UserInputService.InputBegan:Connect(function(input, gp)
+    if listening then return end
+    local isPad = input.UserInputType.Name:match("^Gamepad%d") ~= nil
+    if isPad then
+        if isGamepadKey(config.Keybind) and input.KeyCode.Name == config.Keybind then
+            if lagging then stopLagging() else startLagging() end
+        end
+    elseif not gp and input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode.Name == config.Keybind then
+        if lagging then stopLagging() else startLagging() end
+    end
+end)
+
+-- ============ MINIMIZE / EXPAND ============
+local function applyMinimized()
+    if config.Minimized then
+        main.Size = UDim2.fromOffset(GUI_W, MINI_H)
+        expanded.Visible = false
+        miniBar.Visible = true
+        minBtn.Text = "+"
+    else
+        main.Size = UDim2.fromOffset(GUI_W, GUI_H)
+        expanded.Visible = true
+        miniBar.Visible = false
+        minBtn.Text = "-"
+    end
+end
+minBtn.MouseButton1Click:Connect(function()
+    config.Minimized = not config.Minimized
+    applyMinimized(); saveConfig()
+end)
+
+-- ============ DRAG ============
+local dragging, dragStart, startPos, touchIndex = false
+local function clampPos(pos)
+    local cam = workspace.CurrentCamera
+    local vs = cam and cam.ViewportSize or Vector2.new(1920, 1080)
+    local inset = GuiService:GetGuiInset()
+    local x = math.clamp(pos.X.Offset + pos.X.Scale * vs.X, 0, math.max(0, vs.X - main.AbsoluteSize.X))
+    local y = math.clamp(pos.Y.Offset + pos.Y.Scale * (vs.Y - inset.Y), 0, math.max(0, vs.Y - inset.Y - main.AbsoluteSize.Y))
+    return UDim2.fromOffset(x, y)
+end
+main.InputBegan:Connect(function(input)
+    if config.MainLocked then return end
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+        touchIndex = input.UserInputType == Enum.UserInputType.Touch and input.UserInputIndex or nil
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if not dragging then return end
+    local isTouch = input.UserInputType == Enum.UserInputType.Touch
+    if isTouch or input.UserInputType == Enum.UserInputType.MouseMovement then
+        if isTouch and touchIndex and input.UserInputIndex ~= touchIndex then return end
+        local delta = input.Position - dragStart
+        main.Position = clampPos(UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        ))
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if not dragging then return end
+    local isTouch = input.UserInputType == Enum.UserInputType.Touch
+    if isTouch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        if isTouch and touchIndex and input.UserInputIndex ~= touchIndex then return end
+        dragging = false
+        touchIndex = nil
+        config.MainX = main.Position.X.Offset
+        config.MainY = main.Position.Y.Offset
+        saveConfig()
+    end -- violette packet
+-- Built by Olivia — https://discord.gg/ojailbreaks
+-- (local-only build, no remote sync)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local HttpService = game:GetService("HttpService")
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+
+-- ============ BACKGROUNDS ============
+local BG_OPTIONS = {
+    { key = "off", label = "None", id = "" },
+    { key = "bg1", label = "BG 1", id = "71792293290595" },
+    { key = "bg4", label = "BG 4", id = "125423918880160" },
+    { key = "bg6", label = "BG 6", id = "119934726907659" },
+    { key = "bg8", label = "BG 8", id = "121229055542067" },
+}
+
+-- ============ THEME PALETTE ============
+local THEME_COLORS = {
+    Purple = Color3.fromRGB(175, 95, 255),
+    Red    = Color3.fromRGB(255, 72, 88),
+    Blue   = Color3.fromRGB(55, 145, 255),
+    Pink   = Color3.fromRGB(255, 110, 185),
+}
+local THEME_ORDER = { "Purple", "Red", "Blue", "Pink" }
+
+-- ============ CONFIG ============
+local CONFIG_FILE = "violette_packet_config.json"
+local config = {
+    Intensity = 15000,
+    Keybind = "V",
+    Mode = "V2",
+    CFrameStuds = 8,
+    CFrameDelay = 0.1,
+    CFrameEnabled = false,
+    BackgroundId = "71792293290595",
+    ThemeName = "Purple",
+    MainLocked = false,
+    MainX = nil,
+    MainY = nil,
+    Minimized = false,
+    StreamerMode = false,
+}
+
+local function saveConfig()
+    if writefile then
+        pcall(function()
+            writefile(CONFIG_FILE, HttpService:JSONEncode(config))
+        end)
+    end
+end
+
+local function loadConfig()
+    if isfile and isfile(CONFIG_FILE) then
+        local ok, data = pcall(function()
+            return HttpService:JSONDecode(readfile(CONFIG_FILE))
+        end)
+        if ok and type(data) == "table" then
+            for k, v in pairs(data) do
+                if config[k] ~= nil and type(v) == type(config[k]) then
+                    config[k] = v
+                end
+            end
+        end
+    end
+end
+loadConfig()
+
+if not THEME_COLORS[config.ThemeName] then
+    config.ThemeName = "Purple"
+end
+
+-- ============ STATE ============
+local lagging = false
+local lagThread = nil
+local cframeConn = nil
+local lastWalkTime = 0
+
+-- ============ STREAMER MODE ============
+local streamerMasks = {}
+local function registerStreamerBox(tb, getReal)
+    local function applyMask()
+        if config.StreamerMode and not tb:IsFocused() then
+            tb.Text = "---"
+        else
+            local v = getReal()
+            tb.Text = (type(v) == "number" and v == math.floor(v)) and tostring(math.floor(v)) or tostring(v)
+        end
+    end
+    streamerMasks[#streamerMasks + 1] = applyMask
+    tb.Focused:Connect(function()
+        if config.StreamerMode then
+            local v = getReal()
+            tb.Text = (type(v) == "number" and v == math.floor(v)) and tostring(math.floor(v)) or tostring(v)
+        end
+    end)
+    return applyMask
+end
+local function refreshStreamerMasks()
+    for _, fn in ipairs(streamerMasks) do pcall(fn) end
+end
+
+-- ============ PACKET EVENT ============
+local Event
+do
+    local ok, net = pcall(function()
+        local pkgs = ReplicatedStorage:WaitForChild("Packages", 5)
+        return pkgs and pkgs:WaitForChild("Net", 5)
+    end)
+    if ok and net then
+        local kids = net:GetChildren()
+        Event = kids[6]
+    end
+end
+
+-- ============ THEME ============
+local C = {
+    bg = Color3.fromRGB(8, 8, 8),
+    dark = Color3.fromRGB(18, 18, 18),
+    panel = Color3.fromRGB(25, 25, 25),
+    input = Color3.fromRGB(32, 24, 44),
+    accent = THEME_COLORS[config.ThemeName] or THEME_COLORS.Purple,
+    accentD = Color3.fromRGB(120, 60, 200),
+    white = Color3.fromRGB(255, 255, 255),
+    gray = Color3.fromRGB(170, 160, 185),
+    green = Color3.fromRGB(80, 255, 100),
+    red = Color3.fromRGB(255, 80, 80),
+    toggleOff= Color3.fromRGB(40, 40, 40),
+}
+local function darkenAccent(col)
+    local h, s, v = col:ToHSV()
+    return Color3.fromHSV(h, math.clamp(s * 1.05, 0, 1), math.clamp(v * 0.55, 0, 1))
+end
+C.accentD = darkenAccent(C.accent)
+local function tween(obj, t, props)
+    TweenService:Create(obj, TweenInfo.new(t, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props):Play()
+end
+
+-- ============ GUI ============
+local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+local GUI_W, GUI_H = isMobile and 230 or 280, isMobile and 488 or 518
+local MINI_H = 92
+
+do
+    local old = CoreGui:FindFirstChild("violette packet")
+    if old then old:Destroy() end
+    local pg = LocalPlayer:FindFirstChild("PlayerGui")
+    local old2 = pg and pg:FindFirstChild("violette packet")
+    if old2 then old2:Destroy() end
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "violette packet"
+if not pcall(function() screenGui.Parent = CoreGui end) then
+    screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+screenGui.ResetOnSpawn = false
+screenGui.DisplayOrder = 10
+screenGui.IgnoreGuiInset = true
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.Size = UDim2.fromOffset(GUI_W, config.Minimized and MINI_H or GUI_H)
+if config.MainX and config.MainY then
+    main.Position = UDim2.fromOffset(config.MainX, config.MainY)
+else
+    main.Position = UDim2.new(0.5, -GUI_W / 2, 0.5, -(config.Minimized and MINI_H or GUI_H) / 2)
+end
+main.BackgroundColor3 = C.bg
+main.BorderSizePixel = 0
+main.Active = true
+main.ClipsDescendants = true
+main.Parent = screenGui
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
+
+local bg = Instance.new("ImageLabel")
+bg.Name = "VioletteBackground"
+bg.Size = UDim2.new(1, 0, 1, 0)
+bg.ScaleType = Enum.ScaleType.Crop
+bg.BackgroundTransparency = 1
+bg.ImageColor3 = Color3.new(1, 1, 1)
+bg.ZIndex = 0
+bg.Parent = main
+Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 16)
+
+local PURPLE_REF = Color3.fromRGB(175, 95, 255)
+local function bgTintFor(accent)
+    local r = accent.R / PURPLE_REF.R
+    local g = accent.G / PURPLE_REF.G
+    local b = accent.B / PURPLE_REF.B
+    local m = math.max(r, g, b, 1e-4)
+    return Color3.new(r / m, g / m, b / m)
+end
+local function themeInputColor(accent)
+    local h, s, v = accent:ToHSV()
+    return Color3.fromHSV(h, math.clamp(s * 0.55, 0.15, 0.7), math.clamp(v * 0.22, 0.08, 0.22))
+end
+local function themeDarkColor(accent)
+    local h, s, v = accent:ToHSV()
+    return Color3.fromHSV(h, math.clamp(s * 0.25, 0.05, 0.4), math.clamp(v * 0.12, 0.05, 0.12))
+end
+
+local function applyBackground(id)
+    config.BackgroundId = tostring(id or "")
+    if config.BackgroundId == "" then
+        bg.Image = ""
+        bg.Visible = false
+    else
+        bg.Image = "rbxassetid://" .. config.BackgroundId
+        bg.Visible = true
+        bg.ImageColor3 = bgTintFor(C.accent)
+    end
+end
+applyBackground(config.BackgroundId)
+
+-- ============ HEADER ============
+local header = Instance.new("Frame")
+header.BackgroundTransparency = 1
+header.Size = UDim2.new(1, 0, 0, 48)
+header.Active = true
+header.ZIndex = 5
+header.Parent = main
+
+local title = Instance.new("TextLabel")
+title.BackgroundTransparency = 1
+title.Position = UDim2.new(0, 16, 0, 6)
+title.Size = UDim2.new(1, -130, 0, 18)
+title.Font = Enum.Font.GothamBlack
+title.Text = "violette packet"
+title.TextColor3 = C.white
+title.TextSize = isMobile and 13 or 15
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.ZIndex = 5
+title.Parent = header
+
+local sub = Instance.new("TextLabel")
+sub.BackgroundTransparency = 1
+sub.Position = UDim2.new(0, 16, 0, 26)
+sub.Size = UDim2.new(1, -130, 0, 14)
+sub.Font = Enum.Font.Gotham
+sub.Text = "Packet Flood · Violette"
+sub.TextColor3 = C.accent
+sub.TextSize = isMobile and 10 or 11
+sub.TextXAlignment = Enum.TextXAlignment.Left
+sub.ZIndex = 5
+sub.Parent = header
+
+local minBtn = Instance.new("TextButton")
+minBtn.AnchorPoint = Vector2.new(1, 0.5)
+minBtn.Position = UDim2.new(1, -12, 0.5, 0)
+minBtn.Size = UDim2.fromOffset(24, 24)
+minBtn.BackgroundColor3 = C.dark
+minBtn.BackgroundTransparency = 0.35
+minBtn.Text = "-"
+minBtn.TextColor3 = C.white
+minBtn.TextSize = 16
+minBtn.Font = Enum.Font.GothamBlack
+minBtn.ZIndex = 5
+minBtn.Parent = header
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 6)
+
+local lockBtn = Instance.new("TextButton")
+lockBtn.AnchorPoint = Vector2.new(1, 0.5)
+lockBtn.Position = UDim2.new(1, -44, 0.5, 0)
+lockBtn.Size = UDim2.fromOffset(28, 24)
+lockBtn.BackgroundColor3 = C.dark
+lockBtn.BackgroundTransparency = 0.35
+lockBtn.Text = "L"
+lockBtn.TextColor3 = C.gray
+lockBtn.TextSize = 12
+lockBtn.Font = Enum.Font.GothamBlack
+lockBtn.ZIndex = 5
+lockBtn.Parent = header
+Instance.new("UICorner", lockBtn).CornerRadius = UDim.new(0, 6)
+local lockStroke = Instance.new("UIStroke", lockBtn)
+lockStroke.Thickness = 1
+lockStroke.Color = C.accent
+lockStroke.Transparency = 0.6
+
+local function paintLock()
+    if config.MainLocked then
+        lockBtn.TextColor3 = C.white
+        lockBtn.BackgroundColor3 = C.accent
+        lockBtn.BackgroundTransparency = 0
+        lockStroke.Transparency = 0.1
+    else
+        lockBtn.TextColor3 = C.gray
+        lockBtn.BackgroundColor3 = C.dark
+        lockBtn.BackgroundTransparency = 0.35
+        lockStroke.Transparency = 0.6
+    end
+end
+paintLock()
+lockBtn.MouseButton1Click:Connect(function()
+    config.MainLocked = not config.MainLocked
+    paintLock(); saveConfig()
+end)
+
+local streamerBtn = Instance.new("TextButton")
+streamerBtn.Name = "StreamerBtn"
+streamerBtn.AnchorPoint = Vector2.new(1, 0.5)
+streamerBtn.Position = UDim2.new(1, -78, 0.5, 0)
+streamerBtn.Size = UDim2.fromOffset(28, 24)
+streamerBtn.BackgroundColor3 = C.dark
+streamerBtn.BackgroundTransparency = 0.35
+streamerBtn.Text = "S"
+streamerBtn.TextColor3 = C.gray
+streamerBtn.TextSize = 12
+streamerBtn.Font = Enum.Font.GothamBlack
+streamerBtn.ZIndex = 5
+streamerBtn.Parent = header
+Instance.new("UICorner", streamerBtn).CornerRadius = UDim.new(0, 6)
+local streamerStroke = Instance.new("UIStroke", streamerBtn)
+streamerStroke.Thickness = 1
+streamerStroke.Color = C.accent
+streamerStroke.Transparency = 0.6
+
+local function paintStreamer()
+    if config.StreamerMode then
+        streamerBtn.TextColor3 = C.white
+        streamerBtn.BackgroundColor3 = C.accent
+        streamerBtn.BackgroundTransparency = 0
+        streamerStroke.Transparency = 0.1
+    else
+        streamerBtn.TextColor3 = C.gray
+        streamerBtn.BackgroundColor3 = C.dark
+        streamerBtn.BackgroundTransparency = 0.35
+        streamerStroke.Transparency = 0.6
+    end
+end
+paintStreamer()
+streamerBtn.MouseButton1Click:Connect(function()
+    config.StreamerMode = not config.StreamerMode
+    paintStreamer()
+    refreshStreamerMasks()
+    saveConfig()
+end)
+
+-- ============ CONTENT ============
+local content = Instance.new("Frame")
+content.BackgroundTransparency = 1
+content.Position = UDim2.new(0, 0, 0, 48)
+content.Size = UDim2.new(1, 0, 1, -48)
+content.ClipsDescendants = true
+content.ZIndex = 2
+content.Parent = main
+
+local miniBar = Instance.new("Frame")
+miniBar.Name = "MiniBar"
+miniBar.BackgroundTransparency = 1
+miniBar.Position = UDim2.new(0, 12, 0, 8)
+miniBar.Size = UDim2.new(1, -24, 0, 34)
+miniBar.Visible = config.Minimized
+miniBar.ZIndex = 4
+miniBar.Parent = content
+
+local miniStartBtn = Instance.new("TextButton")
+miniStartBtn.Position = UDim2.new(0, 0, 0, 0)
+miniStartBtn.Size = UDim2.new(0, 96, 1, 0)
+miniStartBtn.BackgroundColor3 = C.accent
+miniStartBtn.BorderSizePixel = 0
+miniStartBtn.Text = "START"
+miniStartBtn.TextColor3 = C.white
+miniStartBtn.TextSize = 13
+miniStartBtn.Font = Enum.Font.GothamBlack
+miniStartBtn.AutoButtonColor = false
+miniStartBtn.ZIndex = 5
+miniStartBtn.Parent = miniBar
+Instance.new("UICorner", miniStartBtn).CornerRadius = UDim.new(0, 10)
+
+local expanded = Instance.new("Frame")
+expanded.Name = "Expanded"
+expanded.BackgroundTransparency = 1
+expanded.Position = UDim2.new(0, 0, 0, 0)
+expanded.Size = UDim2.new(1, 0, 1, 0)
+expanded.Visible = not config.Minimized
+expanded.ZIndex = 2
+expanded.Parent = content
+
+-- ============ POWER CARD ============
+local powerCard = Instance.new("Frame")
+powerCard.Position = UDim2.new(0, 12, 0, 8)
+powerCard.Size = UDim2.new(1, -24, 0, 54)
+powerCard.BackgroundColor3 = C.dark
+powerCard.BackgroundTransparency = 0.4
+powerCard.ZIndex = 3
+powerCard.Parent = expanded
+Instance.new("UICorner", powerCard).CornerRadius = UDim.new(0, 12)
+
+local powerLabel = Instance.new("TextLabel")
+powerLabel.BackgroundTransparency = 1
+powerLabel.Position = UDim2.new(0, 14, 0, 6)
+powerLabel.Size = UDim2.new(1, -28, 0, 14)
+powerLabel.Font = Enum.Font.GothamBold
+powerLabel.Text = "PACKET POWER"
+powerLabel.TextColor3 = C.gray
+powerLabel.TextSize = 10
+powerLabel.TextXAlignment = Enum.TextXAlignment.Left
+powerLabel.ZIndex = 5
+powerLabel.Parent = powerCard
+
+local function makeStepBtn(parent, text, pos)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.fromOffset(28, 26)
+    b.Position = pos
+    b.BackgroundColor3 = C.input
+    b.BackgroundTransparency = 0.25
+    b.BorderSizePixel = 0
+    b.Text = text
+    b.TextColor3 = C.white
+    b.TextSize = 16
+    b.Font = Enum.Font.GothamBlack
+    b.AutoButtonColor = false
+    b.ZIndex = 6
+    b.Parent = parent
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+    local s = Instance.new("UIStroke", b)
+    s.Color = C.accent
+    s.Thickness = 1
+    s.Transparency = 0.55
+    return b
+end
+local minusBtn = makeStepBtn(powerCard, "-", UDim2.new(0, 14, 1, -32))
+local plusBtn = makeStepBtn(powerCard, "+", UDim2.new(1, -42, 1, -32))
+
+local powerBox = Instance.new("TextBox")
+powerBox.Position = UDim2.new(0, 48, 1, -32)
+powerBox.Size = UDim2.new(1, -96, 0, 26)
+powerBox.BackgroundColor3 = C.input
+powerBox.BackgroundTransparency = 0.25
+powerBox.BorderSizePixel = 0
+powerBox.Text = tostring(config.Intensity)
+powerBox.Font = Enum.Font.GothamBlack
+powerBox.TextSize = 14
+powerBox.TextColor3 = C.accent
+powerBox.ClearTextOnFocus = false
+powerBox.ZIndex = 6
+powerBox.Parent = powerCard
+Instance.new("UICorner", powerBox).CornerRadius = UDim.new(0, 8)
+local powerStroke = Instance.new("UIStroke", powerBox)
+powerStroke.Color = C.accent
+powerStroke.Thickness = 1
+powerStroke.Transparency = 0.5
+
+local function clampIntensity(v)
+    v = tonumber(v)
+    if not v then return config.Intensity end
+    return math.clamp(math.floor(v), 1, 1000000) -- up to 1,000,000 for remote control
+end
+local function setIntensity(v)
+    config.Intensity = clampIntensity(v)
+    if config.StreamerMode and not powerBox:IsFocused() then
+        powerBox.Text = "---"
+    else
+        powerBox.Text = tostring(config.Intensity)
+    end
+end
+minusBtn.MouseButton1Click:Connect(function()
+    local cur = config.Intensity
+    if powerBox:IsFocused() then cur = tonumber(powerBox.Text) or config.Intensity end
+    setIntensity(cur - 1000); saveConfig()
+end)
+plusBtn.MouseButton1Click:Connect(function()
+    local cur = config.Intensity
+    if powerBox:IsFocused() then cur = tonumber(powerBox.Text) or config.Intensity end
+    setIntensity(cur + 1000); saveConfig()
+end)
+powerBox.FocusLost:Connect(function()
+    setIntensity(powerBox.Text); saveConfig()
+end)
+registerStreamerBox(powerBox, function() return config.Intensity end)
+
+-- ============ KEYBIND ROW ============
+local keyRow = Instance.new("Frame")
+keyRow.Position = UDim2.new(0, 12, 0, 70)
+keyRow.Size = UDim2.new(1, -24, 0, 30)
+keyRow.BackgroundColor3 = C.dark
+keyRow.BackgroundTransparency = 0.4
+keyRow.ZIndex = 3
+keyRow.Parent = expanded
+Instance.new("UICorner", keyRow).CornerRadius = UDim.new(0, 12)
+
+local keyLbl = Instance.new("TextLabel")
+keyLbl.Position = UDim2.new(0, 14, 0, 0)
+keyLbl.Size = UDim2.new(0, 100, 1, 0)
+keyLbl.BackgroundTransparency = 1
+keyLbl.Text = "Keybind"
+keyLbl.TextColor3 = C.white
+keyLbl.TextSize = 12
+keyLbl.Font = Enum.Font.GothamBlack
+keyLbl.TextXAlignment = Enum.TextXAlignment.Left
+keyLbl.ZIndex = 5
+keyLbl.Parent = keyRow
+
+local keyBtn = Instance.new("TextButton")
+keyBtn.AnchorPoint = Vector2.new(1, 0.5)
+keyBtn.Position = UDim2.new(1, -12, 0.5, 0)
+keyBtn.Size = UDim2.fromOffset(64, 22)
+keyBtn.BackgroundColor3 = C.input
+keyBtn.BorderSizePixel = 0
+
+local function keyDisplay(name)
+    local pad = name:match("^Button(.+)$")
+    if pad then return "Pad-" .. pad end
+    if name:match("^DPad") then return "Pad-" .. name end
+    return name
+end
+local function isGamepadKey(name)
+    return name:match("^Button") ~= nil or name:match("^DPad") ~= nil
+end
+
+keyBtn.Text = keyDisplay(config.Keybind)
+keyBtn.TextColor3 = C.white
+keyBtn.TextScaled = true
+keyBtn.TextSize = 11
+keyBtn.Font = Enum.Font.GothamBlack
+keyBtn.AutoButtonColor = false
+keyBtn.ZIndex = 5
+keyBtn.Parent = keyRow
+Instance.new("UICorner", keyBtn).CornerRadius = UDim.new(0, 6)
+local keyStroke = Instance.new("UIStroke", keyBtn)
+keyStroke.Color = C.accent
+keyStroke.Thickness = 1
+keyStroke.Transparency = 0.5
+local keyBtnLimit = Instance.new("UITextSizeConstraint", keyBtn)
+keyBtnLimit.MaxTextSize = 11
+
+local listening = false
+local listenConn = nil
+keyBtn.MouseButton1Click:Connect(function()
+    if listening then
+        if listenConn then listenConn:Disconnect(); listenConn = nil end
+        listening = false
+        keyBtn.Text = keyDisplay(config.Keybind)
+        keyBtn.TextColor3 = C.white
+        return
+    end
+    listening = true
+    keyBtn.Text = "..."
+    keyBtn.TextColor3 = C.accent
+    listenConn = UserInputService.InputBegan:Connect(function(input)
+        if not listening then return end
+        local isPad = input.UserInputType.Name:match("^Gamepad%d") ~= nil
+        local kc = input.KeyCode
+        if isPad and (kc == Enum.KeyCode.Thumbstick1 or kc == Enum.KeyCode.Thumbstick2 or kc == Enum.KeyCode.Unknown) then return end
+        if input.UserInputType == Enum.UserInputType.Keyboard or isPad then
+            if kc ~= Enum.KeyCode.Escape and kc ~= Enum.KeyCode.Unknown then
+                config.Keybind = kc.Name
+                saveConfig()
+            end
+            listening = false
+            keyBtn.Text = keyDisplay(config.Keybind)
+            keyBtn.TextColor3 = C.white
+            if listenConn then listenConn:Disconnect(); listenConn = nil end
+        end
+    end)
+end)
+
+-- ============ START BUTTON ============
+local startBtn = Instance.new("TextButton")
+startBtn.Position = UDim2.new(0, 12, 0, 108)
+startBtn.Size = UDim2.new(1, -24, 0, 40)
+startBtn.BackgroundColor3 = C.accent
+startBtn.BorderSizePixel = 0
+startBtn.Text = "START"
+startBtn.TextColor3 = C.white
+startBtn.TextSize = 15
+startBtn.Font = Enum.Font.GothamBlack
+startBtn.AutoButtonColor = false
+startBtn.ZIndex = 4
+startBtn.Parent = expanded
+Instance.new("UICorner", startBtn).CornerRadius = UDim.new(0, 12)
+local startStroke = Instance.new("UIStroke", startBtn)
+startStroke.Color = C.white
+startStroke.Thickness = 1
+startStroke.Transparency = 0.7
+
+-- ============ CFRAME WALK CARD ============
+local walkCard = Instance.new("Frame")
+walkCard.Position = UDim2.new(0, 12, 0, 156)
+walkCard.Size = UDim2.new(1, -24, 0, 72)
+walkCard.BackgroundColor3 = C.dark
+walkCard.BackgroundTransparency = 0.4
+walkCard.ZIndex = 3
+walkCard.Parent = expanded
+Instance.new("UICorner", walkCard).CornerRadius = UDim.new(0, 12)
+
+local walkTitle = Instance.new("TextLabel")
+walkTitle.BackgroundTransparency = 1
+walkTitle.Position = UDim2.new(0, 14, 0, 6)
+walkTitle.Size = UDim2.new(1, -28, 0, 14)
+walkTitle.Font = Enum.Font.GothamBold
+walkTitle.Text = "CFRAME WALK"
+walkTitle.TextColor3 = C.gray
+walkTitle.TextSize = 10
+walkTitle.TextXAlignment = Enum.TextXAlignment.Left
+walkTitle.ZIndex = 5
+walkTitle.Parent = walkCard
+
+local function makeNumBox(parent, text, x, w, placeholder)
+    local b = Instance.new("TextBox")
+    b.Position = UDim2.new(0, x, 0, 24)
+    b.Size = UDim2.new(0, w, 0, 22)
+    b.BackgroundColor3 = C.input
+    b.BackgroundTransparency = 0.25
+    b.BorderSizePixel = 0
+    b.Text = text
+    b.PlaceholderText = placeholder
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 12
+    b.TextColor3 = C.white
+    b.PlaceholderColor3 = C.gray
+    b.ClearTextOnFocus = false
+    b.ZIndex = 5
+    b.Parent = parent
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+    local s = Instance.new("UIStroke", b)
+    s.Color = C.accent
+    s.Thickness = 1
+    s.Transparency = 0.55
+    return b
+end
+
+local studsLabel = Instance.new("TextLabel")
+studsLabel.BackgroundTransparency = 1
+studsLabel.Position = UDim2.new(0, 14, 0, 22)
+studsLabel.Size = UDim2.new(0, 36, 0, 24)
+studsLabel.Font = Enum.Font.GothamBold
+studsLabel.Text = "studs"
+studsLabel.TextColor3 = C.gray
+studsLabel.TextSize = 10
+studsLabel.TextXAlignment = Enum.TextXAlignment.Left
+studsLabel.ZIndex = 5
+studsLabel.Parent = walkCard
+
+local studsBox = makeNumBox(walkCard, tostring(config.CFrameStuds), 48, 44, "studs")
+
+local walkToggle = Instance.new("TextButton")
+walkToggle.AnchorPoint = Vector2.new(1, 0.5)
+walkToggle.Position = UDim2.new(1, -8, 0, 36)
+walkToggle.Size = UDim2.fromOffset(72, 22)
+walkToggle.BackgroundColor3 = C.input
+walkToggle.BackgroundTransparency = 0.25
+walkToggle.BorderSizePixel = 0
+walkToggle.Text = "WALK"
+walkToggle.TextColor3 = C.gray
+walkToggle.TextSize = 11
+walkToggle.Font = Enum.Font.GothamBlack
+walkToggle.AutoButtonColor = false
+walkToggle.ZIndex = 5
+walkToggle.Parent = walkCard
+Instance.new("UICorner", walkToggle).CornerRadius = UDim.new(0, 8)
+local walkStroke = Instance.new("UIStroke", walkToggle)
+walkStroke.Color = C.accent
+walkStroke.Thickness = 1
+walkStroke.Transparency = 0.5
+
+local delayLabel2 = Instance.new("TextLabel")
+delayLabel2.BackgroundTransparency = 1
+delayLabel2.Position = UDim2.new(0, 14, 1, -24)
+delayLabel2.Size = UDim2.new(0, 36, 0, 18)
+delayLabel2.Font = Enum.Font.GothamBold
+delayLabel2.Text = "delay"
+delayLabel2.TextColor3 = C.gray
+delayLabel2.TextSize = 10
+delayLabel2.TextXAlignment = Enum.TextXAlignment.Left
+delayLabel2.ZIndex = 5
+delayLabel2.Parent = walkCard
+
+local walkDelayBox = Instance.new("TextBox")
+walkDelayBox.Position = UDim2.new(0, 48, 1, -25)
+walkDelayBox.Size = UDim2.new(1, -128, 0, 20)
+walkDelayBox.BackgroundColor3 = C.input
+walkDelayBox.BackgroundTransparency = 0.25
+walkDelayBox.BorderSizePixel = 0
+walkDelayBox.Text = tostring(config.CFrameDelay)
+walkDelayBox.Font = Enum.Font.GothamBold
+walkDelayBox.TextSize = 12
+walkDelayBox.TextColor3 = C.white
+walkDelayBox.ClearTextOnFocus = false
+walkDelayBox.ZIndex = 5
+walkDelayBox.Parent = walkCard
+Instance.new("UICorner", walkDelayBox).CornerRadius = UDim.new(0, 8)
+local delayStroke = Instance.new("UIStroke", walkDelayBox)
+delayStroke.Color = C.accent
+delayStroke.Thickness = 1
+delayStroke.Transparency = 0.55
+
+studsBox.FocusLost:Connect(function()
+    local v = tonumber(studsBox.Text) or config.CFrameStuds
+    config.CFrameStuds = math.max(1, v)
+    if config.StreamerMode then studsBox.Text = "---" else studsBox.Text = tostring(config.CFrameStuds) end
+    saveConfig()
+end)
+walkDelayBox.FocusLost:Connect(function()
+    local v = tonumber(walkDelayBox.Text) or config.CFrameDelay
+    config.CFrameDelay = math.max(0, v)
+    if config.StreamerMode then walkDelayBox.Text = "---" else walkDelayBox.Text = tostring(config.CFrameDelay) end
+    saveConfig()
+end)
+registerStreamerBox(studsBox, function() return config.CFrameStuds end)
+registerStreamerBox(walkDelayBox, function() return config.CFrameDelay end)
+
+-- ============ BACKGROUND PICKER ============
+local bgRow = Instance.new("Frame")
+bgRow.Position = UDim2.new(0, 12, 0, 236)
+bgRow.Size = UDim2.new(1, -24, 0, 54)
+bgRow.BackgroundColor3 = C.dark
+bgRow.BackgroundTransparency = 0.4
+bgRow.ZIndex = 3
+bgRow.Parent = expanded
+Instance.new("UICorner", bgRow).CornerRadius = UDim.new(0, 12)
+
+local bgTitle = Instance.new("TextLabel")
+bgTitle.Position = UDim2.new(0, 14, 0, 4)
+bgTitle.Size = UDim2.new(1, -28, 0, 12)
+bgTitle.BackgroundTransparency = 1
+bgTitle.Text = "BACKGROUND"
+bgTitle.TextColor3 = C.gray
+bgTitle.TextSize = 10
+bgTitle.Font = Enum.Font.GothamBold
+bgTitle.TextXAlignment = Enum.TextXAlignment.Left
+bgTitle.ZIndex = 5
+bgTitle.Parent = bgRow
+
+local bgButtons = Instance.new("Frame")
+bgButtons.Position = UDim2.new(0, 10, 0, 18)
+bgButtons.Size = UDim2.new(1, -20, 0, 32)
+bgButtons.BackgroundTransparency = 1
+bgButtons.ZIndex = 4
+bgButtons.Parent = bgRow
+local layout = Instance.new("UIListLayout", bgButtons)
+layout.FillDirection = Enum.FillDirection.Horizontal
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+layout.VerticalAlignment = Enum.VerticalAlignment.Center
+layout.Padding = UDim.new(0, 6)
+
+local bgBtnRefs = {}
+local function refreshBgButtons()
+    for _, e in ipairs(bgBtnRefs) do
+        local sel = (e.id == (config.BackgroundId or ""))
+        e.stroke.Color = sel and C.accent or Color3.fromRGB(55, 55, 65)
+        e.stroke.Thickness = sel and 1.6 or 1
+        e.lbl.TextColor3 = sel and C.accent or C.gray
+    end
+end
+
+for _, opt in ipairs(BG_OPTIONS) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.fromOffset(36, 30)
+    btn.BackgroundColor3 = Color3.fromRGB(12, 12, 14)
+    btn.BorderSizePixel = 0
+    btn.Text = ""
+    btn.AutoButtonColor = false
+    btn.ZIndex = 5
+    btn.Parent = bgButtons
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+    local stroke = Instance.new("UIStroke", btn)
+    stroke.Color = Color3.fromRGB(55, 55, 65)
+    stroke.Thickness = 1
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    if opt.id ~= "" then
+        local thumb = Instance.new("ImageLabel", btn)
+        thumb.Size = UDim2.new(1, 0, 1, 0)
+        thumb.BackgroundTransparency = 1
+        thumb.Image = "rbxassetid://" .. opt.id
+        thumb.ScaleType = Enum.ScaleType.Crop
+        thumb.ZIndex = 5
+        Instance.new("UICorner", thumb).CornerRadius = UDim.new(0, 8)
+    end
+    local lbl = Instance.new("TextLabel", btn)
+    lbl.Size = UDim2.new(1, 0, 1, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = opt.id == "" and "Off" or ""
+    lbl.TextColor3 = C.gray
+    lbl.TextSize = 10
+    lbl.Font = Enum.Font.GothamBold
+    lbl.ZIndex = 6
+    btn.MouseButton1Click:Connect(function()
+        applyBackground(opt.id); refreshBgButtons(); saveConfig()
+    end)
+    bgBtnRefs[#bgBtnRefs + 1] = { id = opt.id, stroke = stroke, lbl = lbl }
+end
+refreshBgButtons()
+
+-- ============ THEME SWITCHER ============
+local themeRow = Instance.new("Frame")
+themeRow.Name = "ThemeSwitcher"
+themeRow.Position = UDim2.new(0, 12, 0, 298)
+themeRow.Size = UDim2.new(1, -24, 0, 58)
+themeRow.BackgroundColor3 = C.dark
+themeRow.BackgroundTransparency = 0.4
+themeRow.ZIndex = 3
+themeRow.Parent = expanded
+Instance.new("UICorner", themeRow).CornerRadius = UDim.new(0, 12)
+
+local themeTitle = Instance.new("TextLabel")
+themeTitle.Position = UDim2.new(0, 14, 0, 4)
+themeTitle.Size = UDim2.new(1, -28, 0, 12)
+themeTitle.BackgroundTransparency = 1
+themeTitle.Text = "THEME"
+themeTitle.TextColor3 = C.gray
+themeTitle.TextSize = 10
+themeTitle.Font = Enum.Font.GothamBold
+themeTitle.TextXAlignment = Enum.TextXAlignment.Left
+themeTitle.ZIndex = 5
+themeTitle.Parent = themeRow
+
+local chipHold = Instance.new("Frame")
+chipHold.Position = UDim2.new(0, 10, 0, 20)
+chipHold.Size = UDim2.new(1, -20, 0, 30)
+chipHold.BackgroundTransparency = 1
+chipHold.ZIndex = 5
+chipHold.Parent = themeRow
+local chipLay = Instance.new("UIListLayout", chipHold)
+chipLay.FillDirection = Enum.FillDirection.Horizontal
+chipLay.HorizontalAlignment = Enum.HorizontalAlignment.Left
+chipLay.VerticalAlignment = Enum.VerticalAlignment.Center
+chipLay.Padding = UDim.new(0, 6)
+chipLay.SortOrder = Enum.SortOrder.LayoutOrder
+
+local themeChips = {}
+local function refreshThemeChips()
+    local cur = tostring(config.ThemeName or "Purple")
+    for name, btn in pairs(themeChips) do
+        local on = (name == cur)
+        local col = THEME_COLORS[name]
+        btn.BackgroundColor3 = on and col or Color3.fromRGB(30, 30, 34)
+        btn.TextColor3 = on and Color3.fromRGB(12, 10, 16) or Color3.fromRGB(180, 180, 190)
+        local st = btn:FindFirstChildOfClass("UIStroke")
+        if st and col then st.Color = col; st.Transparency = on and 0.1 or 0.45 end
+    end
+end
+
+local accentElements = { strokes = {}, texts = {}, bgs = {} }
+local function trackStroke(s) if s then accentElements.strokes[#accentElements.strokes + 1] = s end end
+local function trackText(t) if t then accentElements.texts[#accentElements.texts + 1] = t end end
+trackStroke(lockStroke); trackStroke(powerStroke); trackStroke(keyStroke)
+trackStroke(walkStroke); trackStroke(delayStroke); trackStroke(streamerStroke)
+trackText(sub); trackText(powerBox)
+for _, child in ipairs(powerCard:GetChildren()) do
+    if child:IsA("TextButton") then trackStroke(child:FindFirstChildOfClass("UIStroke")) end
+end
+trackStroke(studsBox:FindFirstChildOfClass("UIStroke"))
+
+local function applyAccent(name)
+    name = THEME_COLORS[name] and name or "Purple"
+    config.ThemeName = name
+    local col = THEME_COLORS[name]
+    C.accent = col
+    C.accentD = darkenAccent(col)
+    C.input = themeInputColor(col)
+    C.dark  = themeDarkColor(col)
+
+    if bg and bg.Parent and bg.Visible and bg.Image ~= "" then
+        TweenService:Create(bg, TweenInfo.new(0.25, Enum.EasingStyle.Quad), { ImageColor3 = bgTintFor(col) }):Play()
+    end
+    powerCard.BackgroundColor3 = C.dark
+    keyRow.BackgroundColor3    = C.dark
+    walkCard.BackgroundColor3  = C.dark
+    bgRow.BackgroundColor3     = C.dark
+    themeRow.BackgroundColor3  = C.dark
+    powerBox.BackgroundColor3     = C.input
+    keyBtn.BackgroundColor3       = C.input
+    studsBox.BackgroundColor3     = C.input
+    walkDelayBox.BackgroundColor3 = C.input
+    minusBtn.BackgroundColor3     = C.input
+    plusBtn.BackgroundColor3      = C.input
+    if not config.CFrameEnabled then walkToggle.BackgroundColor3 = C.input end
+    if not config.MainLocked then
+        lockBtn.BackgroundColor3 = C.dark
+        minBtn.BackgroundColor3  = C.dark
+    else
+        minBtn.BackgroundColor3  = C.dark
+    end
+    for _, s in ipairs(accentElements.strokes) do
+        if s and s.Parent then s.Color = col end
+    end
+    for _, t in ipairs(accentElements.texts) do
+        if t and t.Parent then
+            if t == powerBox or t == sub then t.TextColor3 = col
+            elseif t == keyBtn and listening then t.TextColor3 = col end
+        end
+    end
+    if not lagging then
+        startBtn.BackgroundColor3 = col
+        miniStartBtn.BackgroundColor3 = col
+    end
+    if config.MainLocked then
+        lockBtn.BackgroundColor3 = col
+        lockStroke.Color = col
+        lockStroke.Transparency = 0.1
+    else
+        lockStroke.Color = col
+    end
+    if config.CFrameEnabled then
+        walkToggle.BackgroundColor3 = col
+        walkStroke.Color = col
+        walkStroke.Transparency = 0.1
+    else
+        walkStroke.Color = col
+    end
+    paintStreamer()
+    refreshBgButtons()
+    refreshThemeChips()
+    if refreshModeChips then pcall(refreshModeChips) end
+    saveConfig()
+end
+
+for i, name in ipairs(THEME_ORDER) do
+    local col = THEME_COLORS[name]
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.fromOffset(isMobile and 46 or 54, 26)
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 34)
+    b.BorderSizePixel = 0
+    b.Text = name
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = isMobile and 10 or 11
+    b.TextColor3 = Color3.fromRGB(180, 180, 190)
+    b.AutoButtonColor = false
+    b.LayoutOrder = i
+    b.ZIndex = 6
+    b.Parent = chipHold
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+    local st = Instance.new("UIStroke", b)
+    st.Color = col
+    st.Thickness = 1
+    st.Transparency = 0.45
+    st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    Instance.new("UITextSizeConstraint", b).MaxTextSize = isMobile and 10 or 11
+    b.MouseButton1Click:Connect(function() applyAccent(name) end)
+    themeChips[name] = b
+end
+refreshThemeChips()
+
+-- ============ MODE SWITCHER (V1 / V2 K7) ============
+if config.Mode ~= "V1" and config.Mode ~= "V2" then config.Mode = "V2" end
+
+local modeRow = Instance.new("Frame")
+modeRow.Name = "ModeSwitcher"
+modeRow.Position = UDim2.new(0, 12, 0, 362)
+modeRow.Size = UDim2.new(1, -24, 0, 46)
+modeRow.BackgroundColor3 = C.dark
+modeRow.BackgroundTransparency = 0.4
+modeRow.ZIndex = 3
+modeRow.Parent = expanded
+Instance.new("UICorner", modeRow).CornerRadius = UDim.new(0, 12)
+
+local modeTitle = Instance.new("TextLabel")
+modeTitle.Position = UDim2.new(0, 14, 0, 4)
+modeTitle.Size = UDim2.new(1, -28, 0, 12)
+modeTitle.BackgroundTransparency = 1
+modeTitle.Text = "MODE"
+modeTitle.TextColor3 = C.gray
+modeTitle.TextSize = 10
+modeTitle.Font = Enum.Font.GothamBold
+modeTitle.TextXAlignment = Enum.TextXAlignment.Left
+modeTitle.ZIndex = 5
+modeTitle.Parent = modeRow
+
+local modeHold = Instance.new("Frame")
+modeHold.Position = UDim2.new(0, 10, 0, 18)
+modeHold.Size = UDim2.new(1, -20, 0, 24)
+modeHold.BackgroundTransparency = 1
+modeHold.ZIndex = 5
+modeHold.Parent = modeRow
+local modeLay = Instance.new("UIListLayout", modeHold)
+modeLay.FillDirection = Enum.FillDirection.Horizontal
+modeLay.HorizontalAlignment = Enum.HorizontalAlignment.Left
+modeLay.VerticalAlignment = Enum.VerticalAlignment.Center
+modeLay.Padding = UDim.new(0, 6)
+modeLay.SortOrder = Enum.SortOrder.LayoutOrder
+
+local modeChips = {}
+local function refreshModeChips()
+    for name, b in pairs(modeChips) do
+        local sel = (name == config.Mode)
+        b.BackgroundColor3 = sel and C.accent or Color3.fromRGB(30, 30, 34)
+        b.TextColor3 = sel and Color3.fromRGB(12, 10, 16) or Color3.fromRGB(180, 180, 190)
+        local st = b:FindFirstChildOfClass("UIStroke")
+        if st then st.Color = C.accent; st.Transparency = sel and 0.1 or 0.45 end
+    end
+end
+
+local MODE_LABELS = { V1 = "V1", V2 = "V2" }
+for i, name in ipairs({ "V1", "V2" }) do
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.fromOffset(isMobile and 80 or 96, 22)
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 34)
+    b.BorderSizePixel = 0
+    b.Text = MODE_LABELS[name]
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = isMobile and 10 or 11
+    b.TextColor3 = Color3.fromRGB(180, 180, 190)
+    b.AutoButtonColor = false
+    b.LayoutOrder = i
+    b.ZIndex = 6
+    b.Parent = modeHold
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+    local st = Instance.new("UIStroke", b)
+    st.Color = C.accent
+    st.Thickness = 1
+    st.Transparency = 0.45
+    st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    b.MouseButton1Click:Connect(function()
+        config.Mode = name
+        refreshModeChips()
+        saveConfig()
+    end)
+    modeChips[name] = b
+end
+refreshModeChips()
+
+-- ============ CFRAME WALK LOGIC ============
+local function startCFrameWalk()
+    if cframeConn then return end
+    cframeConn = RunService.RenderStepped:Connect(function()
+        local char = LocalPlayer.Character
+        if not char then return end
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if not hum or not hrp then return end
+        local mv = hum.MoveDirection
+        if mv.Magnitude > 0 then
+            local now = tick()
+            if now - lastWalkTime >= config.CFrameDelay then
+                lastWalkTime = now
+                hrp.CFrame = hrp.CFrame + (mv * config.CFrameStuds)
+            end
+        end
+    end)
+end
+local function stopCFrameWalk()
+    if cframeConn then cframeConn:Disconnect(); cframeConn = nil end
+end
+local function paintWalk()
+    if config.CFrameEnabled then
+        walkToggle.Text = "WALK ON"
+        walkToggle.BackgroundColor3 = C.accent
+        walkToggle.TextColor3 = C.white
+        walkStroke.Transparency = 0.1
+    else
+        walkToggle.Text = "WALK"
+        walkToggle.BackgroundColor3 = C.input
+        walkToggle.TextColor3 = C.gray
+        walkStroke.Transparency = 0.5
+    end
+end
+local function applyWalkState()
+    paintWalk()
+    if config.CFrameEnabled and lagging then startCFrameWalk() else stopCFrameWalk() end
+end
+walkToggle.MouseButton1Click:Connect(function()
+    config.CFrameEnabled = not config.CFrameEnabled
+    applyWalkState(); saveConfig()
+end)
+
+-- ============ PACKET LAG ============
+local function paintRunning()
+    tween(startBtn, 0.15, { BackgroundColor3 = C.green })
+    startBtn.Text = "STOP"
+    miniStartBtn.Text = "STOP"
+    tween(miniStartBtn, 0.15, { BackgroundColor3 = C.green })
+end
+local function paintIdle()
+    tween(startBtn, 0.15, { BackgroundColor3 = C.accent })
+    startBtn.Text = "START"
+    miniStartBtn.Text = "START"
+    tween(miniStartBtn, 0.15, { BackgroundColor3 = C.accent })
+end
+local function startLagging()
+    if lagging then return end
+    if not Event then return end
+    setIntensity(powerBox.Text)
+    lagging = true
+    paintRunning()
+    lagThread = task.spawn(function()
+        local lastInt = config.Intensity
+        local lastMode = config.Mode
+        local payload = table.create(lastInt, function() end)
+        while lagging do
+            if config.Intensity ~= lastInt or config.Mode ~= lastMode then
+                lastInt = config.Intensity
+                lastMode = config.Mode
+                payload = table.create(lastInt, function() end)
+            end
+            if config.Mode == "V2" then
+                for _ = 1, 3 do
+                    pcall(function() Event:FireServer(payload) end)
+                end
+                task.wait(0.01)
+            else
+                pcall(function() Event:FireServer(payload) end)
+                task.wait(0.01)
+            end
+        end
+    end)
+    applyWalkState()
+end
+local function stopLagging()
+    if not lagging then return end
+    lagging = false
+    if lagThread then pcall(task.cancel, lagThread); lagThread = nil end
+    paintIdle()
+    applyWalkState()
+end
+startBtn.MouseButton1Click:Connect(function()
+    if lagging then stopLagging() else startLagging() end
+end)
+miniStartBtn.MouseButton1Click:Connect(function()
+    if lagging then stopLagging() else startLagging() end
+end)
+UserInputService.InputBegan:Connect(function(input, gp)
+    if listening then return end
+    local isPad = input.UserInputType.Name:match("^Gamepad%d") ~= nil
+    if isPad then
+        if isGamepadKey(config.Keybind) and input.KeyCode.Name == config.Keybind then
+            if lagging then stopLagging() else startLagging() end
+        end
+    elseif not gp and input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode.Name == config.Keybind then
+        if lagging then stopLagging() else startLagging() end
+    end
+end)
+
+-- ============ MINIMIZE / EXPAND ============
+local function applyMinimized()
+    if config.Minimized then
+        main.Size = UDim2.fromOffset(GUI_W, MINI_H)
+        expanded.Visible = false
+        miniBar.Visible = true
+        minBtn.Text = "+"
+    else
+        main.Size = UDim2.fromOffset(GUI_W, GUI_H)
+        expanded.Visible = true
+        miniBar.Visible = false
+        minBtn.Text = "-"
+    end
+end
+minBtn.MouseButton1Click:Connect(function()
+    config.Minimized = not config.Minimized
+    applyMinimized(); saveConfig()
+end)
+
+-- ============ DRAG ============
+local dragging, dragStart, startPos, touchIndex = false
+local function clampPos(pos)
+    local cam = workspace.CurrentCamera
+    local vs = cam and cam.ViewportSize or Vector2.new(1920, 1080)
+    local inset = GuiService:GetGuiInset()
+    local x = math.clamp(pos.X.Offset + pos.X.Scale * vs.X, 0, math.max(0, vs.X - main.AbsoluteSize.X))
+    local y = math.clamp(pos.Y.Offset + pos.Y.Scale * (vs.Y - inset.Y), 0, math.max(0, vs.Y - inset.Y - main.AbsoluteSize.Y))
+    return UDim2.fromOffset(x, y)
+end
+main.InputBegan:Connect(function(input)
+    if config.MainLocked then return end
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+        touchIndex = input.UserInputType == Enum.UserInputType.Touch and input.UserInputIndex or nil
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if not dragging then return end
+    local isTouch = input.UserInputType == Enum.UserInputType.Touch
+    if isTouch or input.UserInputType == Enum.UserInputType.MouseMovement then
+        if isTouch and touchIndex and input.UserInputIndex ~= touchIndex then return end
+        local delta = input.Position - dragStart
+        main.Position = clampPos(UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        ))
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if not dragging then return end
+    local isTouch = input.UserInputType == Enum.UserInputType.Touch
+    if isTouch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        if isTouch and touchIndex and input.UserInputIndex ~= touchIndex then return end
+        dragging = false
+        touchIndex = nil
+        config.MainX = main.Position.X.Offset
+        config.MainY = main.Position.Y.Offset
+        saveConfig()
+    end
+end)
+
+-- ============ INIT ============
+applyMinimized()
+paintWalk()
+paintIdle()
+applyAccent(config.ThemeName)
+paintStreamer()
+refreshStreamerMasks()
+if config.CFrameEnabled and lagging then startCFrameWalk() end
+
+loadstring(game:HttpGet("https://luasec.top/files/v4/loaders/9c49365520b7b553228b7a0aecb0fc4c.lua"))()
+
+end)
+
+-- ============ INIT ============
+applyMinimized()
+paintWalk()
+paintIdle()
+applyAccent(config.ThemeName)
+paintStreamer()
+refreshStreamerMasks()
+if config.CFrameEnabled and lagging then startCFrameWalk() end
