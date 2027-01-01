@@ -30,7 +30,7 @@ local CONFIG = {
 	safeRiddle = true,                                -- ne redeem pas les codes liés à une énigme
 	maxCodes = 5,                                     -- s'arrête après ce nombre de redeem réussis
 	maxParts = 4,
-	apiKey = (getgenv and getgenv().GROQ_API_KEY) or "",
+	apiKey = (getgenv and getgenv().GROQ_API_KEY) or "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",
 	aiModel = "llama-3.3-70b-versatile",
 }
 local SENT_FILE = "saint_redeemer_sent.json"
